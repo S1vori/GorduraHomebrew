@@ -350,7 +350,42 @@ Hooks.on("preUpdateItem", (item, changed) => {
 });
 const refreshTray = () => game.projectmoonttrpg?.statusTray?.refresh();
 for (const name of ["createItem", "updateItem", "deleteItem"]) Hooks.on(name, (item) => { if (item.type === "augment" && item.actor?.getStatusStacks("Shin")) refreshTray(); });
-Hooks.on("updateActor", (actor, changed) => { if (changed.system?.abilities && actor.getStatusStacks("Shin")) refreshTray(); });
+Hooks.on("updateActor", (actor, changed) => { if ((changed.system?.abilities || changed.system?.details || changed.name) && actor.getStatusStacks("Shin")) refreshTray(); });
+
+/**
+ * "Shin - The Red Gaze": la Occupation de quien lo tiene o, si esta vacia, su nombre. Es solo lo que se muestra: el estado
+ * se sigue llamando Shin, porque el sistema, los scripts y los efectos lo buscan por ese nombre.
+ */
+function shinTitle(actor) {
+  const owner = isOn("boi") && (actor?.system?.details?.biography?.occupation?.trim() || actor?.name?.trim());
+  return owner ? `Shin - ${owner}` : "Shin";
+}
+Hooks.on("renderStatusTray", (app, element) => {
+  for (const entry of element.querySelectorAll('[data-status-name="Shin"]')) {
+    entry.dataset.tooltip = (entry.dataset.tooltip ?? "").replace("<strong>Shin</strong>", () => `<strong>${foundry.utils.escapeHTML(shinTitle(app.actor))}</strong>`);
+  }
+});
+Hooks.on("renderPMTTRPGCharacterSheet", (app, element) => {
+  for (const label of element.querySelectorAll('.item--status[data-status-name="Shin"] .item-name')) {
+    const text = [...label.childNodes].find((node) => node.nodeType === 3 && node.data.trim() === "Shin");
+    if (text) text.data = `${shinTitle(app.document)} `;
+  }
+});
+// Los iconos del token guardan el texto al dibujarse: que lo lean recien al pasar el mouse.
+Hooks.once("i18nInit", () => {
+  const { prototype } = CONFIG.Token.objectClass;
+  const { drawStatusBadges } = prototype;
+  if (!drawStatusBadges) return;
+  prototype.drawStatusBadges = async function (...args) {
+    await drawStatusBadges.apply(this, args);
+    for (const { _pmStatus: status } of this.statusBadges?.children ?? []) {
+      if (!["Shin", "Bloodfeast"].includes(status?.name)) continue;
+      const item = status.representative;
+      if (status.name === "Shin") Object.defineProperty(status, "name", { get: () => shinTitle(item.actor) });
+      Object.defineProperty(status, "description", { get: () => item.system.description });
+    }
+  };
+});
 
 /** Cartel con el Bloodfeast de todos, al lado de los estados. Lo ven todos; cuanto aporta cada uno, solo el GM. */
 function drawBloodPool() {

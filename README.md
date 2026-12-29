@@ -151,6 +151,8 @@ elegida. El sistema solo guarda sus propias formas: el objeto conserva una ofici
 - **Shin (estado):** automatiza el efecto base: menos daño y SP al final de la ronda. Los modificadores que lo cambian, como
   Half-Assed o A Bloody Past, se tienen en cuenta solos. La descripción del estado muestra las condiciones y los efectos
   del Shin de quien lo tiene (los de sus augments activos). Se arma al leerla y no se guarda.
+  El nombre se muestra como "Shin - " y la Occupation del personaje o, si está vacía, su nombre; por dentro se sigue
+  llamando Shin.
 - **Mang:** suma Power y daño. Quitar los stacks y perder el SP al terminar la skill es manual.
 - **Tilted:** al recibir un golpe avisa cuántos SQR mover; el movimiento y el daño por choque son manuales.
 - **Immobilized y Stunned:** ponen en 0 el movimiento, y Stunned también acciones y reacciones, hasta el final de la

@@ -1306,7 +1306,7 @@ async function testMain(failures, { load }) {
   const listen = (name, fn) => { (hooks.get(name) ?? hooks.set(name, []).get(name)).push(fn); };
   globalThis.Hooks = { on: listen, once: listen, call() {}, callAll: recordHook };
   try { await load("main.js"); } catch (error) { failures.push(`main.js: ${error.stack}`); } finally { globalThis.Hooks = old; }
-  for (const name of ["init", "ready", "i18nInit", "updateCombat", "preCreateItem", "preUpdateItem", "renderPMTTRPGCharacterSheet", "getHeaderControlsPMTTRPGCharacterSheet", "renderActorDirectory", "pmttrpg.clashStarted", "pmttrpg.procTriggered", "pmttrpg.burstTriggered"]) {
+  for (const name of ["init", "ready", "i18nInit", "updateCombat", "preCreateItem", "preUpdateItem", "renderStatusTray", "renderPMTTRPGCharacterSheet", "getHeaderControlsPMTTRPGCharacterSheet", "renderActorDirectory", "pmttrpg.clashStarted", "pmttrpg.procTriggered", "pmttrpg.burstTriggered"]) {
     if (!hooks.has(name)) failures.push(`main.js: no atiende ${name}`);
   }
   return { hooks };
@@ -1314,7 +1314,7 @@ async function testMain(failures, { load }) {
 
 /** main.js arma la descripcion de Shin y Bloodfeast al leerla, sin guardarla. */
 async function testLiveText(failures, hooks) {
-  const old = { CONFIG: globalThis.CONFIG, game: globalThis.game, canvas: globalThis.canvas };
+  const old = { CONFIG: globalThis.CONFIG, game: globalThis.game, canvas: globalThis.canvas, foundry: globalThis.foundry };
   class Item { prepareData() { this.prepared = true; } }
   const actors = [];
   const make = (name, uuid, stacks, augments = []) => {
@@ -1327,6 +1327,7 @@ async function testLiveText(failures, hooks) {
   let on = true;
   try {
     globalThis.CONFIG = { ...old.CONFIG, Item: { documentClass: Item } };
+    globalThis.foundry = { ...old.foundry, utils: { ...old.foundry?.utils, escapeHTML: (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;") } };
     globalThis.game = { settings: { get: () => on }, combats: { contents: [] }, user: {} };
     globalThis.canvas = { scene: { tokens: actors.map((actor) => ({ actor })) } };
     hooks.get("i18nInit").find((fn) => /liveText/.test(fn)).call(null);
@@ -1340,7 +1341,20 @@ async function testLiveText(failures, hooks) {
     const pairs = [shin.prepared, true, /<strong>Conditions/.test(read(shin)), true, read(loose), "<p>Original.</p>", read(one), "<p><strong>Bloodfeast Pool (everyone): 13</strong></p><p>Original.</p>",
       shin._source.system.description, "<p>Original.</p>", change(shin), undefined, change(loose), "x"];
     actors[3].stacks.Bloodfeast = 1; pairs.push(/everyone\): 5</.test(read(one)), true);
-    on = false; pairs.push(read(one), "<p>Original.</p>", read(shin), "<p>Original.</p>");
+    // El nombre, en la bandeja, en la ficha y en el token
+    class Token { async drawStatusBadges() { this.statusBadges = { children: [shin, one].map((item) => ({ _pmStatus: { name: item.name, description: "vieja", representative: item } })) }; } }
+    globalThis.CONFIG.Token = { objectClass: Token };
+    hooks.get("i18nInit").find((fn) => /drawStatusBadges/.test(fn)).call(null);
+    const token = new Token();
+    await token.drawStatusBadges();
+    const [badge, blood] = token.statusBadges.children.map((child) => child._pmStatus);
+    Object.assign(shin.actor, { name: "Rien" });
+    const tray = () => { const entry = { dataset: { tooltip: "<header><strong>Shin</strong></header>" } }; for (const fn of hooks.get("renderStatusTray")) fn({ actor: shin.actor }, { querySelectorAll: () => [entry] }); return entry.dataset.tooltip; };
+    const sheet = () => { const text = { nodeType: 3, data: "\n  Shin\n  " }; hooks.get("renderPMTTRPGCharacterSheet").find((fn) => /shinTitle/.test(fn))({ document: shin.actor }, { querySelectorAll: () => [{ childNodes: [text] }] }); return text.data.trim(); };
+    pairs.push(badge.name, "Shin - Rien", sheet(), "Shin - Rien", tray(), "<header><strong>Shin - Rien</strong></header>", blood.name, "Bloodfeast", blood.description, read(one), badge.description, read(shin), shin.name, "Shin");
+    shin.actor.system.details = { biography: { occupation: "  " } }; pairs.push(badge.name, "Shin - Rien");
+    shin.actor.system.details.biography.occupation = "The Red Gaze"; pairs.push(badge.name, "Shin - The Red Gaze", tray(), "<header><strong>Shin - The Red Gaze</strong></header>");
+    on = false; pairs.push(badge.name, "Shin", read(one), "<p>Original.</p>", read(shin), "<p>Original.</p>");
     compare(failures, "main.js, descripciones vivas", pairs);
   } catch (error) { failures.push(`main.js, descripciones vivas: ${error.stack}`); } finally { Object.assign(globalThis, old); }
 }
