@@ -1,0 +1,9 @@
+[End of Round]
+proc Frenzy on self;
+
+# Sin SP (maximo 0): el doble de los stacks a HP.
+[On Frenzy]
+require (self.sp.max) == 0 then deal (Frenzy * 2) hp damage to self;
+require (self.sp.max) != 0 then deal (Frenzy) sp damage to self;
+require (self.claw.keep.Frenzy) == 0 then halve Frenzy on self;
+require (self.claw.keep.Frenzy) >= 1 then set flag "keepFrenzy" on self to (self.claw.keep.Frenzy - 1);

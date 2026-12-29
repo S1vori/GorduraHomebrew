@@ -1,0 +1,396 @@
+// Efectos que se aplican a mano. El build pone el motivo como comentario en su celda de EasyEffects.
+// "## motivo" vale para los de abajo. "tipo/Nombre = texto" usa ese texto. Si el efecto tiene script, el texto dice qué parte falta.
+
+## Con script: falta una parte
+skill/Scattering Dance (Variant) = El descuento a la tirada de Critical va a mano: el sistema no deja cambiarla.
+skill/Tea Time Technique = El descuento a la tirada de Critical va a mano: el sistema no deja cambiarla.
+skill/Gold Burst = El Block o Evade en lugar del ataque se tira a mano.
+skill/Punish Counter = El N extra contra el objetivo al que ya se le ganó la defensa se suma a mano.
+skill/Everlasting Suffering = La repetición se corta a las cuatro veces. Si salen más, se siguen a mano.
+skill/Azure Resonance = El Tremor que otros efectos dan para la ronda siguiente se pasa a esta a mano.
+skill/Bloody Valentine = El Sinking que otros efectos dan para la ronda siguiente se pasa a esta a mano.
+skill/[Ammo] R Corp Roulette = Cuenta todo el Ammo gastado en la ronda: si se recargó en el medio, hay que corregir el daño a mano.
+augment/Uncontrollable Monster = Funciona con cualquier Panic, porque el sistema no guarda qué lo causó. Si no fue por Terror, se corrige a mano.
+augment/Persistence = Cuenta las tiradas desde que se equipó. Para volver a 10 hay que sacar y poner el augment.
+
+## Cada uno explica lo suyo
+weapon/[R] Break Action = scripts/overclaw.js da 2 de Ammo por esta arma al empezar el combate. Recargar va a mano: el sistema no cuenta las balas que quedan en el arma.
+weapon/[Ammo] Cylinder = scripts/overclaw.js da 6 de Ammo por esta arma al empezar el combate. Recargar va a mano: el sistema no cuenta las balas que quedan en el arma.
+weapon/[R] Internal Magazine = scripts/overclaw.js da 5 de Ammo por nivel al empezar el combate. Recargar va a mano: el sistema no cuenta las balas que quedan en el arma.
+weapon/[R] External Magazine = scripts/overclaw.js da 10 de Ammo por nivel al empezar el combate. Recargar va a mano: el sistema no cuenta las balas que quedan en el arma.
+augment/Unlock = Con Boi's activado, scripts/boi.js cuenta las skills usadas y devuelve el Light, porque su augment se llama igual. El Strength y el Endurance van a mano.
+skill/Specialty Bullets = La cantidad de balas se carga en el objeto. No hay nada que automatizar en el combate.
+
+## Mueve o ubica personajes, o cambia cómo se mueven: se resuelve en el mapa.
+weapon/Crater Maker
+weapon/Step up
+weapon/[R] From the Depths
+outfit/Slippery Material (Variant)
+outfit/Defensive Formation
+outfit/Desmond's Blessing
+outfit/Ranged Support
+augment/Ranged Support
+augment/Defensive Formation
+augment/Fancy Footwork
+augment/Dunk
+augment/Wavedash
+augment/Drive Rush
+augment/Applying Pressure
+augment/Extra Movement Augments
+augment/Water Running [Meager]
+augment/Forerunner [Meager]
+augment/Sidestep [Meager]
+augment/Escape Artist [Meager]
+augment/Parkour [Meager]
+augment/Careful Footwork [Meager]
+augment/Fluid Steps [Meager]
+augment/Jet Afterburners [Meager]
+augment/Keelhaul [Meager]
+augment/Explosive Leap [Meager]
+augment/Coyote Time [Minor]
+augment/Double Time [Minor]
+augment/Hyper Armor [Minor]
+augment/Rampant Growth [Minor]
+augment/Stalwart [Minor]
+augment/Slide [Minor]
+augment/Lifting Others [Minor]
+augment/Unstoppable [Minor]
+augment/Pursuit [Minor]
+augment/Pushin’ Through the Pain [Minor]
+augment/Flying [Major]
+augment/Spider Climb [Major]
+augment/Sprinter [Major]
+augment/Fast and Furious [Major]
+augment/Changing Gears [Major]
+augment/Warning Shot [Major]
+augment/Grappling Hook
+augment/Explosive Leap
+augment/Air Time 1
+augment/Air Time 2
+augment/Air Time 3
+augment/Limb Extenders
+augment/Throwing Arm 1
+augment/Throwing Arm 2
+augment/Throwing Arm 3
+augment/Overwhelming Force
+augment/Boogie Woogie 1
+augment/Boogie Woogie 2
+augment/Boogie Woogie 3
+augment/TT2 Protocol: Apollyon
+augment/Slow Fall
+augment/Flashstep
+augment/Perpetual Motion
+augment/Puppeteer’s Mark
+augment/Mark of Foreshadowing
+augment/March
+augment/March (Focused)
+augment/March (Variant)
+augment/Castling
+augment/Stalwart Wall
+skill/Right Behind You
+skill/Corner
+skill/[R] Curve the Bullet
+skill/[AS] Borscht dynamite
+
+## Crea terreno, paredes o Hazards en casillas que hay que elegir en el mapa.
+weapon/[R] Trailblazer
+augment/Forbidden Knowledge
+augment/Wall Shifter
+augment/Status Quo Rank 1
+augment/Status Quo Rank 2
+augment/Center of Attention
+augment/Coagulated Echo
+skill/Blazing
+skill/Slippery
+skill/W-w-w-whats this???
+skill/Start the Fire
+skill/Chilling Synths
+skill/The Feast's Celebration
+skill/Festive Fog
+skill/Natural Symphony
+skill/Soundscape Manifestation
+
+## Da ataques, acciones o reacciones de más, o cambia los golpes y objetivos del ataque. Un script no puede volver a atacar.
+weapon/Advantageous
+augment/Assist Defense
+augment/Commando
+augment/Force Fields
+augment/Interception Module
+augment/Built-in Bullet Response Reflex
+augment/Lightning Reflexes
+augment/Companion Augment
+augment/No Escape
+augment/First Impressions
+augment/Tag team!
+augment/Bombardment 2x2
+augment/Bombardment 3x3
+augment/Crowd Fighter
+augment/Crowd Fighter 2
+augment/Killzone
+skill/Delay
+skill/[M] Malevolent Flame
+skill/Assist Attack
+skill/Happy Birthday
+skill/Feel The Heat
+skill/Paint The Town Blue
+skill/[M] Thirsting Blade
+skill/[R] Piercing Blood
+skill/Bloodspray
+skill/The Finale
+skill/Discard - Kōzan [光斬]
+skill/Discard - Kōzan [光斬] (Variant)
+skill/Castigation - Multihit
+skill/[R] Rapid Fire
+skill/[R] Shifting Targets
+skill/[R] Hail of Bullets
+skill/[R] High Noon
+skill/[Ammo] Projectile Boost
+skill/[R] Requesting Support
+skill/[AS] Wulf Grapple
+
+## Pide una decisión en un momento en que el módulo no interviene: gastar, elegir, cambiar o redirigir algo.
+weapon/Whatever it Takes
+weapon/[R] Extra Damage Type
+weapon/Prescribed Weapon
+weapon/Precision Strikes
+outfit/Parry
+outfit/Parting Shot
+outfit/Close to the Heart
+outfit/Monopoly Cosplayer
+outfit/Reactive Cancel
+augment/Lightning Engine
+augment/Spite Given Form
+augment/Spite Given Form (Variant)
+augment/Loaded Salvo (Rework)
+augment/Knowledge of a Crazed Researcher
+augment/Power Trigger: Strength
+augment/Power Trigger: Bastion
+augment/Single Stance
+augment/Shuffle Hands
+augment/First-Aid
+augment/Duet
+augment/Magic Pixel
+augment/Parry Stance
+augment/Desperado
+augment/Loaded Salvo [Reloaded]
+augment/Ammo Supply
+augment/Ammo Supply (Variant)
+augment/Ammo Tribute
+augment/Reloader
+augment/Ammo Infusion [Reworked]
+augment/Consuming Augment
+augment/Belt Feeder Rank 1
+augment/Loaded Salvo
+augment/Inherited Flame
+augment/Self-destructive Dedication
+augment/Gardener
+augment/Mentor
+augment/Lifeforce Energy
+augment/Bullet Forge
+augment/Ammo Infusion
+augment/Ammo Infusion (Specialist)
+augment/Detox
+augment/Gauged Release
+augment/Bastion's Mark
+augment/Share Charge
+augment/Set Pace
+augment/Weather-Proofed
+augment/String-like Tendons
+augment/Conductor's Beckoning
+augment/Rewind
+augment/Back-And-Forth
+augment/Defibrillator
+augment/Hypocritical Oath
+skill/Decompose
+skill/Stance Swap (Variant)
+skill/Tough It Out
+skill/Fake Drop
+skill/Aggro-
+skill/Feint
+skill/Command
+skill/Greatest Show
+skill/Bitcrush
+skill/Lo-Fi
+skill/High Pass Filter
+skill/FREESTYLE!
+skill/[Ammo] Suppressing Fire
+
+## Cambia o mira algo del sistema a lo que este módulo no llega: empates, dados de Critical, resistencias, Force Damage, Grapple o Panic, por ejemplo.
+weapon/[M] Keening (Variant)
+weapon/[M] Tis but a scratch!
+weapon/[R] Pulverizing Shot
+weapon/[R] Piercer
+weapon/[R] Shredder
+weapon/[R] Scattershot
+weapon/On the Edge
+weapon/Final Choir
+outfit/Staggered Defense
+outfit/Staggered Defense (Variant)
+outfit/Flow State
+outfit/Paragon
+outfit/Soundproof Cloth
+outfit/Reversal
+outfit/A Good Defense Is A Great Offense
+outfit/Walk it Off
+augment/Weakness Analyzed
+augment/Vicious Striker
+augment/RAGE
+augment/Even If I'm Scared
+augment/Unleashed
+augment/Smoke Stack
+augment/Exaptation
+augment/Atonal Self
+augment/Ruler of the Ring
+augment/Grappling King
+augment/Walk it Off
+augment/Weightless Strikes
+augment/Crushing Grip
+augment/Explosive Force
+augment/Adamant
+augment/Unarmed Expertise
+augment/Shieldbreaker
+augment/Searing Form
+augment/Fervent Delirium
+augment/Chokehold
+augment/Slamdown
+augment/Mutually Assured Destruction
+augment/Mutually Assured Destruction 2
+augment/Restraining Technique
+augment/Self Sufficient
+augment/Undying
+augment/Set Example
+augment/Shield Bash
+augment/Apathy
+augment/God's Prescripts
+augment/Karmic Blessing
+augment/Favoured By The Prescript
+skill/Invoke Fury
+skill/Feel the Fury
+skill/Woven Nightmare
+skill/Predictive Analysis
+skill/Burst Injection
+skill/1A
+skill/Evasive Maneuvers
+skill/Stomp
+skill/Power throw
+skill/Singing About You
+skill/Amp Overload
+skill/Fear Ripper
+skill/The Thousandth Cut
+skill/Express Delivery
+skill/[AS] Wake-Up Slap
+skill/[AS] Heavenly Grapple
+
+## Depende de algo que la ficha no registra: manos, armas guardadas, cargadores, munición usada u objetos.
+weapon/Trick
+weapon/Handyman
+weapon/Unpack
+weapon/Field Mods
+weapon/[M] Ballistic
+weapon/[M] Sharpened Sheath
+augment/Sheath Vigor
+augment/Emergency Backup
+augment/Hammer Space
+augment/Right Tool for the Job
+augment/Recalling Tools
+augment/Recoverable Casings
+augment/Slight of Hand
+augment/Neglection
+augment/Quick Draw
+augment/Dug Deep
+augment/Dug Deep 2
+augment/Dug Deep 3
+augment/Limb Replacement
+augment/Clean Kill
+augment/Arms of Scarlet Blood
+skill/Draw Of The Sword
+skill/Mode Change
+
+## Depende de la narración o del GM, o se usa fuera del combate.
+augment/Echolocation
+augment/Special Senses
+augment/Electrolocator
+augment/Temperature Stabilizer Rank 1
+augment/Temperature Stabilizer Rank 2
+augment/Hidden Compartment
+augment/Networked Mind
+augment/Culinary Enthusiast
+augment/Glowing
+augment/Integrated Jukebox
+augment/Struggle Meal
+
+## Depende de una marca o de lo que haga un aliado, y eso se lleva a mano.
+augment/Target for Dueling
+augment/Mark of Vengeance
+augment/Relentless Hunt
+augment/Target Spotter
+augment/Target Definition
+augment/Target Painter
+augment/Medic’s Mark
+augment/Crippling Mark
+augment/Retaliation
+augment/Retaliation (Supportive)
+skill/Alternating Swing
+skill/Brand of Castigation
+skill/Directive - Strike the Sinner
+skill/Directive - Save the Faithful
+skill/Directive - Amplification
+skill/Directive - Might
+skill/Directive - Hold Back
+
+## El módulo clava la herramienta y cuenta sus rondas, pero este efecto se aplica a mano.
+skill/[Lodge] Steroid Shot
+skill/[Lodge] High End Specialized Tool
+skill/[Lodge] Weapon Ruster
+skill/[Lodge] Armor Breaker
+skill/[Lodge] Power Shot
+skill/[Lodge] Impact Shield
+skill/[Lodge] Impact Drive
+skill/[Lodge] Wind Up
+skill/[Lodge] Buffering
+skill/[Lodge] Gain [Type] Protection
+skill/[Lodge] Impact Detonation
+skill/[Lodge] Flame Funnel
+skill/[Lodge] Shatter Impact
+skill/[Lodge] Glacial Spread
+skill/[Lodge] Controlling
+skill/[Lodge] Pacemaker
+skill/[Lodge] Trickle-Down Bleedonomics
+skill/[Lodge] Artery Faucet
+skill/[Lodge] With Strings Attached
+skill/[Lodge] Lightning Magnet
+skill/[Lodge] AED
+skill/[Lodge] Thrashing
+skill/[Lodge] Ancestral
+skill/[Lodge] Opioid
+skill/[Lodge] Stimulant
+skill/[Lodge] Burying Deeper
+skill/[Lodge] Timed Release Bandaid
+skill/[Lodge] Salmonskin Patches
+skill/[Lodge] Tremor Oscillator
+skill/[Lodge] Thundering Blows
+skill/[Lodge] Shock Preserver
+skill/[Lodge] Oscillation Converter
+skill/[Lodge] Diver Down
+skill/[Lodge] Share One's Suffering
+skill/[Lodge] Serotonin Blocker
+skill/[Lodge] Hermit Purple
+skill/[Lodge] Growth Serum
+skill/[Lodge] Precise
+skill/[Lodge] Obnoxious
+skill/[Lodge] Delayed Gratification
+skill/[Lodge] Ruined
+skill/[Lodge] Engraved Magic-Circle
+skill/[Lodge] Weakening Talisman
+skill/[Lodge] Newports
+skill/[Lodge] Nebulizer
+skill/[Lodge] Voicelines
+skill/[Lodge] Cumbersome
+skill/[Lodge] Mystery Tool
+skill/[Lodge] Jammer
+skill/[Lodge] Kick Me Sign
+skill/[Lodge] Blue Combo
+skill/[Lodge] Blood Sipper
+skill/[Lodge] Amplifier
+skill/[Lodge] Name Brand
+skill/[Lodge] Tethered

@@ -1,0 +1,421 @@
+import { HOMEBREW_REGISTRY } from "../../../systems/projectmoonttrpg/module/homebrew/homebrew-registry.js";
+import { applyDiceBonuses } from "../../../systems/projectmoonttrpg/module/easy-effects/dice-formula.js";
+import { computeEffectSummary } from "../../../systems/projectmoonttrpg/module/effects/effect-summary.js";
+import { getPersistentFlag } from "../../../systems/projectmoonttrpg/module/easy-effects/ee-meta.js";
+import { runAsOwnerOrGM, runEEMetaPatch } from "../../../systems/projectmoonttrpg/module/easy-effects/gm-route.js";
+import { promptChoiceDialog } from "../../../systems/projectmoonttrpg/module/easy-effects/choice-dialog.js";
+import { MOVEMENT_NATURES, beginPendingMovement, createMovementPlan } from "../../../systems/projectmoonttrpg/module/movement/movement-plan.js";
+import { executeMovementPlan } from "../../../systems/projectmoonttrpg/module/movement/movement-commit.js";
+import { snapshotTokenOrigin } from "../../../systems/projectmoonttrpg/module/movement/movement-points.js";
+import { postForceCollisionDamage } from "../../../systems/projectmoonttrpg/module/falling/damage.js";
+import { createForms } from "./forms.js";
+import { createSections } from "./sections.js";
+import { getRankFromLevel } from "../../../systems/projectmoonttrpg/module/actor/progression.js";
+import { emitProc, emitToolUsed } from "../../../systems/projectmoonttrpg/module/easy-effects/registry.js";
+import { tokenDistanceSquares } from "../../../systems/projectmoonttrpg/module/canvas/spatial.js";
+import { declareActorAction } from "../../../systems/projectmoonttrpg/module/action-economy/declare.js";
+import { reduceStatusStandardBudget } from "../../../systems/projectmoonttrpg/module/action-economy/formulas.js";
+import { createMaxo } from "./maxo.js";
+import { payRegen } from "./regen.js";
+import { createBoi, createVengeance, effectN } from "./boi.js";
+import { createOverclaw } from "./overclaw.js";
+
+const MODULE_ID = "pmttrpg-private-homebrew";
+const SYSTEM_ID = "projectmoonttrpg";
+
+/** Homebrews del modulo. El id coincide con el del menu Homebrew del sistema cuando ya tiene uno reservado. */
+const HOMEBREWS = [
+  {
+    id: "overclaw",
+    label: "OverCLAW",
+    hint: "Optimized, variated, enhanced and rebalanced Community-Led Additional Works.",
+    packs: ["overclaw-statuses", "overclaw-effects", "overclaw-items", "overclaw-journal"],
+  },
+  {
+    id: "boi",
+    label: "Boi's Homebrew",
+    hint: "Boi's Homebrew Effects List: Shin, Mang, Tilted, Vengeance's Mark, Blade's Art.",
+    packs: ["boi-statuses", "boi-effects", "boi-journal"],
+  },
+  {
+    id: "maxoAmr",
+    label: "Maxo's Abnormal Mystery Research",
+    hint: "Mysteries, Distortions, Abnormalities and more.",
+    packs: ["maxo-statuses", "maxo-effects", "maxo-items", "maxo-enemies", "maxo-journal"],
+  },
+];
+
+// Corre al cargar el archivo, antes de "init": el sistema lee esta lista en "init" para armar su menu.
+for (const { id, label, hint, packs } of HOMEBREWS) {
+  const compendiumPacks = packs.map((name) => `${MODULE_ID}.${name}`);
+  const entry = HOMEBREW_REGISTRY.find((h) => h.id === id);
+  if (entry) {
+    entry.implemented = true;
+    entry.compendiumPacks = [...new Set([...entry.compendiumPacks, ...compendiumPacks])];
+  } else {
+    HOMEBREW_REGISTRY.push({ id, label, hint, implemented: true, compendiumPacks });
+  }
+}
+
+// Equipment Forms de overCLAW: las opciones aparecen con ese homebrew activo; las ya elegidas siguen funcionando.
+const forms = createForms(MODULE_ID);
+// i18nInit: el sistema ya registro sus clases en "init" y todavia no se cargo ningun documento.
+Hooks.once("i18nInit", () => forms.patch({
+  ItemClass: CONFIG.Item.documentClass, ActorClass: CONFIG.Actor.documentClass, applyDiceBonuses, computeEffectSummary,
+}));
+Hooks.on("renderPMTTRPGItemSheet", (app, element) => forms.extendItemSheet(app.document, element, {
+  enabled: game.settings.get(SYSTEM_ID, "overclaw") === true, editable: app.isEditable,
+}));
+Hooks.on("renderPMTTRPGCharacterSheet", (app, element) => forms.relabelActorSheet(app.document, element, (key) => game.i18n.localize(key)));
+
+// ── Lo que comparten los archivos de cada homebrew ───────────────────────────
+
+const isOn = (homebrew) => game.settings.get(SYSTEM_ID, homebrew) === true;
+// Puede pedirse mientras el mundo carga, antes de que existan los combates.
+const combatOf = (actor) => (game.combats?.contents ?? []).find((c) => c.started && c.combatants.some((f) => f.actor?.uuid === actor?.uuid)) ?? null;
+/** Token de un personaje: el del combate, o el que este en la escena abierta. */
+const tokenOf = (actor) => actor?.token ?? combatOf(actor)?.combatants.find((c) => c.actor?.uuid === actor.uuid)?.token
+  ?? globalThis.canvas?.scene?.tokens.find((t) => t.actor?.uuid === actor?.uuid) ?? null;
+const sideOf = (actor) => tokenOf(actor)?.disposition ?? actor?.prototypeToken?.disposition ?? null;
+
+async function say(actor, text) {
+  const { escapeHTML } = foundry.utils;
+  await ChatMessage.create({
+    content: `<p><strong>${escapeHTML(actor?.name ?? "")}</strong>: ${escapeHTML(text)}</p>`,
+    whisper: tokenOf(actor)?.hidden ? ChatMessage.getWhisperRecipients("GM") : [],
+  });
+}
+
+async function roll(formula) {
+  const die = await new Roll(formula).evaluate();
+  await die.toMessage?.();
+  return die.total;
+}
+
+/** Todos los personajes del combate, o los de la escena si no hay combate. */
+function fighters(actor) {
+  const combat = combatOf(actor);
+  const all = combat ? combat.combatants.map((c) => c.actor) : [...(globalThis.canvas?.scene?.tokens ?? [])].map((t) => t.actor);
+  const seen = new Set();
+  return all.filter((a) => a && !seen.has(a.uuid) && seen.add(a.uuid));
+}
+/** Aliados de un personaje: los de su lado. */
+const alliesOf = (actor) => fighters(actor).filter((a) => a.uuid !== actor.uuid && sideOf(a) === sideOf(actor));
+/** Distancia en SQRs (1 = adyacente), o null si alguno no esta en la escena. */
+function distance(a, b) {
+  const [from, to] = [tokenOf(a), tokenOf(b)];
+  return from && to && from.parent === to.parent ? tokenDistanceSquares(from, to) : null;
+}
+const isTurnOf = (actor) => combatOf(actor)?.combatant?.actor?.uuid === actor?.uuid;
+/** Si ya le paso el turno en esta ronda. */
+function hasActed(actor) {
+  const combat = combatOf(actor);
+  const turn = combat?.turns.findIndex((c) => c.actor?.uuid === actor.uuid) ?? -1;
+  return turn >= 0 && turn < combat.turn;
+}
+
+/**
+ * Empuja (o atrae) un token en linea recta desde otro personaje. Se frena contra otro token o una pared; cada casilla
+ * que falte recorrer es 1d8 de dano Force. Devuelve las casillas recorridas, las que faltaron y el dano tirado.
+ */
+async function push({ mover, from, squares, pull = false, damage = true, stay = false }) {
+  const [token, source] = [tokenOf(mover), tokenOf(from)];
+  let moved = 0;
+  let unspent = squares;
+  if (squares <= 0) return { moved, unspent: 0, rolled: 0 };
+  const grid = token?.parent?.grid;
+  if (!token || (!stay && (!source || source.parent !== token.parent || !grid?.isSquare))) {
+    await say(mover, `${pull ? "Atraer" : "Empujar"} ${squares} SQR (moverlo a mano).`);
+    return { moved, unspent: 0, rolled: 0 };
+  }
+  if (!stay) {
+    const cell = (t) => ({ x: Math.round(t.x / grid.sizeX), y: Math.round(t.y / grid.sizeY), w: Math.max(1, t.width), h: Math.max(1, t.height) });
+    const [start, other] = [cell(token), cell(source)];
+    const way = { x: start.x + start.w / 2 - other.x - other.w / 2, y: start.y + start.h / 2 - other.y - other.h / 2 };
+    const longest = Math.max(Math.abs(way.x), Math.abs(way.y)) || 1;
+    const touches = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    const others = token.parent.tokens.filter((t) => t !== token && t.actor && !t.hidden && (Number(t.elevation) || 0) === (Number(token.elevation) || 0)).map(cell);
+    let free = start;
+    for (let step = 1; step <= squares; step++) {
+      const k = (pull ? -step : step) / longest;
+      const next = { ...start, x: start.x + Math.round(way.x * k), y: start.y + Math.round(way.y * k) };
+      if (others.some((o) => touches(next, o))) break;
+      free = next;
+      moved = step;
+    }
+    if (moved > 0) {
+      const plan = createMovementPlan({
+        nature: MOVEMENT_NATURES.FORCED, movementActionId: foundry.utils.randomID(),
+        source: { kind: MODULE_ID, actorUuid: from.uuid, tokenUuid: source.uuid },
+        mover: { tokenUuid: token.uuid, actorUuid: mover.uuid, combatantId: token.combatant?.id ?? null },
+        reference: { type: "document", uuid: source.uuid }, pathMode: "direct", distanceMode: "upTo", distance: moved, landing: "none",
+        report: { force: false }, collision: { surfaces: "stop", transitions: "stop" }, animation: "straight",
+        destination: { x: token.x + (free.x - start.x) * grid.sizeX, y: token.y + (free.y - start.y) * grid.sizeY, elevation: Number(token.elevation) || 0 },
+        expectedOrigins: { [token.uuid]: snapshotTokenOrigin(token) },
+      });
+      const result = await executeMovementPlan(beginPendingMovement(plan));
+      if (!result?.ok) {
+        await say(mover, `${pull ? "Atraer" : "Empujar"} ${squares} SQR (no se pudo mover solo).`);
+        return { moved: 0, unspent: 0, rolled: 0 };
+      }
+      moved = Math.min(moved, Number(result.resolved?.actualSpaces) || 0);
+    }
+    unspent = pull && moved < squares ? 0 : squares - moved;
+  }
+  if (!damage || unspent <= 0) return { moved, unspent, rolled: 0 };
+  const card = await postForceCollisionDamage(token, { stopReason: "wall", unspentSpaces: unspent });
+  return { moved, unspent, rolled: (card?.message?.rolls ?? []).reduce((sum, r) => sum + (Number((typeof r === "string" ? JSON.parse(r) : r).total) || 0), 0) };
+}
+
+const POOLS = { hp: "HP", st: "ST", sp: "SP", light: "Light" };
+/**
+ * proc Give on self with (2) as Haste, (1) as nextRound: elige un aliado y le da lo que diga cada dato. "_" vale por espacio.
+ * orSelf: tambien se puede elegir uno mismo. hp, st, sp y light curan.
+ */
+async function give({ proccer, focus, proc }) {
+  const actor = proccer ?? focus;
+  const { nextRound = 0, orSelf = 0, ...gifts } = proc.binds;
+  const list = Object.entries(gifts).filter(([, n]) => Number(n) > 0).map(([name, n]) => [name.replace(/_/g, " "), Number(n)]);
+  const allies = [...(orSelf ? [actor] : []), ...alliesOf(actor)];
+  const text = list.map(([name, n]) => `${n} ${POOLS[name] ?? name}`).join(", ");
+  if (!list.length) return;
+  if (!allies.length) { await say(actor, `No hay un aliado para darle ${text}.`); return; }
+  const answer = await promptChoiceDialog({ actor, prompt: `¿A quién darle ${text}?`, choices: allies.map((a, i) => ({ id: `ally${i}`, label: a.name })) });
+  const ally = allies[Number(String(answer ?? "").slice(4))];
+  if (!answer || !/^ally\d+$/.test(answer) || !ally) return;
+  for (const [name, amount] of list) {
+    if (name === "light") await runAsOwnerOrGM(ally, "recoverPool", { noun: "light", amount });
+    else if (POOLS[name]) await runAsOwnerOrGM(ally, "applyDamage", { amount, options: { op: "heal", pool: name, healer: actor } });
+    else if (nextRound) await runAsOwnerOrGM(ally, "addPendingStatusStacks", { statusName: name, amount, arrival: "round", originUuid: actor.uuid });
+    else await runAsOwnerOrGM(ally, "addStatusStacks", { statusName: name, amount, originUuid: actor.uuid });
+  }
+}
+
+const tools = {
+  run: runAsOwnerOrGM,
+  flag: (doc, key) => getPersistentFlag(null, doc, key),
+  mark: (doc, { set = {}, unset = [] }) => runEEMetaPatch(doc, { set, unset }),
+  choose: (actor, prompt, choices) => promptChoiceDialog({ actor, prompt, choices }),
+  round: (actor) => Number(combatOf(actor)?.round) || 0,
+  roll, push, say, sideOf, alliesOf, tokenOf, fighters, distance, isTurnOf, hasActed, combatOf, isOn, proc: emitProc,
+  payAction: async (actor, item) => !combatOf(actor) || (await declareActorAction({ actor, item, economyType: "action", kind: "custom", cost: 1 }))?.ok !== false,
+  useItem: emitToolUsed,
+  reduceBudget: ({ system }) => reduceStatusStandardBudget(system.abilities?.jus?.value, system.attributes?.rank?.value, system.attributes?.reduceStatus?.misc),
+};
+
+const fail = (what) => (error) => console.error(`${MODULE_ID} | ${what}`, error);
+/** Los avisos del sistema no esperan respuesta: cada homebrew atiende los suyos de a uno y en orden. */
+function listen(homebrew, handlers) {
+  let queue = Promise.resolve();
+  for (const [name, handler] of Object.entries(handlers)) {
+    Hooks.on(`pmttrpg.${name}`, (payload) => {
+      if (!isOn(homebrew)) return;
+      // El dado se tira apenas vuelve este aviso: lo que lo cambia no puede esperar la cola.
+      if (name === "clashStarted" || name === "actorAction" || payload.procName === "Discard") { Promise.resolve(handler(payload)).catch(fail(homebrew)); return; }
+      queue = queue.then(() => handler(payload)).catch(fail(homebrew));
+    });
+  }
+}
+
+Hooks.on("pmttrpg.procTriggered", (payload) => { if (payload.procName === "Give") give(payload).catch(fail("Give")); });
+
+// ── Arreglo del sistema: Regen HP y Regen ST dentro de un clash ──────────────
+
+const hasAugmentEffect = (actor, name) => actor.items.some((i) => i.type === "augment" && i.system?.active === true && effectN(i, name) > 0);
+for (const name of ["clashStarted", "clashResolved", "damageCalc"]) {
+  Hooks.on(`pmttrpg.${name}`, (payload) => {
+    payRegen(tools, payload, hasAugmentEffect).catch(fail("Regen"));
+  });
+}
+
+// ── Boi's Homebrew ───────────────────────────────────────────────────────────
+
+const vengeance = createVengeance(MODULE_ID, { announce: ({ actor }, total, round) => say(actor, `recibe Vengeance's Mark: hizo ${total} de daño en la ronda ${round}.`) });
+const boi = createBoi(MODULE_ID, tools);
+listen("boi", boi.hooks);
+
+/** Anota cada golpe sin cambiar el resultado; un error aca nunca corta el dano del sistema. */
+Hooks.once("i18nInit", () => {
+  const { prototype } = CONFIG.Actor.documentClass;
+  vengeance.patch(CONFIG.Actor.documentClass, () => game.combats.contents);
+  // Los scripts de EasyEffects leen esto como (self.claw.dato).
+  Object.defineProperty(prototype, "claw", { configurable: true, get() { return overclaw.facts(this); } });
+  const { applyDamage } = prototype;
+  prototype.applyDamage = async function (amount, options = {}) {
+    const requested = Number(amount) || 0;
+    if (options?.op === "heal" && isOn("overclaw")) {
+      try { amount = await overclaw.beforeHeal(this, amount, options); } catch (error) { fail("Healing Efficiency")(error); }
+    }
+    if (options?.op !== "heal" && isOn("overclaw")) amount = overclaw.beforeDamage(this, amount, options ?? {});
+    const applied = await applyDamage.call(this, amount, options);
+    try { await boi.damageTaken(this, applied, options ?? {}); } catch (error) { fail("Engraved Hatred")(error); }
+    if (isOn("overclaw")) try { await overclaw.damageTaken(this, applied, options ?? {}, requested); } catch (error) { fail("overCLAW")(error); }
+    return applied;
+  };
+});
+
+let boiQueue = Promise.resolve();
+/** Solo el GM activo mueve la marca y el Shin, un cambio por vez. */
+function asGM(step, combat) {
+  if (!combat || game.user !== game.users.activeGM || !isOn("boi")) return;
+  boiQueue = boiQueue.then(step).catch(fail("boi"));
+}
+Hooks.on("updateCombat", (combat, changed, options) => {
+  if (changed.round === undefined || Number(options.direction) < 0) return;
+  asGM(() => vengeance.newRound(combat), combat);
+  asGM(() => boi.shin.newRound(combat), combat);
+});
+Hooks.on("updateActor", (actor, changed) => {
+  const combat = combatOf(actor);
+  if (foundry.utils.hasProperty(changed, "system.attributes.hp.value")) asGM(() => vengeance.passOn(combat), combat);
+  if (foundry.utils.hasProperty(changed, `flags.${SYSTEM_ID}`)) asGM(() => boi.shin.check(combat), combat);
+});
+Hooks.on("preUpdateActor", (actor, changed) => {
+  const light = foundry.utils.getProperty(changed, "system.attributes.light.value");
+  if (light > (Number(actor.system?.attributes?.light?.value) || 0) && (isOn("boi") || isOn("overclaw"))) boi.lightRecovered(actor).catch(fail("Singleton"));
+});
+for (const name of ["createItem", "updateItem", "deleteItem"]) {
+  Hooks.on(name, (item) => {
+    if (item.type !== "status" || item.name === "Shin" || !item.actor) return;
+    const combat = combatOf(item.actor);
+    if (name === "createItem") asGM(() => boi.shin.statusCreated(item.actor, item.name, combat), combat);
+    asGM(() => boi.shin.check(combat), combat);
+  });
+}
+Hooks.on("updateCombatant", (combatant, changed) => { if (changed.defeated) asGM(() => vengeance.passOn(combatant.combat), combatant.combat); });
+Hooks.on("deleteCombat", (combat) => {
+  asGM(() => vengeance.finish(combat), combat);
+  asGM(() => boi.shin.finish(combat), combat);
+});
+
+// ── OverCLAW ─────────────────────────────────────────────────────────────────
+
+const overclaw = createOverclaw(MODULE_ID, tools);
+listen("overclaw", overclaw.hooks);
+let clawQueue = Promise.resolve();
+function clawAsGM(step, combat) {
+  if (!combat || game.user !== game.users.activeGM || !isOn("overclaw")) return;
+  clawQueue = clawQueue.then(step).catch(fail("overCLAW"));
+}
+Hooks.on("projectmoonttrpg.onAttackRoll", ({ payload }) => { if (isOn("overclaw")) overclaw.attackRolled(payload); });
+Hooks.on("updateCombat", (combat, changed, options) => {
+  if (changed.round === undefined || Number(options.direction) < 0) return;
+  if (changed.round === 1) overclaw.combatBegins(combat);
+  clawAsGM(() => overclaw.gm.newRound(combat), combat);
+});
+Hooks.on("createItem", (item) => { if (item.type === "status" && item.actor) clawAsGM(() => overclaw.gm.statusCreated(item.actor, item.name), combatOf(item.actor)); });
+Hooks.on("deleteItem", (item) => { if (item.type === "status" && item.actor) clawAsGM(() => overclaw.gm.statusRemoved(item.actor, item.name), combatOf(item.actor)); });
+// Las Action Skills se usan desde la ficha: el sistema solo dispara [On Use] de una skill dentro de un clash.
+Hooks.once("i18nInit", () => {
+  const { prototype } = CONFIG.Item.documentClass;
+  const { roll: rollItem } = prototype;
+  prototype.roll = async function (options = {}) {
+    if (this.actor && isOn("overclaw") && overclaw.isActionSkill(this)) {
+      const targets = [...(game.user.targets ?? [])].map((t) => t.actor).filter(Boolean);
+      overclaw.useActionSkill(this, targets).catch(fail("Action Skill"));
+    }
+    return rollItem.call(this, options);
+  };
+});
+
+// ── Maxo's ───────────────────────────────────────────────────────────────────
+
+const updateItem = (item, update) => runAsOwnerOrGM(item.actor, "updateOwnedItem", { itemUuid: item.uuid, update });
+const maxo = createMaxo(MODULE_ID, { ...tools, setActive: (item, active) => updateItem(item, { "system.active": active }),
+  updateItem, deleteItem: (item) => item.delete(), createMystery });
+listen("maxoAmr", maxo.hooks);
+Hooks.once("i18nInit", () => Object.defineProperty(CONFIG.Actor.documentClass.prototype, "mystery", { configurable: true, get() { return maxo.facts(this); } }));
+// Prender el augment del Mystery en combate es manifestarlo: revisa y cobra lo que pide.
+Hooks.on("preUpdateItem", (item, changed) => {
+  const closed = sections.updateDenied(item, changed, game.user.isGM);
+  if (closed) { ui.notifications.warn(`${item.actor.name}, ${item.name}: ${closed}.`); return false; }
+  if (!isOn("maxoAmr") || changed.system?.active !== true || item.system?.active === true) return true;
+  const why = maxo.denied(item);
+  if (why) { ui.notifications.warn(`${item.actor.name} no puede activar ${item.name}: ${why}.`); return false; }
+  if (!maxo.delays(item)) return true;
+  maxo.pay(item).catch(fail("Delay Activation"));
+  return false;
+});
+Hooks.on("updateItem", (item, changed, options, userId) => {
+  if (userId === game.user.id && changed.system?.active === true && isOn("maxoAmr")) maxo.pay(item).catch(fail("Mystery"));
+});
+Hooks.on("updateActor", (actor, changed) => {
+  if (game.user === game.users.activeGM && isOn("maxoAmr") && foundry.utils.hasProperty(changed, "system.attributes.hp.value")) maxo.healthChanged(actor).catch(fail("Reverse Threshold"));
+});
+
+let maxoQueue = Promise.resolve();
+function maxoAsGM(step, combat) {
+  if (!combat || game.user !== game.users.activeGM || !isOn("maxoAmr")) return;
+  maxoQueue = maxoQueue.then(step).catch(fail("Partial Manifestation"));
+}
+Hooks.on("updateCombat", (combat, changed, options) => {
+  if (changed.round !== undefined && !(Number(options.direction) < 0)) maxoAsGM(() => maxo.newRound(combat), combat);
+});
+Hooks.on("createItem", (item) => { if (item.type === "status" && item.actor) maxoAsGM(() => maxo.statusCreated(item.actor, item.name), true); });
+
+// ── Pestañas Shin y E.G.O ────────────────────────────────────────────────────
+
+/** Copia una plantilla de Mystery del compendio a la ficha. La temporal es el Awakened de un solo uso. */
+async function createMystery(actor, name, { temporary = false } = {}) {
+  const pack = game.packs.get(`${MODULE_ID}.maxo-items`);
+  const doc = actor.isOwner && (await pack?.getDocuments())?.find((d) => d.name === name);
+  if (!doc) return null;
+  const data = game.items.fromCompendium(doc);
+  data.system.rank = Math.max(0, rankOf(actor));
+  if (temporary) {
+    foundry.utils.setProperty(data, `flags.${MODULE_ID}.temporary`, true);
+    data.name = `${doc.name} (un solo uso)`;
+    if (doc.type === "weapon") data.system.equipped = true; // el sistema solo ataca con lo que esta en mano
+  }
+  return (await actor.createEmbeddedDocuments("Item", [data]))[0] ?? null;
+}
+const rankOf = (actor) => getRankFromLevel(actor?.system?.attributes?.level?.value);
+const sections = createSections(MODULE_ID, {
+  isOn, rankOf, createMystery, choose: tools.choose, isGM: () => game.user.isGM, spent: (item) => getPersistentFlag(null, item, "spent"),
+  warn: (text) => ui.notifications.warn(text),
+  templates: async () => [...await game.packs.get(`${MODULE_ID}.maxo-items`).getIndex()].sort((a, b) => a.sort - b.sort).map((entry) => entry.name),
+  /** Imagen que tiene ese documento en el compendio, para que lo creado desde la ficha use la misma. */
+  image: async (pack, name) => [...await game.packs.get(`${MODULE_ID}.${pack}`).getIndex()].find((entry) => entry.name === name)?.img,
+  /** Lo agrega como si se soltara en la ventana del objeto, con su script. */
+  async addEffect(item, name) {
+    const pack = game.packs.get(`${MODULE_ID}.boi-effects`);
+    const entry = [...await pack.getIndex()].find((one) => one.name === name);
+    const effect = entry && await pack.getDocument(entry._id);
+    if (effect) await item.sheet._addEffectToHost({ effect, uuid: effect.uuid });
+  },
+  partial: (actor) => runAsOwnerOrGM(actor, "addStatusStacks", { statusName: "Partial Manifestation", amount: 1 }),
+  closed: async (actor, section) => {
+    const stacks = section === "shin" ? actor.getStatusStacks("Shin") : 0;
+    if (stacks) await runAsOwnerOrGM(actor, "removeStatusStacks", { statusName: "Shin", amount: stacks });
+  },
+});
+Hooks.once("i18nInit", () => sections.patch({ ItemClass: CONFIG.Item.documentClass, computeEffectSummary }));
+Hooks.on("renderPMTTRPGCharacterSheet", (app, element) => sections.extendActorSheet(app, element));
+Hooks.on("getHeaderControlsPMTTRPGCharacterSheet", (app, controls) => sections.headerControls(app, controls));
+Hooks.on("renderPMTTRPGItemSheet", (app, element) => sections.extendItemSheet(app.document, element, app.isEditable));
+Hooks.on("preCreateItem", (item) => {
+  const why = item.actor && sections.createDenied(item, item.actor, game.user.isGM);
+  if (!why) return true;
+  ui.notifications.warn(`${item.actor.name} ${why}.`);
+  return false;
+});
+Hooks.on("createItem", (item, options, userId) => {
+  if (userId === game.user.id && game.user.isGM && item.actor) sections.created(item).catch(fail("Secciones"));
+});
+
+Hooks.once("init", () => {
+  game.settings.register(MODULE_ID, "activated", { scope: "world", config: false, type: Object, default: {} });
+});
+
+// La primera vez que se usa el modulo en un mundo, activa sus homebrews. Despues manda el menu del sistema.
+Hooks.once("ready", async () => {
+  if (game.user !== game.users.activeGM) return;
+  const activated = { ...game.settings.get(MODULE_ID, "activated") };
+  const pending = HOMEBREWS.filter(({ id }) => !activated[id]);
+  if (!pending.length) return;
+  for (const { id } of pending) {
+    await game.settings.set(SYSTEM_ID, id, true);
+    activated[id] = true;
+  }
+  await game.settings.set(MODULE_ID, "activated", activated);
+});

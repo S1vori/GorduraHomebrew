@@ -1,0 +1,2549 @@
+{
+ "systemVersion": "0.1.5",
+ "statuses": [
+  "Bind",
+  "Bleed",
+  "Bleed - Hemorrhage",
+  "Blunt Fragile",
+  "Blunt Protection",
+  "Burn",
+  "Burn - Renewed Blaze",
+  "Charge",
+  "Charge Barrier",
+  "Critical",
+  "Dark Flame",
+  "Defeated",
+  "Devastation",
+  "Disarm",
+  "Endurance",
+  "Feeble",
+  "Fragile",
+  "Freezer Burn",
+  "Frostbite",
+  "Frostbite - Deep Chill",
+  "Haste",
+  "Maintained Barrier",
+  "Mark [Aid]",
+  "Mark [Analysis]",
+  "Mark [Assassination]",
+  "Mark [Encirclement]",
+  "Mark [Exploitation]",
+  "Mark [Fanaticism]",
+  "Mark [Subjugation]",
+  "Mark [Tending]",
+  "Overcharge",
+  "Panic [Fawn]",
+  "Panic [Fight]",
+  "Panic [Flight]",
+  "Panic [Freeze]",
+  "Paralysis",
+  "Pierce Fragile",
+  "Pierce Protection",
+  "Poise",
+  "Poise Pause",
+  "Protection",
+  "Ruin",
+  "Ruin Pause",
+  "Rupture",
+  "Scattering Dance",
+  "Self-Staggered",
+  "Sinking",
+  "Slash Fragile",
+  "Slash Protection",
+  "Slasher Stance",
+  "Slayer Stance",
+  "Smoke",
+  "Stagger Fragile",
+  "Stagger Protection",
+  "Staggered",
+  "Strength",
+  "Striker Stance",
+  "Tendon Slice",
+  "Tremor"
+ ],
+ "statusIcons": [
+  [
+   "Bind",
+   "systems/projectmoonttrpg/assets/icons/limbus_assets/Basic%20Effects/Bind.webp"
+  ],
+  [
+   "Bleed",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Bleed.webp"
+  ],
+  [
+   "Bleed - Hemorrhage",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Hemorrage.webp"
+  ],
+  [
+   "Blunt Fragile",
+   "systems/projectmoonttrpg/assets/icons/limbus_assets/Basic%20Effects/Fragility/Blunt%20Fragility.webp"
+  ],
+  [
+   "Blunt Protection",
+   "systems/projectmoonttrpg/assets/icons/limbus_assets/Basic%20Effects/Protection/Blunt%20Protection.webp"
+  ],
+  [
+   "Burn",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Burn.webp"
+  ],
+  [
+   "Burn - Renewed Blaze",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Renewed_Blaze.webp"
+  ],
+  [
+   "Charge",
+   "systems/projectmoonttrpg/assets/icons/limbus_assets/Basic%20Effects/Charge/Charge.webp"
+  ],
+  [
+   "Charge Barrier",
+   "systems/projectmoonttrpg/assets/icons/limbus_assets/Basic%20Effects/Charge/Charge%20Barrier.webp"
+  ],
+  [
+   "Critical",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Critical.webp"
+  ],
+  [
+   "Dark Flame",
+   "systems/projectmoonttrpg/assets/icons/limbus_assets/Basic%20Effects/Burn/Dark%20Flame.webp"
+  ],
+  [
+   "Defeated",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Defeated.webp"
+  ],
+  [
+   "Devastation",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Devastation.webp"
+  ],
+  [
+   "Disarm",
+   "systems/projectmoonttrpg/assets/icons/limbus_assets/Basic%20Effects/Power%20Down/Defense%20Power%20Down.webp"
+  ],
+  [
+   "Endurance",
+   "systems/projectmoonttrpg/assets/icons/limbus_assets/Basic%20Effects/Power%20Up/Defense%20Power%20Up.webp"
+  ],
+  [
+   "Feeble",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Feeble.webp"
+  ],
+  [
+   "Fragile",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Fragile.webp"
+  ],
+  [
+   "Freezer Burn",
+   "systems/projectmoonttrpg/assets/icons/limbus_assets/Basic%20Effects/Burn/Shattered%20World.webp"
+  ],
+  [
+   "Frostbite",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Frostbite.webp"
+  ],
+  [
+   "Frostbite - Deep Chill",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Deep_Chill.webp"
+  ],
+  [
+   "Haste",
+   "systems/projectmoonttrpg/assets/icons/limbus_assets/Basic%20Effects/Haste.webp"
+  ],
+  [
+   "Maintained Barrier",
+   "systems/projectmoonttrpg/assets/icons/limbus_assets/Basic%20Effects/Charge/High-voltage%20Exoskeleton.webp"
+  ],
+  [
+   "Mark [Aid]",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Mark_Aid.webp"
+  ],
+  [
+   "Mark [Analysis]",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Mark_Analysis.webp"
+  ],
+  [
+   "Mark [Assassination]",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Mark_Assassin.webp"
+  ],
+  [
+   "Mark [Encirclement]",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Mark_Encirclement.webp"
+  ],
+  [
+   "Mark [Exploitation]",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Mark_Exploit.webp"
+  ],
+  [
+   "Mark [Fanaticism]",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Mark_Fanatical.webp"
+  ],
+  [
+   "Mark [Subjugation]",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Mark_Subjugation.webp"
+  ],
+  [
+   "Mark [Tending]",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Mark.webp"
+  ],
+  [
+   "Overcharge",
+   "systems/projectmoonttrpg/assets/icons/limbus_assets/Basic%20Effects/Charge/Load.webp"
+  ],
+  [
+   "Panic [Fawn]",
+   "systems/projectmoonttrpg/assets/icons/sheet/SanityIcons_Fawn.webp"
+  ],
+  [
+   "Panic [Fight]",
+   "systems/projectmoonttrpg/assets/icons/sheet/SanityIcons_Fight.webp"
+  ],
+  [
+   "Panic [Flight]",
+   "systems/projectmoonttrpg/assets/icons/sheet/SanityIcons_Flight.webp"
+  ],
+  [
+   "Panic [Freeze]",
+   "systems/projectmoonttrpg/assets/icons/sheet/SanityIcons_Freeze.webp"
+  ],
+  [
+   "Paralysis",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Paralyze.webp"
+  ],
+  [
+   "Pierce Fragile",
+   "systems/projectmoonttrpg/assets/icons/limbus_assets/Basic%20Effects/Fragility/Pierce%20Fragility.webp"
+  ],
+  [
+   "Pierce Protection",
+   "systems/projectmoonttrpg/assets/icons/limbus_assets/Basic%20Effects/Protection/Pierce%20Protection.webp"
+  ],
+  [
+   "Poise",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Poise.webp"
+  ],
+  [
+   "Poise Pause",
+   "systems/projectmoonttrpg/assets/icons/limbus_assets/Basic%20Effects/Poise/Poised%20Showdown.webp"
+  ],
+  [
+   "Protection",
+   "systems/projectmoonttrpg/assets/icons/limbus_assets/Basic%20Effects/Protection/Protection.webp"
+  ],
+  [
+   "Ruin",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Ruin.webp"
+  ],
+  [
+   "Ruin Pause",
+   "systems/projectmoonttrpg/assets/icons/limbus_assets/Misc%20Enemy%20Exclusive/Canto%209/Dawn_s%20First%20Crow%20(%E9%9B%9E%E9%B3%B4).webp"
+  ],
+  [
+   "Rupture",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Rupture.webp"
+  ],
+  [
+   "Scattering Dance",
+   "systems/projectmoonttrpg/assets/icons/limbus_assets/Basic%20Effects/Poise/Shallow%20Exhale.webp"
+  ],
+  [
+   "Self-Staggered",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Staggered.webp"
+  ],
+  [
+   "Sinking",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Sinking.webp"
+  ],
+  [
+   "Slash Fragile",
+   "systems/projectmoonttrpg/assets/icons/limbus_assets/Basic%20Effects/Fragility/Slash%20Fragility.webp"
+  ],
+  [
+   "Slash Protection",
+   "systems/projectmoonttrpg/assets/icons/limbus_assets/Basic%20Effects/Protection/Slash%20Protection.webp"
+  ],
+  [
+   "Slasher Stance",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Slasher%20Stance.webp"
+  ],
+  [
+   "Slayer Stance",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Slayer%20Stance.webp"
+  ],
+  [
+   "Smoke",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Smoke.webp"
+  ],
+  [
+   "Stagger Fragile",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Stagger%20Fragile.webp"
+  ],
+  [
+   "Stagger Protection",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Stagger%20Protection.webp"
+  ],
+  [
+   "Staggered",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Staggered.webp"
+  ],
+  [
+   "Strength",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Strength.webp"
+  ],
+  [
+   "Striker Stance",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Striker%20Stance.webp"
+  ],
+  [
+   "Tendon Slice",
+   "systems/projectmoonttrpg/assets/icons/limbus_assets/Basic%20Effects/Bleed/Mauled%20Color%20%5BRouge%5D.webp"
+  ],
+  [
+   "Tremor",
+   "systems/projectmoonttrpg/assets/icons/Statuses/Tremor.webp"
+  ]
+ ],
+ "effects": [
+  {
+   "name": "Absorb",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Activate Charge",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Activate Endurance",
+   "appliesTo": "augment",
+   "cost": 6
+  },
+  {
+   "name": "Activate Haste",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Activate Protection",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Activate Strength",
+   "appliesTo": "augment",
+   "cost": 6
+  },
+  {
+   "name": "Additional Block",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Additional Reaction",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Altered Psyche [Fawn]",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Altered Psyche [Fight]",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Altered Psyche [Flight]",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Altered Psyche [Freeze]",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Bind Bonus",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Bleed Bonus",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Bleed Resistance",
+   "appliesTo": "augment",
+   "cost": 1
+  },
+  {
+   "name": "Bleed Vigor",
+   "appliesTo": "augment",
+   "cost": 6
+  },
+  {
+   "name": "Blood Cycler",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Bloodthirst",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Burn Bonus",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Burn Resistance",
+   "appliesTo": "augment",
+   "cost": 1
+  },
+  {
+   "name": "Burn Vigor",
+   "appliesTo": "augment",
+   "cost": 6
+  },
+  {
+   "name": "Caged Endurance",
+   "appliesTo": "augment",
+   "cost": 6
+  },
+  {
+   "name": "Caged Haste",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Caged Protection",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Caged Strength",
+   "appliesTo": "augment",
+   "cost": 6
+  },
+  {
+   "name": "Cavalry Charge",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Combat Part",
+   "appliesTo": "augment",
+   "cost": 1
+  },
+  {
+   "name": "Concentrated Overcharge",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Constant Barrier",
+   "appliesTo": "augment",
+   "cost": 3
+  },
+  {
+   "name": "Cryomaniac",
+   "appliesTo": "augment",
+   "cost": 1
+  },
+  {
+   "name": "Cursed",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Damage Resistance",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Desperate Struggle",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Dizzying Smog",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Exposing Curse",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Extra Arm",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Featherstride Technique",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Fervor",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Flash Fire",
+   "appliesTo": "augment",
+   "cost": 1
+  },
+  {
+   "name": "Flash Freeze",
+   "appliesTo": "augment",
+   "cost": 1
+  },
+  {
+   "name": "Flat Footed",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Frostbite Bonus",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Frostbite Resistance",
+   "appliesTo": "augment",
+   "cost": 1
+  },
+  {
+   "name": "Frostbite Vigor",
+   "appliesTo": "augment",
+   "cost": 6
+  },
+  {
+   "name": "Gain Poise",
+   "appliesTo": "augment",
+   "cost": 1
+  },
+  {
+   "name": "Haste Vigor",
+   "appliesTo": "augment",
+   "cost": 6
+  },
+  {
+   "name": "Heightened Presence",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Hemomaniac",
+   "appliesTo": "augment",
+   "cost": 1
+  },
+  {
+   "name": "Impassioned",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Indomitable",
+   "appliesTo": "augment",
+   "cost": 8
+  },
+  {
+   "name": "Inflict Bleed",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Inflict Burn",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Inflict Frostbite",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Inflict Ruin",
+   "appliesTo": "augment",
+   "cost": 1
+  },
+  {
+   "name": "Inflict Rupture",
+   "appliesTo": "augment",
+   "cost": 1
+  },
+  {
+   "name": "Inflict Sinking",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Inflict Smoke",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Inflict Tremor",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Kinetic Storage",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Lone Fighter",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Medical Expertise",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Meditation",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Mercurial",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Momentum",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Multifaceted",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Overcharged Drive [Endurance]",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Overcharged Drive [Strength]",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Paranoid",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Passive Lucidity",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Poise Bonus",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Protective Movement",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Puffy Brume",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Pyromaniac",
+   "appliesTo": "augment",
+   "cost": 1
+  },
+  {
+   "name": "Quick Gashes",
+   "appliesTo": "augment",
+   "cost": 1
+  },
+  {
+   "name": "Rapid Fumes",
+   "appliesTo": "augment",
+   "cost": 1
+  },
+  {
+   "name": "Redundant Systems",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Regen HP",
+   "appliesTo": "augment",
+   "cost": 1
+  },
+  {
+   "name": "Regen ST",
+   "appliesTo": "augment",
+   "cost": 1
+  },
+  {
+   "name": "Regeneration Storage [HP]",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Regeneration Storage [ST]",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Regeneration Versatility",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Remembrance [Endurance]",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Remembrance [Strength]",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Reposition",
+   "appliesTo": "augment",
+   "cost": 1
+  },
+  {
+   "name": "Retracting Cable",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Ruin Bonus",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Rupture Bonus",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Rupture Resistance",
+   "appliesTo": "augment",
+   "cost": 1
+  },
+  {
+   "name": "Sinking Bonus",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Sinking Resistance",
+   "appliesTo": "augment",
+   "cost": 1
+  },
+  {
+   "name": "Siphon Curse",
+   "appliesTo": "augment",
+   "cost": 1
+  },
+  {
+   "name": "Siphon Luck",
+   "appliesTo": "augment",
+   "cost": 1
+  },
+  {
+   "name": "Slasher Stance",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Slayer Stance",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Slow Start",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Slowing Curse",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Sluggish",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Smoke Bonus",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Smoke Overflow",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Specialized Part",
+   "appliesTo": "augment",
+   "cost": 1
+  },
+  {
+   "name": "Split Second",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Spreading Curse",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Squeamish",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Stat Increase",
+   "appliesTo": "augment",
+   "cost": 6
+  },
+  {
+   "name": "Status Barrier",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Steady",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Striker Stance",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Strong Arm",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Subduing Force",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Sudden Downpour",
+   "appliesTo": "augment",
+   "cost": 1
+  },
+  {
+   "name": "Systems Online",
+   "appliesTo": "augment",
+   "cost": 1
+  },
+  {
+   "name": "Target for Aid",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Target for Analysis",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Target for Assassination",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Target for Encirclement",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Target for Exploitation",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Target for Fanaticism",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Target for Subjugation",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Target for Tending",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Terrorize",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Throwing Master",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Tremor Bonus",
+   "appliesTo": "augment",
+   "cost": 2
+  },
+  {
+   "name": "Tremor Resistance",
+   "appliesTo": "augment",
+   "cost": 1
+  },
+  {
+   "name": "Turbulence",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Unrelenting",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Unstoppable",
+   "appliesTo": "augment",
+   "cost": 6
+  },
+  {
+   "name": "Wasting Curse",
+   "appliesTo": "augment",
+   "cost": 4
+  },
+  {
+   "name": "Weak Heart",
+   "appliesTo": "augment",
+   "cost": 8
+  },
+  {
+   "name": "Weapon Sheaths",
+   "appliesTo": "augment",
+   "cost": 1
+  },
+  {
+   "name": "Additional Block",
+   "appliesTo": "outfit",
+   "cost": 6
+  },
+  {
+   "name": "Additional Reaction",
+   "appliesTo": "outfit",
+   "cost": 8
+  },
+  {
+   "name": "Barrier Ionization",
+   "appliesTo": "outfit",
+   "cost": 2
+  },
+  {
+   "name": "Bleed Resistance",
+   "appliesTo": "outfit",
+   "cost": 3
+  },
+  {
+   "name": "Block Dice Max Up",
+   "appliesTo": "outfit",
+   "cost": 4
+  },
+  {
+   "name": "Block Dice Power Up",
+   "appliesTo": "outfit",
+   "cost": 8
+  },
+  {
+   "name": "Boosters",
+   "appliesTo": "outfit",
+   "cost": 2
+  },
+  {
+   "name": "Burn Resistance",
+   "appliesTo": "outfit",
+   "cost": 2
+  },
+  {
+   "name": "Charged Boost",
+   "appliesTo": "outfit",
+   "cost": 2
+  },
+  {
+   "name": "Charged Hull",
+   "appliesTo": "outfit",
+   "cost": 4
+  },
+  {
+   "name": "Comfy Clothes",
+   "appliesTo": "outfit",
+   "cost": 2
+  },
+  {
+   "name": "Damage Resistance",
+   "appliesTo": "outfit",
+   "cost": 4
+  },
+  {
+   "name": "Enemy Power Down",
+   "appliesTo": "outfit",
+   "cost": 8
+  },
+  {
+   "name": "Evade Dice Max Up",
+   "appliesTo": "outfit",
+   "cost": 4
+  },
+  {
+   "name": "Evade Dice Power Up",
+   "appliesTo": "outfit",
+   "cost": 8
+  },
+  {
+   "name": "Fashionable Threads",
+   "appliesTo": "outfit",
+   "cost": 3
+  },
+  {
+   "name": "Frostbite Resistance",
+   "appliesTo": "outfit",
+   "cost": 2
+  },
+  {
+   "name": "Gain Charge",
+   "appliesTo": "outfit",
+   "cost": 1
+  },
+  {
+   "name": "Gain Poise",
+   "appliesTo": "outfit",
+   "cost": 2
+  },
+  {
+   "name": "Galvanic Pulse",
+   "appliesTo": "outfit",
+   "cost": 4
+  },
+  {
+   "name": "Heavy Material",
+   "appliesTo": "outfit",
+   "cost": 4
+  },
+  {
+   "name": "Impact Guard",
+   "appliesTo": "outfit",
+   "cost": 2
+  },
+  {
+   "name": "Inflict Bleed",
+   "appliesTo": "outfit",
+   "cost": 2
+  },
+  {
+   "name": "Inflict Burn",
+   "appliesTo": "outfit",
+   "cost": 2
+  },
+  {
+   "name": "Inflict Fragile",
+   "appliesTo": "outfit",
+   "cost": 3
+  },
+  {
+   "name": "Inflict Frostbite",
+   "appliesTo": "outfit",
+   "cost": 3
+  },
+  {
+   "name": "Inflict Paralysis",
+   "appliesTo": "outfit",
+   "cost": 4
+  },
+  {
+   "name": "Inflict Ruin",
+   "appliesTo": "outfit",
+   "cost": 2
+  },
+  {
+   "name": "Inflict Rupture",
+   "appliesTo": "outfit",
+   "cost": 1
+  },
+  {
+   "name": "Inflict Sinking",
+   "appliesTo": "outfit",
+   "cost": 2
+  },
+  {
+   "name": "Inflict Smoke",
+   "appliesTo": "outfit",
+   "cost": 2
+  },
+  {
+   "name": "Inflict Stagger Fragile",
+   "appliesTo": "outfit",
+   "cost": 4
+  },
+  {
+   "name": "Inflict Tremor",
+   "appliesTo": "outfit",
+   "cost": 2
+  },
+  {
+   "name": "Insulated Fabric",
+   "appliesTo": "outfit",
+   "cost": 3
+  },
+  {
+   "name": "Kinetic Inductor",
+   "appliesTo": "outfit",
+   "cost": 1
+  },
+  {
+   "name": "Light Material",
+   "appliesTo": "outfit",
+   "cost": 3
+  },
+  {
+   "name": "Padded Clothing",
+   "appliesTo": "outfit",
+   "cost": 2
+  },
+  {
+   "name": "Power Engine",
+   "appliesTo": "outfit",
+   "cost": 4
+  },
+  {
+   "name": "Rupture Resistance",
+   "appliesTo": "outfit",
+   "cost": 2
+  },
+  {
+   "name": "Shielded Attire",
+   "appliesTo": "outfit",
+   "cost": 4
+  },
+  {
+   "name": "Shock Absorbant",
+   "appliesTo": "outfit",
+   "cost": 2
+  },
+  {
+   "name": "Sinking Resistance",
+   "appliesTo": "outfit",
+   "cost": 2
+  },
+  {
+   "name": "Slippery Material",
+   "appliesTo": "outfit",
+   "cost": 4
+  },
+  {
+   "name": "Tremor Resistance",
+   "appliesTo": "outfit",
+   "cost": 2
+  },
+  {
+   "name": "Vital Protections",
+   "appliesTo": "outfit",
+   "cost": 2
+  },
+  {
+   "name": "[M] Galeforce",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "[M] Overspeed",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "[M] Slip Past",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "[M] Whirlwind",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "[M/D] Smoke Overflow",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "[R] Overcharge - Adaptive Shot",
+   "appliesTo": "skill",
+   "cost": 8
+  },
+  {
+   "name": "[R] Overheat",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "[Type] Deterioration",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Absorb Sinking",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "After-Effects",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Arm's Reach",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Armor Decay",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Bind Bonus",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Bind Vigor",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Bleed Bonus",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Bleed Vigor",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Bleed+",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Blitz - Multi-Hit",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Bodyguard",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Bombardment",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Branding Strike",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Broken Heart",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Bulwark Defense",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Burn Bonus",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Burn Vigor",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Burn+",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Caber Toss",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Capture Them!",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Cauterize",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Challenge Advantage",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Challenge Disadvantage",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Challenge Power Down",
+   "appliesTo": "skill",
+   "cost": 3
+  },
+  {
+   "name": "Challenge Power Up",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Charge - Bind",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Charge - Bleed",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Charge - Bombardment",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Charge - Burn",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Charge - Charge Barrier",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Charge - Crowd Fighter",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Charge - Dice Max Up",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Charge - Dice Power Up",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Charge - Disarm",
+   "appliesTo": "skill",
+   "cost": 3
+  },
+  {
+   "name": "Charge - Endurance",
+   "appliesTo": "skill",
+   "cost": 3
+  },
+  {
+   "name": "Charge - Feeble",
+   "appliesTo": "skill",
+   "cost": 3
+  },
+  {
+   "name": "Charge - Fragile",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Charge - Frostbite",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Charge - Gain Poise",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Charge - Gain Smoke",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Charge - Haste",
+   "appliesTo": "skill",
+   "cost": 3
+  },
+  {
+   "name": "Charge - Inflict Ruin",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Charge - Inflict Smoke",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Charge - Maintained Barrier",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Charge - Multi-hit",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Charge - Paralysis",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Charge - Protection",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Charge - Regen HP",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Charge - Regen SP",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Charge - Regen ST",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Charge - Repellent Barrier",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Charge - Rupture",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Charge - Rupturing Generator",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Charge - Seismic Generator",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Charge - Shooting Star",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Charge - Sinking",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Charge - Stagger Fragile",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Charge - Stagger Protection",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Charge - Strength",
+   "appliesTo": "skill",
+   "cost": 3
+  },
+  {
+   "name": "Charge - Tremor",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Charge - Type Fragile",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Charge - Type Protection",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Chill Out",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Circle Throw",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Cold Snap",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Consume SP",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Critical Conversion",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Critical DMG+",
+   "appliesTo": "skill",
+   "cost": 3
+  },
+  {
+   "name": "Crowd Fighter",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Dark Flame",
+   "appliesTo": "skill",
+   "cost": 12
+  },
+  {
+   "name": "Debilitate",
+   "appliesTo": "skill",
+   "cost": 8
+  },
+  {
+   "name": "Deep Chill",
+   "appliesTo": "skill",
+   "cost": 8
+  },
+  {
+   "name": "Detonate",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Devastating Force",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Devastating Shock",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Devastation Conversion",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Devastation DMG+",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Dice Max Up",
+   "appliesTo": "skill",
+   "cost": 3
+  },
+  {
+   "name": "Dice Power Up",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Earthquake",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Elusive",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Endurance",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Enemy Power Down",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Evaporate",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Exfiltrate",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Exhale Smoke",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Exploit The Opportunity",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Finish Them Off",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Fireball",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Follow Through",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Freeze in Place",
+   "appliesTo": "skill",
+   "cost": 3
+  },
+  {
+   "name": "Freezer Burn",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Frostbite Bonus",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Frostbite Vigor",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Frostbite+",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Fumigate",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Gain Charge",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Gain Critical",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Gain Poise",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Give [Type] Protection",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Give Critical",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Give Endurance",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Give Haste",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Give Poise",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Give Protection",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Give Stagger Protection",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Give Strength",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Goaded Strike",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Grounding Cycle",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Hammer The Gap",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Haste",
+   "appliesTo": "skill",
+   "cost": 3
+  },
+  {
+   "name": "Haste Crit",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Hemorrhage",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Ignite The Wound",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Ignore Infliction",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Ignore Power",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Increase Devastation",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Infiltrate",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Inflict [Type] Fragile",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Inflict Bind",
+   "appliesTo": "skill",
+   "cost": 3
+  },
+  {
+   "name": "Inflict Bleed",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Inflict Burn",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Inflict Delayed Bleed",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Inflict Disarm",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Inflict Feeble",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Inflict Fragile",
+   "appliesTo": "skill",
+   "cost": 3
+  },
+  {
+   "name": "Inflict Frostbite",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Inflict Paralysis",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Inflict Ruin",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Inflict Rupture",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Inflict Sinking",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Inflict Smoke",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Inflict Stagger Fragile",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Inflict Tremor",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Inhale Smoke",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Instant Bind",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Instant Crit",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Instant Devastation",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Instant Haste",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Instant Rupture",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Instant Sinking",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Instant Tremor",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Instinctive",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Lowered Guard",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Make Them Cry",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Moment's Notice",
+   "appliesTo": "skill",
+   "cost": 8
+  },
+  {
+   "name": "Multi-hit",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Overcharge - Charge Byproducts",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Overcharge - Charge Release",
+   "appliesTo": "skill",
+   "cost": 3
+  },
+  {
+   "name": "Overcharge - Loaded Branding",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Overcharge - Reenergize",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Overcharge - Reflective Barrier",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Overcharge - Refraction Strike",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Overcharge - Replicating Shell",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Overcharge - Rip Space",
+   "appliesTo": "skill",
+   "cost": 10
+  },
+  {
+   "name": "Overcharge - Vulnerability",
+   "appliesTo": "skill",
+   "cost": 10
+  },
+  {
+   "name": "Overcoming Crisis",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Overcoming Madness",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Poise Pause",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Precision",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Press Advantage",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Primer",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Protection",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Quick Change",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Recoil",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Regen HP",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Regen SP",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Regen ST",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Renewed Blaze",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Ruin Pause",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Ruination",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Rupture Bonus",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Rupture Boost",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Rupture Jag",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Rupture Pause",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Rupture Reversal",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Rupture Shred",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Rupture Vigor",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Rupture Wounds",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Rupture+",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Ruptured Omen",
+   "appliesTo": "skill",
+   "cost": 8
+  },
+  {
+   "name": "Scattering Dance",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Sense Their Weakness",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Shatter",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Shooting Star",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Showdown",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Side-Effects",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Single Strike",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Sinking Bonus",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Sinking Deluge",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Sinking Pause",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Sinking Vigor",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Sinking+",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Smoke - Bleed",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Smoke - Burn",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Smoke - Disarm",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Smoke - Endurance",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Smoke - Feeble",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Smoke - Frostbite",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Smoke - Paralysis",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Smoke - Poise",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Smoke - Ruin",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Smoke - Strength",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Smoke Bonus",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Smoke Stack",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Smokey Detonate",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Spine Chill",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Stagger Protection",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Stance Swap",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Strength",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Suffocated Will",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Suppress",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Target Shift",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Tendon Slice",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Tire Them Out",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Trading Wounds",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Transfer Sinking",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Tremor Bonus",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Tremor Boost",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Tremor Break",
+   "appliesTo": "skill",
+   "cost": 6
+  },
+  {
+   "name": "Tremor Pause",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Tremor Reversal",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Tremor Shock",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Tremor Slam",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Tremor Vigor",
+   "appliesTo": "skill",
+   "cost": 2
+  },
+  {
+   "name": "Tremor+",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Tremoring Nerves",
+   "appliesTo": "skill",
+   "cost": 8
+  },
+  {
+   "name": "Type Protection",
+   "appliesTo": "skill",
+   "cost": 1
+  },
+  {
+   "name": "Vampiric Gash",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Weaken Your Quarry",
+   "appliesTo": "skill",
+   "cost": 4
+  },
+  {
+   "name": "Weaving",
+   "appliesTo": "skill",
+   "cost": 8
+  },
+  {
+   "name": "[M] Double-Edged",
+   "appliesTo": "weapon",
+   "cost": 2
+  },
+  {
+   "name": "[M] Extension Grip",
+   "appliesTo": "weapon",
+   "cost": 2
+  },
+  {
+   "name": "[M] Extra DMG type",
+   "appliesTo": "weapon",
+   "cost": 4
+  },
+  {
+   "name": "[M] Gain Charge",
+   "appliesTo": "weapon",
+   "cost": 1
+  },
+  {
+   "name": "[M] Haste",
+   "appliesTo": "weapon",
+   "cost": 3
+  },
+  {
+   "name": "[M] Increase Range",
+   "appliesTo": "weapon",
+   "cost": 4
+  },
+  {
+   "name": "[M] Inflict Bind",
+   "appliesTo": "weapon",
+   "cost": 3
+  },
+  {
+   "name": "[M] Magnetic Drive",
+   "appliesTo": "weapon",
+   "cost": 4
+  },
+  {
+   "name": "[M] Retracting Cable",
+   "appliesTo": "weapon",
+   "cost": 4
+  },
+  {
+   "name": "[M] Throwing Weapon",
+   "appliesTo": "weapon",
+   "cost": 4
+  },
+  {
+   "name": "[R] Charge Ammo",
+   "appliesTo": "weapon",
+   "cost": 4
+  },
+  {
+   "name": "[R] Extra Range",
+   "appliesTo": "weapon",
+   "cost": 1
+  },
+  {
+   "name": "[R] Loaded Magnet",
+   "appliesTo": "weapon",
+   "cost": 2
+  },
+  {
+   "name": "Barrier Ionization",
+   "appliesTo": "weapon",
+   "cost": 2
+  },
+  {
+   "name": "Countercurrent",
+   "appliesTo": "weapon",
+   "cost": 2
+  },
+  {
+   "name": "Dice Max Up",
+   "appliesTo": "weapon",
+   "cost": 4
+  },
+  {
+   "name": "Dice Power Up",
+   "appliesTo": "weapon",
+   "cost": 8
+  },
+  {
+   "name": "Enemy Power Down",
+   "appliesTo": "weapon",
+   "cost": 8
+  },
+  {
+   "name": "Functional Part",
+   "appliesTo": "weapon",
+   "cost": 0
+  },
+  {
+   "name": "Gain Poise",
+   "appliesTo": "weapon",
+   "cost": 2
+  },
+  {
+   "name": "Galvanic Pulse",
+   "appliesTo": "weapon",
+   "cost": 4
+  },
+  {
+   "name": "Inflict Bleed",
+   "appliesTo": "weapon",
+   "cost": 2
+  },
+  {
+   "name": "Inflict Burn",
+   "appliesTo": "weapon",
+   "cost": 2
+  },
+  {
+   "name": "Inflict Fragile",
+   "appliesTo": "weapon",
+   "cost": 3
+  },
+  {
+   "name": "Inflict Frostbite",
+   "appliesTo": "weapon",
+   "cost": 3
+  },
+  {
+   "name": "Inflict Paralysis",
+   "appliesTo": "weapon",
+   "cost": 4
+  },
+  {
+   "name": "Inflict Ruin",
+   "appliesTo": "weapon",
+   "cost": 2
+  },
+  {
+   "name": "Inflict Rupture",
+   "appliesTo": "weapon",
+   "cost": 1
+  },
+  {
+   "name": "Inflict Sinking",
+   "appliesTo": "weapon",
+   "cost": 2
+  },
+  {
+   "name": "Inflict Smoke",
+   "appliesTo": "weapon",
+   "cost": 2
+  },
+  {
+   "name": "Inflict Stagger Fragile",
+   "appliesTo": "weapon",
+   "cost": 4
+  },
+  {
+   "name": "Inflict Tremor",
+   "appliesTo": "weapon",
+   "cost": 2
+  },
+  {
+   "name": "Inflict Type Fragile",
+   "appliesTo": "weapon",
+   "cost": 4
+  },
+  {
+   "name": "Inflict Type Fragile",
+   "appliesTo": "weapon",
+   "cost": 1
+  },
+  {
+   "name": "Power Engine",
+   "appliesTo": "weapon",
+   "cost": 4
+  },
+  {
+   "name": "Refractor",
+   "appliesTo": "weapon",
+   "cost": 2
+  }
+ ]
+}

@@ -1,0 +1,5 @@
+[Before Dealing ST Attack Damage]
+increase damage by "Stagger Boost" after resistances
+
+[End of Round]
+lose all "Stagger Boost" on self

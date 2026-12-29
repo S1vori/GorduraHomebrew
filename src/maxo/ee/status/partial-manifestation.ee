@@ -1,0 +1,33 @@
+[Always Active]
+power up attack 2;
+power up block 2;
+power up evade 2;
+gain 1 Action;
+
+[On Applied]
+heal (self.mystery.halfHp) hp damage on self;
+heal (self.mystery.halfSt) st damage on self;
+heal (self.mystery.halfSp) sp damage on self;
+gain 1 Action on self;
+create dialog "Partial Manifestation: choose one":
+  partialAwakened as "Single-use Awakened Mystery",
+  partialRetaliate as "Retaliate x3 for 3 turns",
+  partialLight as "Restore all Light"
+  to self;
+
+[On Dialog Answer partialAwakened]
+proc Awakened on self;
+
+# El primer turno empieza ahora; los otros dos, al empezar los suyos.
+[On Dialog Answer partialRetaliate]
+set flag "retaliate" on item to 2;
+gain 3 Counter Reactions on self;
+
+[On Dialog Answer partialLight]
+regen light 99 on self;
+
+[Turn Start]
+require hasFlag "retaliate" item == 1 and (item.flag.retaliate) >= 1 then gain 3 Counter Reactions on self and set flag "retaliate" on item to (item.flag.retaliate - 1);
+
+[On Combat End]
+lose all "Partial Manifestation" on self;

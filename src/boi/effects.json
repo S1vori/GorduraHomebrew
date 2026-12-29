@@ -1,0 +1,4625 @@
+[
+ {
+  "uid": "Weapon/inflicttilted",
+  "name": "Inflict Tilted",
+  "folder": [
+   "Weapon",
+   "Weapon Status Effects (Shared between Melee and Ranged)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "weapon",
+  "subtypeWhitelist": [
+   "melee",
+   "ranged"
+  ],
+  "cost": 3,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": true,
+  "positive": "<p>Apply [N] [[/status Tilted]] to the target next round.</p>",
+  "negative": "<p>Apply [N] [[/status Tilted]] to the character next round.</p>",
+  "tags": [
+   "Weapon Status Effects (Shared between Melee and Ranged)"
+  ],
+  "customNotes": "Tabla: Weapon Effect Table. Proc original: On Clash [Result].",
+  "procOn": "onClash",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Weapon/inflictmark",
+  "name": "Inflict Mark",
+  "folder": [
+   "Weapon",
+   "Weapon Status Effects (Shared between Melee and Ranged)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "weapon",
+  "subtypeWhitelist": [
+   "melee",
+   "ranged"
+  ],
+  "cost": 6,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>May apply one of your available Marks to the target, or only one if you hit multiple targets.</p>",
+  "negative": "",
+  "tags": [
+   "Weapon Status Effects (Shared between Melee and Ranged)"
+  ],
+  "customNotes": "Tabla: Weapon Effect Table. Proc original: On Clash Win.",
+  "procOn": "onClashResult",
+  "procResult": "win",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Weapon/force",
+  "name": "Force",
+  "folder": [
+   "Weapon",
+   "Other Weapon Effects (Shared between Melee and Ranged)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "weapon",
+  "subtypeWhitelist": [
+   "melee",
+   "ranged"
+  ],
+  "cost": 4,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": true,
+  "positive": "<p>Push the target [N] squares away.<br>This can deal Force damage to the target.</p>",
+  "negative": "<p>Push the character [N] squares in the opposite direction of the target. This can inflict Force damage to the character.</p>",
+  "tags": [
+   "Other Weapon Effects (Shared between Melee and Ranged)"
+  ],
+  "customNotes": "Tabla: Weapon Effect Table. Proc original: On Clash [Result].",
+  "procOn": "onClash",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Weapon/inverseforce",
+  "name": "Inverse Force",
+  "folder": [
+   "Weapon",
+   "Other Weapon Effects (Shared between Melee and Ranged)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "weapon",
+  "subtypeWhitelist": [
+   "melee",
+   "ranged"
+  ],
+  "cost": 4,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": true,
+  "positive": "<p>Pull the target [N] squares towards you. This can't deal Force damage to the target.</p>",
+  "negative": "<p>Pull the character [N] squares towards the target. This can inflict Force damage to the character.</p>",
+  "tags": [
+   "Other Weapon Effects (Shared between Melee and Ranged)"
+  ],
+  "customNotes": "Tabla: Weapon Effect Table. Proc original: On Clash [Result].",
+  "procOn": "onClash",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Weapon/rerollhit",
+  "name": "Reroll-Hit",
+  "folder": [
+   "Weapon",
+   "Other Weapon Effects (Shared between Melee and Ranged)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "weapon",
+  "subtypeWhitelist": [
+   "melee",
+   "ranged"
+  ],
+  "cost": 6,
+  "stackMax": 2,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>(Attack Only) After rolling, make the attack again at [Random] 6-10: [N] times, targeting a different, or the same, target in range using the same result with a -2 Dice Power penalty. After rolling [Random] once, increase the minimum chance by +2 on repeated rolls (6-10; 8-10; 10-10). This stacks with any effects of the same name, to a max of 2 overall. Cannot be stacked with any other attack replacement. Clash [Result] effects only activate once based on the outcome of the First Clash. On Use effects only activate one time.<br>Any User Dice Modification to these attacks is based on the conditions of the first Attack, regardless of effects present after the first clash (e.g. Bonus/Vigor activation)</p>",
+  "negative": "",
+  "tags": [
+   "Other Weapon Effects (Shared between Melee and Ranged)"
+  ],
+  "customNotes": "Tabla: Weapon Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Weapon/mchainedpotential",
+  "name": "[M] Chained Potential",
+  "folder": [
+   "Weapon",
+   "Melee-only"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "weapon",
+  "subtypeWhitelist": [
+   "melee"
+  ],
+  "cost": 6,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Decrease the Dice Power by the character's number of Skills. After using a Skill, increase the Dice Power of this weapon by 1 for the rest of the battle. (Max [Number of Skills]*2)</p>",
+  "negative": "",
+  "tags": [
+   "Melee-only"
+  ],
+  "customNotes": "Tabla: Weapon Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Weapon/mragingtorrent",
+  "name": "[M] Raging Torrent",
+  "folder": [
+   "Weapon",
+   "Melee-only"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "weapon",
+  "subtypeWhitelist": [
+   "melee"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>If using a Singleton Skill, you can increase the Range of this weapon by 1 SQR.</p>",
+  "negative": "",
+  "tags": [
+   "Melee-only"
+  ],
+  "customNotes": "Tabla: Weapon Effect Table. Proc original: On [Condition].",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Weapon/mbluepedals",
+  "name": "[M] Blue Pedals",
+  "folder": [
+   "Weapon",
+   "Melee-only"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "weapon",
+  "subtypeWhitelist": [
+   "melee"
+  ],
+  "cost": 8,
+  "stackMax": 1,
+  "canPositive": false,
+  "canNegative": true,
+  "positive": "",
+  "negative": "<p>This weapon can only be used if the user is in a ‘Blade Unlocked' state.</p>",
+  "tags": [
+   "Melee-only"
+  ],
+  "customNotes": "Tabla: Weapon Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Weapon/rgunfu",
+  "name": "[R] Gun-Fu",
+  "folder": [
+   "Weapon",
+   "Ranged-only"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "weapon",
+  "subtypeWhitelist": [
+   "ranged"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>On Use, Consume 3 [[/status Combo]] to be able to shoot this weapon.<br>This weapon does not use regular bullets.<br>This weapon has a fixed DMG Type, like a Melee weapon.</p>",
+  "negative": "",
+  "tags": [
+   "Ranged-only"
+  ],
+  "customNotes": "Tabla: Weapon Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Weapon/rgoldcoins",
+  "name": "[R] Gold Coins",
+  "folder": [
+   "Weapon",
+   "Ranged-only"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "weapon",
+  "subtypeWhitelist": [
+   "ranged"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>On Use, Consume 4 [[/status Style]] to be able to shoot this weapon.<br>This weapon does not use regular bullets.<br>This weapon has a fixed DMG Type, like a Melee weapon.<br>([[/status Style]] made by Maxo)</p>",
+  "negative": "",
+  "tags": [
+   "Ranged-only"
+  ],
+  "customNotes": "Tabla: Weapon Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Weapon/rtunnelscope",
+  "name": "[R] Tunnel Scope",
+  "folder": [
+   "Weapon",
+   "Ranged-only"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "weapon",
+  "subtypeWhitelist": [
+   "ranged"
+  ],
+  "cost": 1,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Increase the Maximum Range by [N], reduce Minimum Range by [N]. This may make this weapon unable to make Opportunity attacks.</p>",
+  "negative": "",
+  "tags": [
+   "Ranged-only"
+  ],
+  "customNotes": "Tabla: Weapon Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Outfit/vengeanceresistance",
+  "name": "Vengeance Resistance",
+  "folder": [
+   "Outfit",
+   "Outfit Resistance Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "outfit",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Reduce damage and stagger damage dealt by Vengeance's Marked targets by [N]. (Max 3)</p>",
+  "negative": "",
+  "tags": [
+   "Outfit Resistance Effects"
+  ],
+  "customNotes": "Tabla: Outfit Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Outfit/inflicttilted",
+  "name": "Inflict Tilted",
+  "folder": [
+   "Outfit",
+   "Outfit Status Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "outfit",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 3,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": true,
+  "positive": "<p>Apply [N] [[/status Tilted]] to the target next round.</p>",
+  "negative": "<p>Apply [N] [[/status Tilted]] to the character next round.</p>",
+  "tags": [
+   "Outfit Status Effects"
+  ],
+  "customNotes": "Tabla: Outfit Effect Table. Proc original: On Clash [Result].",
+  "procOn": "onClash",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Outfit/crookedclothes",
+  "name": "Crooked Clothes",
+  "folder": [
+   "Outfit",
+   "Additional Outfit Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "outfit",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>When taking Forced movement, you can control the direction of it, up to [N] SQR. Afterwards the Forced movement continues in the original direction.</p>",
+  "negative": "",
+  "tags": [
+   "Additional Outfit Effects"
+  ],
+  "customNotes": "Tabla: Outfit Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/muscletear",
+  "name": "Muscle Tear",
+  "folder": [
+   "Skill",
+   "Skill Status Effect"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 8,
+  "stackMax": 1,
+  "canPositive": false,
+  "canNegative": true,
+  "positive": "",
+  "negative": "<p>You become [[/status Immobilized]].</p>",
+  "tags": [
+   "Skill Status Effect"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: After Resolved.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/heartattack",
+  "name": "Heart-Attack",
+  "folder": [
+   "Skill",
+   "Skill Status Effect"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 12,
+  "stackMax": 1,
+  "canPositive": false,
+  "canNegative": true,
+  "positive": "",
+  "negative": "<p>You become [[/status Stunned]].</p>",
+  "tags": [
+   "Skill Status Effect"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: After Resolved.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/rerollhit",
+  "name": "Reroll-Hit",
+  "folder": [
+   "Skill",
+   "Additional Skill Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 6,
+  "stackMax": 2,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>(Attack Only) After rolling, make the attack again at [Random] 6-10: [N] times, targeting a different, or the same, target in range using the same result with a -2 Dice Power penalty. After rolling [Random] once, increase the minimum chance by +2 on repeated rolls (6-10; 8-10; 10-10). This stacks with any effects of the same name, to a max of 2 overall. Cannot be stacked with any other attack replacement. Clash [Result] effects only activate once based on the outcome of the First Clash. On Use effects only activate one time.<br>Any User Dice Modification to these attacks is based on the conditions of the first Attack, regardless of effects present after the first clash (e.g. Bonus/Vigor activation)</p>",
+  "negative": "",
+  "tags": [
+   "Additional Skill Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/inflicttilted",
+  "name": "Inflict Tilted",
+  "folder": [
+   "Skill",
+   "Tilted Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 3,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": true,
+  "positive": "<p>Apply [N] [[/status Tilted]] to the target next round.</p>",
+  "negative": "<p>Apply [N] [[/status Tilted]] to the<br>character next round.</p>",
+  "tags": [
+   "Tilted Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash [Result].",
+  "procOn": "onClashResult",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/tiltedplus",
+  "name": "Tilted+",
+  "folder": [
+   "Skill",
+   "Tilted Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Apply an additional [N] [[/status Tilted]] on any Clash [Result]. This does not activate if you are otherwise not inflicting [[/status Tilted]], and activates once per target, including the user in the case of negative [Inflict Tilted] (Max 3).</p>",
+  "negative": "",
+  "tags": [
+   "Tilted Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On [Condition].",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/instanttilted",
+  "name": "Instant Tilted",
+  "folder": [
+   "Skill",
+   "Tilted Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>[Inflict Tilted] from Effects and this Skill is applied to the target and are activated immediately for the round. This occurs before any [[/status Tilted]] Burst.</p>",
+  "negative": "",
+  "tags": [
+   "Tilted Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/tiltedreversal",
+  "name": "Tilted Reversal",
+  "folder": [
+   "Skill",
+   "Tilted Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>On [[/status Tilted]] Burst, recover HP to the character equal to SQR of Forced movement dealt by [[/status Tilted]].</p>",
+  "negative": "",
+  "tags": [
+   "Tilted Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Burst.",
+  "procOn": "onBurst",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/tiltedshatter",
+  "name": "Tilted Shatter",
+  "folder": [
+   "Skill",
+   "Tilted Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>On [[/status Tilted]] Burst. Do not inflict Forced Movement, instead deal Force damage to the target equal to [[/status Tilted]] bursted immediately.</p>",
+  "negative": "",
+  "tags": [
+   "Tilted Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Burst.",
+  "procOn": "onBurst",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/tiltedpause",
+  "name": "Tilted Pause",
+  "folder": [
+   "Skill",
+   "Tilted Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>On Clash Win, do not [[/status Tilted]] Burst, and consider all currently active [[/status Tilted]] as instead applying next Round. It is no longer active for this Round.</p>",
+  "negative": "",
+  "tags": [
+   "Tilted Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash Win.",
+  "procOn": "onClashResult",
+  "procResult": "win",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/tiltedpsychopomp",
+  "name": "Tilted Psychopomp",
+  "folder": [
+   "Skill",
+   "Tilted Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>On [[/status Tilted]] Burst, If the target is in the same spot as it were at the start of the attack, retain half the burst [[/status Tilted]] stacks. (Rounded down)</p>",
+  "negative": "",
+  "tags": [
+   "Tilted Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Burst.",
+  "procOn": "onBurst",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/tiltedcrater",
+  "name": "Tilted Crater",
+  "folder": [
+   "Skill",
+   "Tilted Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 8,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>On [[/status Tilted]] Burst, If the enemy has 4+ [[/status Tremor]], Force damage inflicted by [[/status Tilted]] also deals 1d8 Stagger DMG per unspent SQR.</p>",
+  "negative": "",
+  "tags": [
+   "Tilted Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Burst.",
+  "procOn": "onBurst",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/tiltedicebreaker",
+  "name": "Tilted Icebreaker",
+  "folder": [
+   "Skill",
+   "Tilted Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>On [[/status Tilted]] Burst, inflict [[/status Frostbite]] to the target equal to Force damage dealt by the burst [[/status Tilted]] stacks.</p>",
+  "negative": "",
+  "tags": [
+   "Tilted Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Burst.",
+  "procOn": "onBurst",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/tiltedtower",
+  "name": "Tilted Tower",
+  "folder": [
+   "Skill",
+   "Tilted Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>On [[/status Tilted]] Burst, if the enemy had 2+ [[/status Tilted]], inflict 3 [[/status Ruin]] and 1 [[/status Devastation]] to the target.</p>",
+  "negative": "",
+  "tags": [
+   "Tilted Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Burst.",
+  "procOn": "onBurst",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/force",
+  "name": "Force",
+  "folder": [
+   "Skill",
+   "Forced Movement Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": true,
+  "positive": "<p>Push the target [N] squares back. (Max 3)</p>",
+  "negative": "<p>Push the character [N] squares back in the opposite direction. (Max 3)</p>",
+  "tags": [
+   "Forced Movement Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash Win.",
+  "procOn": "onClashResult",
+  "procResult": "win",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/forceplus",
+  "name": "Force+",
+  "folder": [
+   "Skill",
+   "Forced Movement Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Inflict an additional [N] Forced Movement on any Clash Win. This does not activate if you are otherwise not inflicting Forced Movement, and activates once per target, including the user in the case of negative Forced Movement. (Max 3)</p>",
+  "negative": "",
+  "tags": [
+   "Forced Movement Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash Win.",
+  "procOn": "onClashResult",
+  "procResult": "win",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/singleton",
+  "name": "Singleton",
+  "folder": [
+   "Skill",
+   "Singleton Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 6,
+  "stackMax": 1,
+  "canPositive": false,
+  "canNegative": true,
+  "positive": "",
+  "negative": "<p>After using this Skill, you cannot use it again until you next recover Light.<br>(Made by Will)</p>",
+  "tags": [
+   "Singleton Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/singletondicepowerup",
+  "name": "Singleton - Dice Power Up",
+  "folder": [
+   "Skill",
+   "Singleton Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 2,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>If Singleton, increase Dice Power by [N]. (Max 2)</p>",
+  "negative": "",
+  "tags": [
+   "Singleton Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On [Condition].",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/singletondicemaxup",
+  "name": "Singleton - Dice Max Up",
+  "folder": [
+   "Skill",
+   "Singleton Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 4,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>If Singleton, increase Dice Max by [N]. (Max 4)</p>",
+  "negative": "",
+  "tags": [
+   "Singleton Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On [Condition].",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/singletonenemypowerdown",
+  "name": "Singleton - Enemy Power Down",
+  "folder": [
+   "Skill",
+   "Singleton Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 3,
+  "stackMax": 2,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>If Singleton, decrease the target's Dice Power by [N]. (Max 2)</p>",
+  "negative": "",
+  "tags": [
+   "Singleton Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On [Condition].",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/singletonenemymaxdown",
+  "name": "Singleton - Enemy Max Down",
+  "folder": [
+   "Skill",
+   "Singleton Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 1,
+  "stackMax": 4,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>If Singleton, decrease the target's Dice Max by [N]. (Max 4)</p>",
+  "negative": "",
+  "tags": [
+   "Singleton Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On [Condition].",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/singletonbluetrace",
+  "name": "Singleton - Blue Trace",
+  "folder": [
+   "Skill",
+   "Singleton Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>If Singleton, nullify any power modification effects that are a result of status effects or Augment effects on both the character and the target.<br>Nullify any power modification effects that are a result of a target's skill.<br>This does not nullify any power modification effects attached to the character's skill, positive or negative.</p>",
+  "negative": "",
+  "tags": [
+   "Singleton Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On [Condition].",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/singletonbindingchains",
+  "name": "Singleton - Binding Chains",
+  "folder": [
+   "Skill",
+   "Singleton Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>If Singleton, on Clash Win, the target's next Dice Power is reduced by 2. (In the same or next round)</p>",
+  "negative": "",
+  "tags": [
+   "Singleton Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On [Condition] with Attack.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/singletonwilloftheprescript",
+  "name": "Singleton - Will Of The Prescript",
+  "folder": [
+   "Skill",
+   "Singleton Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 8,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>If Singleton, on Clash Win, your next Skill's cost 1 less Light to use.<br>If this effect's skill is used a second time in this battle, reduce your next Skill's cost by 1 more.</p>",
+  "negative": "",
+  "tags": [
+   "Singleton Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On [Condition] with Defense.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/unlockiiiiii",
+  "name": "Unlock I-II-III",
+  "folder": [
+   "Skill",
+   "Singleton Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>If Singleton, using this skill reduces its cost by 1 light for the rest of this battle. (Max 3)</p>",
+  "negative": "",
+  "tags": [
+   "Singleton Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On [Condition].",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/unlockedcastigation",
+  "name": "Unlocked - Castigation",
+  "folder": [
+   "Skill",
+   "Locked Potential Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 8,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>[Effect activates only in ‘Blade Unlocked' state]<br>Decrease the target's Dice Power by 12. Decrease the character's Dice Max by 6.</p>",
+  "negative": "",
+  "tags": [
+   "Locked Potential Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On [Condition].",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/unlockeddecapitation",
+  "name": "Unlocked - Decapitation",
+  "folder": [
+   "Skill",
+   "Locked Potential Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 8,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>[Effect activates only in ‘Blade Unlocked' state]<br>Apply 3 [[/status Feeble]] and 3 [[/status Disarm]] to the target and character next round.</p>",
+  "negative": "",
+  "tags": [
+   "Locked Potential Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash Win with [Atk/Def].",
+  "procOn": "onClashResult",
+  "procResult": "win",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/unlockederadication",
+  "name": "Unlocked - Eradication",
+  "folder": [
+   "Skill",
+   "Locked Potential Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 8,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>[Effect activates only in ‘Blade Unlocked' state]<br>Apply 6 [[/status Bind]] and 3 [[/status Paralysis]] to the target and character next round.</p>",
+  "negative": "",
+  "tags": [
+   "Locked Potential Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash Win with [Atk/Def].",
+  "procOn": "onClashResult",
+  "procResult": "win",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/unlockedpurification",
+  "name": "Unlocked - Purification",
+  "folder": [
+   "Skill",
+   "Locked Potential Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 8,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>[Effect activates only in ‘Blade Unlocked' state]<br>Inflict 6 [[/status Burn]] and 6 [[/status Frostbite]] to the target and character.</p>",
+  "negative": "",
+  "tags": [
+   "Locked Potential Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash Win with [Atk/Def].",
+  "procOn": "onClashResult",
+  "procResult": "win",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/unlockedobliteration",
+  "name": "Unlocked - Obliteration",
+  "folder": [
+   "Skill",
+   "Locked Potential Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 8,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>[Effect activates only in ‘Blade Unlocked' state]<br>Inflict 12 [[/status Rupture]] and 6 [[/status Tremor]] to the target and character next round.</p>",
+  "negative": "",
+  "tags": [
+   "Locked Potential Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash Win with [Atk/Def].",
+  "procOn": "onClashResult",
+  "procResult": "win",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/unlockedcoagulation",
+  "name": "Unlocked - Coagulation",
+  "folder": [
+   "Skill",
+   "Locked Potential Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 8,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>[Effect activates only in ‘Blade Unlocked' state]<br>Inflict 12 [[/status Bleed]] to the target and character.</p>",
+  "negative": "",
+  "tags": [
+   "Locked Potential Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash Win with [Atk/Def].",
+  "procOn": "onClashResult",
+  "procResult": "win",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/vengeanceonly",
+  "name": "Vengeance Only",
+  "folder": [
+   "Skill",
+   "Skill Effects (Vengeance's Mark)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": false,
+  "canNegative": true,
+  "positive": "",
+  "negative": "<p>This skill can only be used against a Vengeance's Marked target.</p>",
+  "tags": [
+   "Skill Effects (Vengeance's Mark)"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/recording",
+  "name": "Recording",
+  "folder": [
+   "Skill",
+   "Skill Effects (Vengeance's Mark)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 6,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>This effect only activates when against a Vengeance's Marked target.<br>Inflict [4*N] [[/status Bleed]] and [2*N] [[/status Poise]] to the target next round.</p>",
+  "negative": "",
+  "tags": [
+   "Skill Effects (Vengeance's Mark)"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash Win.",
+  "procOn": "onClashResult",
+  "procResult": "win",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/writingitdown",
+  "name": "Writing It Down",
+  "folder": [
+   "Skill",
+   "Skill Effects (Vengeance's Mark)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 6,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>This effect only activates when against a Vengeance's Marked target.<br>Inflict [4*N] [[/status Smoke]] and [2*N] [[/status Ruin]] to the target next round.</p>",
+  "negative": "",
+  "tags": [
+   "Skill Effects (Vengeance's Mark)"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash Win.",
+  "procOn": "onClashResult",
+  "procResult": "win",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/checkingthebook",
+  "name": "Checking The Book",
+  "folder": [
+   "Skill",
+   "Skill Effects (Vengeance's Mark)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 3,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>This effect only activates when against a Vengeance's Marked target.<br>Inflict [2*N] [[/status Tremor]] and [N] [[/status Frostbite]] to the target next round.</p>",
+  "negative": "",
+  "tags": [
+   "Skill Effects (Vengeance's Mark)"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash Win.",
+  "procOn": "onClashResult",
+  "procResult": "win",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/weremember",
+  "name": "We Remember",
+  "folder": [
+   "Skill",
+   "Skill Effects (Vengeance's Mark)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>This effect only activates when against a Vengeance's Marked target.<br>Inflict [2*N] [[/status Rupture]] and [N] [[/status Burn]] to the target next round.</p>",
+  "negative": "",
+  "tags": [
+   "Skill Effects (Vengeance's Mark)"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash Win.",
+  "procOn": "onClashResult",
+  "procResult": "win",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/breakup",
+  "name": "Break-Up",
+  "folder": [
+   "Skill",
+   "Skill Effects (Vengeance's Mark)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>This effect only activates when against a Vengeance's Marked target.<br>If the target has [[/status Bind]], gain [[/status Haste]] next round equal to [[/status Bind]] on target.</p>",
+  "negative": "",
+  "tags": [
+   "Skill Effects (Vengeance's Mark)"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash Win.",
+  "procOn": "onClashResult",
+  "procResult": "win",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/littlevengeance",
+  "name": "Little Vengeance",
+  "folder": [
+   "Skill",
+   "Skill Effects (Vengeance's Mark)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>This effect only activates when against a Vengeance's Marked target.<br>Inflict [2*N] [[/status Paralysis]] and [N] [[/status Bind]] to the target next round.</p>",
+  "negative": "",
+  "tags": [
+   "Skill Effects (Vengeance's Mark)"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash Lose.",
+  "procOn": "onClashResult",
+  "procResult": "lose",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/ajustvengeance",
+  "name": "A Just Vengeance",
+  "folder": [
+   "Skill",
+   "Skill Effects (Vengeance's Mark)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 5,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>This effect only activates when against a Vengeance's Marked target.<br>Inflict [N] [[/status Feeble]] and [N] [[/status Disarm]] to the target next round.</p>",
+  "negative": "",
+  "tags": [
+   "Skill Effects (Vengeance's Mark)"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash Lose.",
+  "procOn": "onClashResult",
+  "procResult": "lose",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/engravedhatred",
+  "name": "Engraved Hatred",
+  "folder": [
+   "Skill",
+   "Skill Effects (Vengeance's Mark)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>This effect only activates when against a Vengeance's Marked target.<br>Gain [[/status Poise]] equal to HP or ST lost during the clash, whichever is higher.</p>",
+  "negative": "",
+  "tags": [
+   "Skill Effects (Vengeance's Mark)"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash Lose.",
+  "procOn": "onClashResult",
+  "procResult": "lose",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/chainsofloyalty",
+  "name": "Chains Of Loyalty",
+  "folder": [
+   "Skill",
+   "Skill Effects (Vengeance's Mark)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 6,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>This effect only activates when against a Vengeance's Marked target.<br>Apply [N] [[/status Strength]] and [N] [[/status Endurance]] to another character next round.</p>",
+  "negative": "",
+  "tags": [
+   "Skill Effects (Vengeance's Mark)"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash [Result].",
+  "procOn": "onClashResult",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/multifoldretribution",
+  "name": "Multifold Retribution",
+  "folder": [
+   "Skill",
+   "Skill Effects (Vengeance's Mark)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>This effect only activates when against a Vengeance's Marked target.<br>Grant [2*N] [[/status Protection]] and [2*N] [[/status Stagger Protection]] to another character next round.</p>",
+  "negative": "",
+  "tags": [
+   "Skill Effects (Vengeance's Mark)"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash [Result].",
+  "procOn": "onClashResult",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/burninghatred",
+  "name": "Burning Hatred",
+  "folder": [
+   "Skill",
+   "Skill Effects (Vengeance's Mark)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>This effect only activates when against a Vengeance's Marked target.<br>If the target has 4+ [[/status Burn]], immediately activate it, then halve it.<br>[[/status Burn]] on target doesn't activate again this round's end.</p>",
+  "negative": "",
+  "tags": [
+   "Skill Effects (Vengeance's Mark)"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash [Result].",
+  "procOn": "onClashResult",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/coldrevenge",
+  "name": "Cold Revenge",
+  "folder": [
+   "Skill",
+   "Skill Effects (Vengeance's Mark)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>This effect only activates when against a Vengeance's Marked target.<br>If the target has 4+ [[/status Frostbite]], immediately activate it, then halve it.<br>[[/status Frostbite]] on target can't activate again this round's end.</p>",
+  "negative": "",
+  "tags": [
+   "Skill Effects (Vengeance's Mark)"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash [Result].",
+  "procOn": "onClashResult",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/electricjustice",
+  "name": "Electric Justice",
+  "folder": [
+   "Skill",
+   "Skill Effects (Vengeance's Mark)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 8,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>This effect only activates when against a Vengeance's Marked target.<br>Gain [[/status Charge]] equal to the highest Status affecting the target (Max 12)</p>",
+  "negative": "",
+  "tags": [
+   "Skill Effects (Vengeance's Mark)"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Use.",
+  "procOn": "onUse",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/applypaint",
+  "name": "Apply Paint",
+  "folder": [
+   "Skill",
+   "Random Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 3,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": true,
+  "positive": "<p>Inflict at [Random] 1-2: [N] [[/status Burn]]; 3-4: [N] [[/status Bleed]]; 5-6: [N] [[/status Tremor]]; 7-8: [2*N] [[/status Rupture]]; 9-10: [N] [[/status Sinking]]; to the target.</p>",
+  "negative": "<p>Apply at [Random] 1-2: [N] [[/status Burn]]; 3-4: [N] [[/status Bleed]]; 5-6: [N] [[/status Tremor]]; 7-8: [2*N] [[/status Rupture]]; 9-10: [N] [[/status Sinking]]; to the character.</p>",
+  "tags": [
+   "Random Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash [Result].",
+  "procOn": "onClashResult",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/recyclepaint",
+  "name": "Recycle Paint",
+  "folder": [
+   "Skill",
+   "Random Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 3,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": true,
+  "positive": "<p>Inflict at [Random] 1-2: [N] [[/status Burn]]; 3-4: [N] [[/status Bleed]]; 5-6: [N] [[/status Tremor]]; 7-8: [2*N] [[/status Rupture]]; 9-10: [N] [[/status Sinking]]; to the target next round.</p>",
+  "negative": "<p>Apply at [Random] 1-2: [N] [[/status Burn]]; 3-4: [N] [[/status Bleed]]; 5-6: [N] [[/status Tremor]]; 7-8: [2*N] [[/status Rupture]]; 9-10: [N] [[/status Sinking]]; to the character next round.</p>",
+  "tags": [
+   "Random Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash [Result].",
+  "procOn": "onClashResult",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/paintover",
+  "name": "Paint Over",
+  "folder": [
+   "Skill",
+   "Random Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 3,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": true,
+  "positive": "<p>Inflict at [Random] 1-5: [N] [[/status Burn]]; 6-10: [N] [[/status Frostbite]] to the target.</p>",
+  "negative": "<p>Apply at [Random] 1-5: [N] [[/status Burn]]; 6-10: [N] [[/status Frostbite]] to the character.</p>",
+  "tags": [
+   "Random Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash [Result].",
+  "procOn": "onClashResult",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/artworkinspection",
+  "name": "Artwork Inspection",
+  "folder": [
+   "Skill",
+   "Random Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": true,
+  "positive": "<p>Inflict at [Random] 1-5: [2*N] [[/status Rupture]]; 6-10: [N] [[/status Tremor]]; to the target next round.</p>",
+  "negative": "<p>Apply at [Random] 1-5: [2*N] [[/status Rupture]]; 6-10: [N] [[/status Tremor]] to the character next round.</p>",
+  "tags": [
+   "Random Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash [Result].",
+  "procOn": "onClashResult",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/livingwork",
+  "name": "Living Work",
+  "folder": [
+   "Skill",
+   "Random Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Apply at [Random] 1-5: [2*N] [[/status Bind]]; 6-10: [N] [[/status Paralysis]]; to the target<br>next round.</p>",
+  "negative": "",
+  "tags": [
+   "Random Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash [Result].",
+  "procOn": "onClashResult",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/hematiccoloring",
+  "name": "Hematic Coloring",
+  "folder": [
+   "Skill",
+   "Random Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 6,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Apply at [Random] 1-5: [N] [[/status Feeble]]; 6-10: [N] [[/status Disarm]]; to the target next round.</p>",
+  "negative": "",
+  "tags": [
+   "Random Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash [Result].",
+  "procOn": "onClashResult",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/freelancerassignmentmodded",
+  "name": "Freelancer Assignment(Modded)",
+  "folder": [
+   "Skill",
+   "Random Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": true,
+  "positive": "<p>Inflict at [Random] 1-2: [2*N] [[/status Bleed]]; 3-4: [N] [[/status Shock]]; 5-7: [2*N] [[/status Rupture]];<br>8-10: [N] [[/status Tremor]] to the target next round. ([[/status Shock]] made by Will)</p>",
+  "negative": "<p>Apply at [Random] 1-2: [2*N] [[/status Bleed]]; 3-4: [N] [[/status Shock]]; 5-7: [2*N] [[/status Rupture]]; 8-10: [N] [[/status Tremor]] to the character next round.</p>",
+  "tags": [
+   "Random Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash [Result].",
+  "procOn": "onClashResult",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/freelancerassignment",
+  "name": "Freelancer Assignment",
+  "folder": [
+   "Skill",
+   "Random Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": true,
+  "positive": "<p>Inflict at [Random] 1-4: [2*N] [[/status Bleed]]; 5-7: [2*N] [[/status Rupture]]; 8-10: [N] [[/status Tremor]]; to the target next round.</p>",
+  "negative": "<p>Apply at [Random] 1-4: [2*N] [[/status Bleed]]; 5-7: [2*N] [[/status Rupture]]; 8-10: [N] [[/status Tremor]]; to the character next round.</p>",
+  "tags": [
+   "Random Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash [Result].",
+  "procOn": "onClashResult",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/witheringflower",
+  "name": "Withering Flower",
+  "folder": [
+   "Skill",
+   "Random Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 6,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": true,
+  "positive": "<p>Apply at [Random] 1-5: [2*N] [[/status Protection]]; 6-10: [2*N] [[/status Stagger Protection]] to the character next round.</p>",
+  "negative": "<p>Apply at [Random] 1-5: [2*N] [[/status Fragile]]; 6-10: [2*N] [[/status Stagger Fragile]] to the character next round.</p>",
+  "tags": [
+   "Random Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash [Result].",
+  "procOn": "onClashResult",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/floweringbuds",
+  "name": "Flowering Buds",
+  "folder": [
+   "Skill",
+   "Random Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Grant at [Random] 1-5: [2*N] [[/status Protection]]; 6-10: [2*N] [[/status Stagger Protection]] to another character next round.</p>",
+  "negative": "",
+  "tags": [
+   "Random Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash [Result].",
+  "procOn": "onClashResult",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/gainbladesart",
+  "name": "Gain Blade's Art",
+  "folder": [
+   "Skill",
+   "Blade's Art Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": true,
+  "positive": "<p>Apply [N] [[/status Blade's Art]] to the character.</p>",
+  "negative": "<p>Consume [N] [[/status Blade's Art]] to use this Skill.</p>",
+  "tags": [
+   "Blade's Art Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Use.",
+  "procOn": "onUse",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/bladesartdicepowerup",
+  "name": "Blade's Art - Dice Power Up",
+  "folder": [
+   "Skill",
+   "Blade's Art Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Consume [2*N] [[/status Blade's Art]] to increase the Dice Power by [N].</p>",
+  "negative": "",
+  "tags": [
+   "Blade's Art Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/bladesartdicemaxup",
+  "name": "Blade's Art - Dice Max Up",
+  "folder": [
+   "Skill",
+   "Blade's Art Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 1,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Consume [N] [[/status Blade's Art]] to increase the Dice Max by [N].</p>",
+  "negative": "",
+  "tags": [
+   "Blade's Art Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/bladesartdamageup",
+  "name": "Blade's Art - Damage Up",
+  "folder": [
+   "Skill",
+   "Blade's Art Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Consume [N] [[/status Blade's Art]] to deal an additional [2*N] [HP damage and ST damage After Resistances] on Clash Win.</p>",
+  "negative": "",
+  "tags": [
+   "Blade's Art Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On Clash Win.",
+  "procOn": "onClashResult",
+  "procResult": "win",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/mang",
+  "name": "Mang (望)",
+  "folder": [
+   "Skill",
+   "Mang (望) Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 14,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Generate [N] [[/status Mang]] for this skill's duration.</p>",
+  "negative": "",
+  "tags": [
+   "Mang (望) Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: Always Active. No se puede usar en Tools.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/premang",
+  "name": "Pre-Mang (望)",
+  "folder": [
+   "Skill",
+   "Mang (望) Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 12,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Generate [N] [[/status Mang]] for the next skill's duration.</p>",
+  "negative": "",
+  "tags": [
+   "Mang (望) Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: Always Active. No se puede usar en Tools.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/mangconditional",
+  "name": "Mang - Conditional",
+  "folder": [
+   "Skill",
+   "Mang (望) Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 12,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Generate [N] [[/status Mang]] for this skill's duration if at Max SP.</p>",
+  "negative": "",
+  "tags": [
+   "Mang (望) Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On [Condition]. No se puede usar en Tools.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/premangconditional",
+  "name": "Pre-Mang - Conditional",
+  "folder": [
+   "Skill",
+   "Mang (望) Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 10,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Generate [N] [[/status Mang]] for the next skill's duration used if at Max SP.</p>",
+  "negative": "",
+  "tags": [
+   "Mang (望) Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On [Condition]. No se puede usar en Tools.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/mangbonuspower",
+  "name": "Mang - Bonus Power",
+  "folder": [
+   "Skill",
+   "Mang (望) Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>If this character has [N] or more [[/status Mang]], increase Dice Power by [N].</p>",
+  "negative": "",
+  "tags": [
+   "Mang (望) Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On [Condition]. No se puede usar en Tools.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/mangbonusmax",
+  "name": "Mang - Bonus Max",
+  "folder": [
+   "Skill",
+   "Mang (望) Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>If this character has [N] or more [[/status Mang]], increase Dice Max by [N].</p>",
+  "negative": "",
+  "tags": [
+   "Mang (望) Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On [Condition]. No se puede usar en Tools.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/mangshinbonus",
+  "name": "Mang - Shin Bonus",
+  "folder": [
+   "Skill",
+   "Mang (望) Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 6,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Generate [N] [[/status Mang]] for this skill's duration if you have [[/status Shin]].</p>",
+  "negative": "",
+  "tags": [
+   "Mang (望) Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On [Condition]. No se puede usar en Tools.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Skill/premangshinbonus",
+  "name": "Pre-Mang - Shin Bonus",
+  "folder": [
+   "Skill",
+   "Mang (望) Support Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "skill",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Generate [N] [[/status Mang]] for the next skill's duration if you have [[/status Shin]].</p>",
+  "negative": "",
+  "tags": [
+   "Mang (望) Support Effects"
+  ],
+  "customNotes": "Tabla: Skill Effect Table. Proc original: On [Condition]. No se puede usar en Tools.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/poisevigor",
+  "name": "Poise Vigor",
+  "folder": [
+   "Augment",
+   "Dice Manipulation Augmentation Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>If the character has [2+2*N] or more [[/status Poise]], the character gains [N] Offensive Dice Power Up. (Max 3)</p>",
+  "negative": "",
+  "tags": [
+   "Dice Manipulation Augmentation Effects"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: On [Condition].",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/ruinvigor",
+  "name": "Ruin Vigor",
+  "folder": [
+   "Augment",
+   "Dice Manipulation Augmentation Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>If the character has [2+2*N] or more [[/status Ruin]], the character gains [N] Offensive Dice Power Up. (Max 3)</p>",
+  "negative": "",
+  "tags": [
+   "Dice Manipulation Augmentation Effects"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: On [Condition].",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/inflicttilted",
+  "name": "Inflict Tilted",
+  "folder": [
+   "Augment",
+   "Augmentation Status Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 3,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": true,
+  "positive": "<p>Apply [N] [[/status Tilted]] to the target next round.</p>",
+  "negative": "<p>Apply [N] [[/status Tilted]] to the<br>character next round.</p>",
+  "tags": [
+   "Augmentation Status Effects"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: On Clash [Result] with [Attack/Defense].",
+  "procOn": "onClash",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/tiltedresistance",
+  "name": "Tilted Resistance",
+  "folder": [
+   "Augment",
+   "Augmentation Resistances"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Reduce the amount of SQR moved by [[/status Tilted]] by [N].</p>",
+  "negative": "",
+  "tags": [
+   "Augmentation Resistances"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/threefoldtenacity",
+  "name": "Threefold Tenacity",
+  "folder": [
+   "Augment",
+   "Additional Augment Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 6,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>At the start of the 4th Round and after, gain<br>Offensive Dice Power +1.</p>",
+  "negative": "",
+  "tags": [
+   "Additional Augment Effects"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/multiply",
+  "name": "Multiply",
+  "folder": [
+   "Augment",
+   "Additional Augment Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Once per Round, when gaining a Status, you may roll at [Random] 1-3: Don't gain the Status; 4-6: Gain the status again; 7-10: Gain two additional stacks of the Status.</p>",
+  "negative": "",
+  "tags": [
+   "Additional Augment Effects"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/knockbackforce",
+  "name": "Knockback Force",
+  "folder": [
+   "Augment",
+   "Additional Augment Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": true,
+  "positive": "<p>Push the target [N] squares back.<br>This effect does not inflict Force damage.</p>",
+  "negative": "<p>Push the character [N] squares back in the opposite direction. This effect does not inflict Force damage.</p>",
+  "tags": [
+   "Additional Augment Effects"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: On Clash Win with [Attack/Defense].",
+  "procOn": "onClashResult",
+  "procResult": "win",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/lockedpotential",
+  "name": "Locked Potential",
+  "folder": [
+   "Augment",
+   "Additional Augment Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>After using [2*N] unique Skills, enter a ‘Blade Unlocked' state and increase Dice Power by [N] for the rest of the battle. (Max 3)</p>",
+  "negative": "",
+  "tags": [
+   "Additional Augment Effects"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/markedforvengeance",
+  "name": "Marked For Vengeance",
+  "folder": [
+   "Augment",
+   "Augmentation Mark Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>At the start of the round after the first, if there is no [[/status Vengeance's Mark]], the character who dealt the most damage to your allies in the previous round gains [[/status Vengeance's Mark]].</p>",
+  "negative": "",
+  "tags": [
+   "Augmentation Mark Effects"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/vengeancetattoo",
+  "name": "Vengeance Tattoo",
+  "folder": [
+   "Augment",
+   "Augmentation Mark Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 5,
+  "stackMax": 2,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Gain [N] Offensive Dice Power Up against the Vengeance's Marked target. (Max 2)</p>",
+  "negative": "",
+  "tags": [
+   "Augmentation Mark Effects"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: On [Condition] with [Attack].",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/onefamily",
+  "name": "One Family",
+  "folder": [
+   "Augment",
+   "Augmentation Mark Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 3,
+  "stackMax": 4,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Gain [N] Defensive Dice Power Up against Vengeance's Marked target. (Max 4)</p>",
+  "negative": "",
+  "tags": [
+   "Augmentation Mark Effects"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: On [Condition] with [Defense].",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/oldbones",
+  "name": "Old Bones",
+  "folder": [
+   "Augment",
+   "Augmentation Mark Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>When performing a [[/status Critical]] Hit, if the target has a Mark, roll an additional +[Rank] [[/status Critical]] Dice.</p>",
+  "negative": "",
+  "tags": [
+   "Augmentation Mark Effects"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: On Clash Win with [Attack].",
+  "procOn": "onClashResult",
+  "procResult": "win",
+  "procChoice": "attack",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/indebted",
+  "name": "Indebted",
+  "folder": [
+   "Augment",
+   "Augmentation Penalty Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 1,
+  "stackMax": 5,
+  "canPositive": false,
+  "canNegative": true,
+  "positive": "",
+  "negative": "<p>You owe something to someone. Reduce [2*N]00k Ahn from any reward you earn, sell, or find.</p>",
+  "tags": [
+   "Augmentation Penalty Effects"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/fatigue",
+  "name": "Fatigue",
+  "folder": [
+   "Augment",
+   "Augmentation Penalty Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 6,
+  "stackMax": 3,
+  "canPositive": false,
+  "canNegative": true,
+  "positive": "",
+  "negative": "<p>At the start of combat, if you have greater than [100-N*25]% HP, set your HP to [100-N*25]%. (Max 3)</p>",
+  "tags": [
+   "Augmentation Penalty Effects"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/exhaustion",
+  "name": "Exhaustion",
+  "folder": [
+   "Augment",
+   "Augmentation Penalty Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 6,
+  "stackMax": 3,
+  "canPositive": false,
+  "canNegative": true,
+  "positive": "",
+  "negative": "<p>At the start of combat, if you have greater than [100-N*25]% Stagger Threshold, set your Stagger Threshold to [100-N*25]%. (Max 3)</p>",
+  "tags": [
+   "Augmentation Penalty Effects"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/anxiety",
+  "name": "Anxiety",
+  "folder": [
+   "Augment",
+   "Augmentation Penalty Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 8,
+  "stackMax": 3,
+  "canPositive": false,
+  "canNegative": true,
+  "positive": "",
+  "negative": "<p>At the start of combat, if you have greater than [100-N*25]% Sanity, set your Sanity to [100-N*25]%. (Max 3)</p>",
+  "tags": [
+   "Augmentation Penalty Effects"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/dull",
+  "name": "Dull",
+  "folder": [
+   "Augment",
+   "Augmentation Penalty Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 3,
+  "canPositive": false,
+  "canNegative": true,
+  "positive": "",
+  "negative": "<p>At the start of combat, if you have greater than [5-N] Light, set your Light amount to [5-N]. (Max 3)</p>",
+  "tags": [
+   "Augmentation Penalty Effects"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/onearmed",
+  "name": "One-Armed",
+  "folder": [
+   "Augment",
+   "Augmentation Penalty Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": false,
+  "canNegative": true,
+  "positive": "",
+  "negative": "<p>Your character only has one arm and cannot wield two-handed weapons and tools with hands.</p>",
+  "tags": [
+   "Augmentation Penalty Effects"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/armless",
+  "name": "Armless",
+  "folder": [
+   "Augment",
+   "Augmentation Penalty Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 6,
+  "stackMax": 1,
+  "canPositive": false,
+  "canNegative": true,
+  "positive": "",
+  "negative": "<p>Your character loses both of their arms and cannot wield any weapons or tools with hands.</p>",
+  "tags": [
+   "Augmentation Penalty Effects"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/onelegged",
+  "name": "One-Legged",
+  "folder": [
+   "Augment",
+   "Augmentation Penalty Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": false,
+  "canNegative": true,
+  "positive": "",
+  "negative": "<p>Your character only has half SQR of base movement.</p>",
+  "tags": [
+   "Augmentation Penalty Effects"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/legless",
+  "name": "Legless",
+  "folder": [
+   "Augment",
+   "Augmentation Penalty Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 6,
+  "stackMax": 1,
+  "canPositive": false,
+  "canNegative": true,
+  "positive": "",
+  "negative": "<p>Your character only has 1 SQR of base movement.</p>",
+  "tags": [
+   "Augmentation Penalty Effects"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/unlock",
+  "name": "Unlock",
+  "folder": [
+   "Augment",
+   "Functional Parts (Weapon Interactions)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 6,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Once per combat, after using every skill you have at least once, restore [Rank]+Prudence light.<br>(Made by the Community)</p>",
+  "negative": "",
+  "tags": [
+   "Functional Parts (Weapon Interactions)"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/killzone",
+  "name": "Killzone",
+  "folder": [
+   "Augment",
+   "Functional Parts (Weapon Interactions)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 8,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>On Kill or Stagger with a High Caliber Ranged Weapon, you can spend a reaction to make another attack to a different target in range.<br>(Made by the Community)</p>",
+  "negative": "",
+  "tags": [
+   "Functional Parts (Weapon Interactions)"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: On [Condition] with Ranged Weapon.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/targetforfeasting",
+  "name": "Target For Feasting",
+  "folder": [
+   "Augment",
+   "Functional Parts (Rupture/Tremor/Poise/Ruin)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>As an Action you may Mark 1 Target.<br>When your Ally successfully hits your Marked target, They inflict 2 [[/status Rupture]] to the target next round and recover 1 HP.</p>",
+  "negative": "",
+  "tags": [
+   "Functional Parts (Rupture/Tremor/Poise/Ruin)"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: Always Active.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/rippingrupture",
+  "name": "Ripping Rupture",
+  "folder": [
+   "Augment",
+   "Functional Parts (Rupture/Tremor/Poise/Ruin)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 6,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>When landing a [[/status Critical]] Hit, you do not trigger [[/status Rupture]] Burst, and the next character that successfully attacks the target gains [[/status Poise]] equal to half [[/status Rupture]] on target.</p>",
+  "negative": "",
+  "tags": [
+   "Functional Parts (Rupture/Tremor/Poise/Ruin)"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: On Clash Win.",
+  "procOn": "onClashResult",
+  "procResult": "win",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/rupturiamaniac1",
+  "name": "RupturiaManiac 1",
+  "folder": [
+   "Augment",
+   "Functional Parts (Rupture/Tremor/Poise/Ruin)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>On Clash Win with Attack/Counter, transfer up to 2 already present stacks of [[/status Rupture]] from self to the target OR from target to self, chosen on effect acquisition.</p>",
+  "negative": "",
+  "tags": [
+   "Functional Parts (Rupture/Tremor/Poise/Ruin)"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: On Clash Win with [Attack/Counter].",
+  "procOn": "onClashResult",
+  "procResult": "win",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/rupturiamaniac2",
+  "name": "RupturiaManiac 2",
+  "folder": [
+   "Augment",
+   "Functional Parts (Rupture/Tremor/Poise/Ruin)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 6,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>On Clash Win with Attack/Counter, transfer up to 4 already present stacks of [[/status Rupture]] from self to the target OR from target to self, chosen on effect acquisition.</p>",
+  "negative": "",
+  "tags": [
+   "Functional Parts (Rupture/Tremor/Poise/Ruin)"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: On Clash Win with [Attack/Counter].",
+  "procOn": "onClashResult",
+  "procResult": "win",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/rupturiamaniac3",
+  "name": "RupturiaManiac 3",
+  "folder": [
+   "Augment",
+   "Functional Parts (Rupture/Tremor/Poise/Ruin)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 8,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>On Clash Win with Attack/Counter, transfer up to 6 already present stacks of [[/status Rupture]] from self to the target OR from target to self, chosen on effect acquisition.</p>",
+  "negative": "",
+  "tags": [
+   "Functional Parts (Rupture/Tremor/Poise/Ruin)"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: On Clash Win with [Attack/Counter].",
+  "procOn": "onClashResult",
+  "procResult": "win",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/ruptureshattering",
+  "name": "Rupture Shattering",
+  "folder": [
+   "Augment",
+   "Functional Parts (Rupture/Tremor/Poise/Ruin)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Upon triggering [[/status Rupture]] Burst, inflict [[/status Tremor]] next round equal to half [[/status Rupture]] removed from target.</p>",
+  "negative": "",
+  "tags": [
+   "Functional Parts (Rupture/Tremor/Poise/Ruin)"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: On Burst.",
+  "procOn": "onBurst",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/crispomaniac1",
+  "name": "Crispo Maniac 1",
+  "folder": [
+   "Augment",
+   "Functional Parts (Rupture/Tremor/Poise/Ruin)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>On Clash Win with Attack/Counter, transfer up to 2 already present stacks of [[/status Tremor]] from self to the target OR from target to self, chosen on effect acquisition.</p>",
+  "negative": "",
+  "tags": [
+   "Functional Parts (Rupture/Tremor/Poise/Ruin)"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: On Clash Win with [Attack/Counter].",
+  "procOn": "onClashResult",
+  "procResult": "win",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/crispomaniac2",
+  "name": "Crispo Maniac 2",
+  "folder": [
+   "Augment",
+   "Functional Parts (Rupture/Tremor/Poise/Ruin)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 6,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>On Clash Win with Attack/Counter, transfer up to 4 already present stacks of [[/status Tremor]] from self to the target OR from target to self, chosen on effect acquisition.</p>",
+  "negative": "",
+  "tags": [
+   "Functional Parts (Rupture/Tremor/Poise/Ruin)"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: On Clash Win with [Attack/Counter].",
+  "procOn": "onClashResult",
+  "procResult": "win",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/crispomaniac3",
+  "name": "Crispo Maniac 3",
+  "folder": [
+   "Augment",
+   "Functional Parts (Rupture/Tremor/Poise/Ruin)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 8,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>On Clash Win with Attack/Counter, transfer up to 6 already present stacks of [[/status Tremor]] from self to the target OR from target to self, chosen on effect acquisition.</p>",
+  "negative": "",
+  "tags": [
+   "Functional Parts (Rupture/Tremor/Poise/Ruin)"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: On Clash Win with [Attack/Counter].",
+  "procOn": "onClashResult",
+  "procResult": "win",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/tremorshattering",
+  "name": "Tremor Shattering",
+  "folder": [
+   "Augment",
+   "Functional Parts (Rupture/Tremor/Poise/Ruin)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Upon triggering [[/status Tremor]] Burst, inflict [[/status Rupture]] next round equal to [[/status Tremor]] removed from target.</p>",
+  "negative": "",
+  "tags": [
+   "Functional Parts (Rupture/Tremor/Poise/Ruin)"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: On Burst.",
+  "procOn": "onBurst",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Augment/engravingtattoo",
+  "name": "Engraving Tattoo",
+  "folder": [
+   "Augment",
+   "Functional Parts (Mark)"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>On hit against a Vengeance's Marked target, you may Mark them with one of your available Marks at the cost of 1 Reaction.</p>",
+  "negative": "",
+  "tags": [
+   "Functional Parts (Mark)"
+  ],
+  "customNotes": "Tabla: Augmentation Effect Table. Proc original: On [Condition] with [Attack/Defense].",
+  "procOn": "onClash",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "action"
+ },
+ {
+  "uid": "Shin/shin",
+  "name": "Shin (心)",
+  "folder": [
+   "Shin",
+   "Augmentation Shin (心) Effects"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 8,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>At the start of the round, if you are at 5 or less SP, gain [[/status Shin]]. You cannot hold more than 1 [[/status Shin]]. This effect's cost and effects changes according to modifiers (+X) listed below.<br>These modifications do not count towards your augmentation point cap by themselves, instead increasing or decreasing this initial effect's point cost by X. This effect is mandatory as a base.</p>",
+  "negative": "",
+  "tags": [
+   "Augmentation Shin (心) Effects",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition]. Costo original: 8+X. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/limitless",
+  "name": "Limitless",
+  "folder": [
+   "Shin",
+   "Shin (心) General Modifications"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 4,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>You can gain [[/status Shin]] from multiple conditions at once instead of replacing them, gaining a stack each time they activate, once per condition. You lose a corresponding [[/status Shin]] stack if they fail to fill their conditions. You can hold up to [1+N] [[/status Shin]] stacks (Max 4).</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) General Modifications",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: Always Active. Costo original: +4*N. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/potential",
+  "name": "Potential",
+  "folder": [
+   "Shin",
+   "Shin (心) General Modifications"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 8,
+  "stackMax": 1,
+  "canPositive": false,
+  "canNegative": true,
+  "positive": "",
+  "negative": "<p>You do not have [[/status Shin]] until an event or intense training occurs that ‘awakens' your potential. Once that is awoken, you keep this modifier's decreasing cost and are able to manifest [[/status Shin]] the usual way (see [[/status Shin]] (心) effect above). Talk with your Game Master and fellow players on how to best awake your potential. This modification cannot be taken after character creation if you already have [[/status Shin]] (心), but can be given later in a campaign alongside [[/status Shin]] (心) to allow ‘sudden awakening' or ‘[[/status Shin]] training arc' situations by the Game Master or players at the table.</p>",
+  "tags": [
+   "Shin (心) General Modifications",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: Always Active. Costo original: -8. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/halfassed",
+  "name": "Half-Assed",
+  "folder": [
+   "Shin",
+   "Shin (心) Negative Modifications"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": false,
+  "canNegative": true,
+  "positive": "",
+  "negative": "<p>Reduces the cost of [[/status Shin]] (心). May be removed later for free if you have enough points for the normal value of [[/status Shin]] (心). While you have this modification:<br>• You do not half the SP cost of generated [[/status Mang]] stacks.<br>• You only take -1 less HP and ST damage with [[/status Shin]] no matter the stack.<br>• You regain only half as much SP with [[/status Shin]], rounded down (Min 0).<br>Replaces many of [[/status Shin]] (心)'s effects.</p>",
+  "tags": [
+   "Shin (心) Negative Modifications",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: Always Active. Costo original: -4. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/careless",
+  "name": "Careless",
+  "folder": [
+   "Shin",
+   "Shin (心) Negative Modifications"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 1,
+  "canPositive": false,
+  "canNegative": true,
+  "positive": "",
+  "negative": "<p>Reduces the cost of [[/status Shin]] (心). May be removed later for free if you have enough points for the normal value of [[/status Shin]] (心). While you have this modification:<br>• You do not half the SP cost of generated [[/status Mang]] stacks.<br>Replaces one of [[/status Shin]] (心)'s effects.</p>",
+  "tags": [
+   "Shin (心) Negative Modifications",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: Always Active. Costo original: -2. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/vulnerable",
+  "name": "Vulnerable",
+  "folder": [
+   "Shin",
+   "Shin (心) Negative Modifications"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 1,
+  "canPositive": false,
+  "canNegative": true,
+  "positive": "",
+  "negative": "<p>Reduces the cost of [[/status Shin]] (心). May be removed later for free if you have enough points for the normal value of [[/status Shin]] (心). While you have this modification:<br>• You do not take less HP and ST damage with [[/status Shin]].<br>Replaces one of [[/status Shin]] (心)'s effects.</p>",
+  "tags": [
+   "Shin (心) Negative Modifications",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: Always Active. Costo original: -2. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/drainingmemories",
+  "name": "Draining Memories",
+  "folder": [
+   "Shin",
+   "Shin (心) Negative Modifications"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": false,
+  "canNegative": true,
+  "positive": "",
+  "negative": "<p>Reduces the cost of [[/status Shin]] (心). May be removed later for free if you have enough points for the normal value of [[/status Shin]] (心). While you have this modification:<br>• You do not regain SP with [[/status Shin]].<br>• At the end of each Round, you lose 5 SP per [[/status Shin]] stack. This can cause you to panic.<br>Replaces one of [[/status Shin]] (心)'s effects.</p>",
+  "tags": [
+   "Shin (心) Negative Modifications",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: Always Active. Costo original: -4. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/memoryofthatday",
+  "name": "Memory of that Day",
+  "folder": [
+   "Shin",
+   "Shin (心) Condition Modifications"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>At Below 50% Max HP, Gain [[/status Shin]] at the start of the round.<br>Replaces [[/status Shin]] (心)'s conditions.</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Condition Modifications",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition]. Costo original: +2. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/astarwillfall",
+  "name": "A Star Will Fall",
+  "folder": [
+   "Shin",
+   "Shin (心) Condition Modifications"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Gain [[/status Shin]] while an enemy that has at least one Rank higher than you is in combat with you.<br>Replaces [[/status Shin]] (心)'s conditions.</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Condition Modifications",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition]. Costo original: +2. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/undomitablespirit",
+  "name": "Undomitable Spirit",
+  "folder": [
+   "Shin",
+   "Shin (心) Condition Modifications"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Once per combat, upon getting staggered, recover all Stagger immediately and gain [[/status Shin]] until the end of the next round.<br>Replaces [[/status Shin]] (心)'s conditions.</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Condition Modifications",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition]. Costo original: +4. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/unrelentingspirit",
+  "name": "Unrelenting Spirit",
+  "folder": [
+   "Shin",
+   "Shin (心) Condition Modifications"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Once per combat, upon taking a Sacrificial Injury, ignore the associated Limb Loss and gain [[/status Shin]] until the end of the next round.<br>Replaces [[/status Shin]] (心)'s conditions.</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Condition Modifications",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition]. Costo original: +2. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/unstoppablespirit",
+  "name": "Unstoppable Spirit",
+  "folder": [
+   "Shin",
+   "Shin (心) Condition Modifications"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 6,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Once per combat, upon Panic, you un-panic, recover all SP and gain [[/status Shin]] until the end of the next round.<br>Replaces [[/status Shin]] (心)'s conditions.</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Condition Modifications",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition]. Costo original: +6. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/remembrancespirit",
+  "name": "Remembrance Spirit",
+  "folder": [
+   "Shin",
+   "Shin (心) Condition Modifications"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>At the end of the round, if any ally is out of combat due to reaching 0 HP, gain [[/status Shin]] next round.<br>Replaces [[/status Shin]] (心)'s conditions.</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Condition Modifications",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition]. Costo original: +4. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/passionateheart",
+  "name": "Passionate Heart",
+  "folder": [
+   "Shin",
+   "Shin (心) Condition Modifications"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Gain [[/status Shin]] when you have 9 or more [[/status Burn]] or [[/status Frostbite]].<br>Type chosen at effect acquisition.<br>Replaces [[/status Shin]] (心)'s conditions.</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Condition Modifications",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition]. Costo original: +2. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/bleedingheart",
+  "name": "Bleeding Heart",
+  "folder": [
+   "Shin",
+   "Shin (心) Condition Modifications"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 3,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Gain [[/status Shin]] when you have 9 or more [[/status Bleed]].<br>Replaces [[/status Shin]] (心)'s conditions.</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Condition Modifications",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition]. Costo original: +3. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/shakenheart",
+  "name": "Shaken Heart",
+  "folder": [
+   "Shin",
+   "Shin (心) Condition Modifications"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Gain [[/status Shin]] when you have 9 or more [[/status Rupture]] or [[/status Tremor]].<br>Type chosen at effect acquisition.<br>Replaces [[/status Shin]] (心)'s conditions.</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Condition Modifications",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition]. Costo original: +2. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/sinkingheart",
+  "name": "Sinking Heart",
+  "folder": [
+   "Shin",
+   "Shin (心) Condition Modifications"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 1,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Gain [[/status Shin]] when you have 9 or more [[/status Sinking]]. Replaces [[/status Shin]] (心)'s conditions.</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Condition Modifications",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition]. Costo original: +1. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/showdownstance",
+  "name": "Showdown Stance",
+  "folder": [
+   "Shin",
+   "Shin (心) Condition Modifications"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 3,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Gain [[/status Shin]] when you have 9 or more [[/status Poise]] or [[/status Critical]].<br>Replaces [[/status Shin]] (心)'s conditions.</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Condition Modifications",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition]. Costo original: +3. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/shatteredmirror",
+  "name": "Shattered Mirror",
+  "folder": [
+   "Shin",
+   "Shin (心) Condition Modifications"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 3,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Gain [[/status Shin]] when you have 9 or more [[/status Ruin]] or [[/status Devastation]].<br>Replaces [[/status Shin]] (心)'s conditions.</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Condition Modifications",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition]. Costo original: +3. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/goldenfumes",
+  "name": "Golden Fumes",
+  "folder": [
+   "Shin",
+   "Shin (心) Condition Modifications"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Gain [[/status Shin]] when you have 9 or more [[/status Smoke]].<br>Replaces [[/status Shin]] (心)'s conditions.</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Condition Modifications",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition]. Costo original: +4. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/shinybattery",
+  "name": "Shiny Battery",
+  "folder": [
+   "Shin",
+   "Shin (心) Condition Modifications"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Gain [[/status Shin]] when you have 9 or more [[/status Charge]]. Replaces [[/status Shin]] (心)'s conditions.</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Condition Modifications",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition]. Costo original: +4. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/fatedscript",
+  "name": "Fated Script",
+  "folder": [
+   "Shin",
+   "Shin (心) Condition Modifications"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Gain [[/status Shin]] while you are in the “Blade Unlocked” state.<br>Replaces [[/status Shin]] (心)'s conditions.</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Condition Modifications",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition]. Costo original: +2. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/acertainfuture",
+  "name": "A Certain Future",
+  "folder": [
+   "Shin",
+   "Shin (心) Effect Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 3,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>While you have [[/status Shin]]: You do not take less HP damage or ST damage with [[/status Shin]], instead:<br>• You increase your Speed and Tactical Movement by +3 per stack.<br>Replaces one of [[/status Shin]] (心)'s effects.</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Effect Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition]. Costo original: +3. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/abloodypast",
+  "name": "A Bloody Past",
+  "folder": [
+   "Shin",
+   "Shin (心) Effect Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 6,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>While you have [[/status Shin]]: You do not take less HP damage or ST damage with [[/status Shin]], instead:<br>• You deal an additional +1 HP damage and ST damage with attacks per stack.<br>Replaces one of [[/status Shin]] (心)'s effects.</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Effect Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition] with Attacks. Costo original: +6. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/aspecificpresent",
+  "name": "A Specific Present",
+  "folder": [
+   "Shin",
+   "Shin (心) Effect Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>While you have [[/status Shin]]: You do not take less HP damage or ST damage with [[/status Shin]], instead:<br>• Increase Dice Power of Attack or Defence by 1 per stack.<br>Type chosen at effect acquisition.<br>Replaces one of [[/status Shin]] (心)'s effects.</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Effect Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition] with [Attack/Defense]. Costo original: +4. Usa los puntos de Shin, no los de augments.",
+  "procOn": "onClash",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "action"
+ },
+ {
+  "uid": "Shin/gentlebreeze",
+  "name": "Gentle Breeze",
+  "folder": [
+   "Shin",
+   "Shin (心) Effect Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>While you have [[/status Shin]]: Increase Offensive Dice Power by [N].</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Effect Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition] with Attack. Costo original: +4*N. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/gentleflow",
+  "name": "Gentle Flow",
+  "folder": [
+   "Shin",
+   "Shin (心) Effect Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>While you have [[/status Shin]]: Increase Offensive Dice Max by [N].</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Effect Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition] with Attack. Costo original: +2*N. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/relaxedbody",
+  "name": "Relaxed Body",
+  "folder": [
+   "Shin",
+   "Shin (心) Effect Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>While you have [[/status Shin]]: Increase Defensive Dice Power by [N].</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Effect Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition] with Defense. Costo original: +4*N. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/relaxedstep",
+  "name": "Relaxed Step",
+  "folder": [
+   "Shin",
+   "Shin (心) Effect Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>While you have [[/status Shin]]: Increase Defensive Dice Max by [N].</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Effect Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition] with Defense. Costo original: +2*N. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/mendingheart",
+  "name": "Mending Heart",
+  "folder": [
+   "Shin",
+   "Shin (心) Effect Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 1,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>While you have [[/status Shin]]: You heal [N] HP at the end of the Round (Max 5).</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Effect Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition]. Costo original: +N. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/breathingdeep",
+  "name": "Breathing Deep",
+  "folder": [
+   "Shin",
+   "Shin (心) Effect Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>While you have [[/status Shin]]: You heal [N] ST at the end of the Round (Max 5).</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Effect Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition]. Costo original: +2*N. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/longingpast",
+  "name": "Longing Past",
+  "folder": [
+   "Shin",
+   "Shin (心) Effect Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>While you have [[/status Shin]]: You regain [N] SP at the end of the Round (Max 3).</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Effect Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition]. Costo original: +2*N. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/hopefulfuture",
+  "name": "Hopeful Future",
+  "folder": [
+   "Shin",
+   "Shin (心) Effect Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>When you have [[/status Shin]], you regain [N] Light at the end of the Round (Max 3).</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Effect Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition]. Costo original: +4*N. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/faithfulconfidence",
+  "name": "Faithful Confidence",
+  "folder": [
+   "Shin",
+   "Shin (心) Effect Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 1,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>While you have [[/status Shin]]: You count as [N] Rank higher to allies for the purpose of SP gain/loss.</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Effect Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition]. Costo original: +N. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/suddenpressure",
+  "name": "Sudden Pressure",
+  "folder": [
+   "Shin",
+   "Shin (心) Effect Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>While you have [[/status Shin]]: You count as [N] Rank higher to enemies for the purpose of SP gain/loss.</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Effect Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition]. Costo original: +2*N. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/tranquilstrike",
+  "name": "Tranquil Strike",
+  "folder": [
+   "Shin",
+   "Shin (心) Effect Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>While you have [[/status Shin]]: Deal +1 HP Damage (before Resist) for every 25% HP missing (Max +3).</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Effect Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition]. Costo original: +2. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/tranquilbreath",
+  "name": "Tranquil Breath",
+  "folder": [
+   "Shin",
+   "Shin (心) Effect Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 3,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>While you have [[/status Shin]]: Deal +1 ST Damage (before Resist) for every 25% HP missing (Max +3).</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Effect Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition]. Costo original: +3. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/tranquilmind",
+  "name": "Tranquil Mind",
+  "folder": [
+   "Shin",
+   "Shin (心) Effect Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>While you have [[/status Shin]]: Deal 1 SP Damage to target for every 25% HP missing (Max 3).</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Effect Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition]. Costo original: +4. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/shinburnplus",
+  "name": "Shin - Burn+",
+  "folder": [
+   "Shin",
+   "Shin (心) Status Effect Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 1,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>While you have [[/status Shin]]: Inflict an additional +[N] [[/status Burn]] with [Inflict Burn] effects. This does not activate if you are not inflicting [[/status Burn]], and activates once per target, including the user (Max 3).</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Status Effect Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition] with [Attack/Defense]. Costo original: +N. Usa los puntos de Shin, no los de augments.",
+  "procOn": "onClash",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "action"
+ },
+ {
+  "uid": "Shin/shinfrostbiteplus",
+  "name": "Shin - Frostbite+",
+  "folder": [
+   "Shin",
+   "Shin (心) Status Effect Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 1,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>While you have [[/status Shin]]: Inflict an additional +[N] [[/status Frostbite]] with [Inflict Frostbite] effects. This does not activate if you are not inflicting [[/status Frostbite]], and activates once per target, including the user (Max 3).</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Status Effect Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition] with [Attack/Defense]. Costo original: +N. Usa los puntos de Shin, no los de augments.",
+  "procOn": "onClash",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "action"
+ },
+ {
+  "uid": "Shin/shinbleedplus",
+  "name": "Shin - Bleed+",
+  "folder": [
+   "Shin",
+   "Shin (心) Status Effect Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 1,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>While you have [[/status Shin]]: Inflict an additional +[N] [[/status Bleed]] with [Inflict Bleed] effects. This does not activate if you are not inflicting [[/status Bleed]], and activates once per target, including the user (Max 3).</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Status Effect Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition] with [Attack/Defense]. Costo original: +N. Usa los puntos de Shin, no los de augments.",
+  "procOn": "onClash",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "action"
+ },
+ {
+  "uid": "Shin/shinruptureplus",
+  "name": "Shin - Rupture+",
+  "folder": [
+   "Shin",
+   "Shin (心) Status Effect Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 1,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>While you have [[/status Shin]]: Inflict an additional +[N] [[/status Rupture]] with [Inflict Rupture] effects. This does not activate if you are not inflicting [[/status Rupture]], and activates once per target, including the user (Max 3).</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Status Effect Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition] with [Attack/Defense]. Costo original: +N. Usa los puntos de Shin, no los de augments.",
+  "procOn": "onClash",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "action"
+ },
+ {
+  "uid": "Shin/shintremorplus",
+  "name": "Shin - Tremor+",
+  "folder": [
+   "Shin",
+   "Shin (心) Status Effect Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 1,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>While you have [[/status Shin]]: Inflict an additional +[N] [[/status Tremor]] with [Inflict Tremor] effects. This does not activate if you are not inflicting [[/status Tremor]], and activates once per target, including the user (Max 3).</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Status Effect Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition] with [Attack/Defense]. Costo original: +N. Usa los puntos de Shin, no los de augments.",
+  "procOn": "onClash",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "action"
+ },
+ {
+  "uid": "Shin/shinsinkingplus",
+  "name": "Shin - Sinking+",
+  "folder": [
+   "Shin",
+   "Shin (心) Status Effect Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>While you have [[/status Shin]]: Inflict an additional +[N] [[/status Sinking]] with [Inflict Sinking] effects. This does not activate if you are not inflicting [[/status Sinking]], and activates once per target, including the user (Max 3).</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Status Effect Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition] with [Attack/Defense]. Costo original: +2*N. Usa los puntos de Shin, no los de augments.",
+  "procOn": "onClash",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "action"
+ },
+ {
+  "uid": "Shin/shinpoiseplus",
+  "name": "Shin - Poise+",
+  "folder": [
+   "Shin",
+   "Shin (心) Status Effect Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 1,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>While you have [[/status Shin]]: Gain an additional +[N] [[/status Poise]] with [Gain Poise] effects. This does not activate if you are not gaining [[/status Poise]], and activates once per target, including the user (Max 3).</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Status Effect Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition] with [Attack/Defense]. Costo original: +N. Usa los puntos de Shin, no los de augments.",
+  "procOn": "onClash",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "action"
+ },
+ {
+  "uid": "Shin/shincriticalplus",
+  "name": "Shin - Critical+",
+  "folder": [
+   "Shin",
+   "Shin (心) Status Effect Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 3,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>While you have [[/status Shin]]: Increase an additional +[N] [[/status Critical]] with [Increase Critical] effects. This does not activate if you are not increasing [[/status Critical]], and activates once per target, including the user (Max 3).</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Status Effect Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition] with [Attack/Defense]. Costo original: +3*N. Usa los puntos de Shin, no los de augments.",
+  "procOn": "onClash",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "action"
+ },
+ {
+  "uid": "Shin/shinruinplus",
+  "name": "Shin - Ruin+",
+  "folder": [
+   "Shin",
+   "Shin (心) Status Effect Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 1,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>While you have [[/status Shin]]: Inflict an additional +[N] [[/status Ruin]] with [Inflict Ruin] effects. This does not activate if you are not inflicting [[/status Ruin]], and activates once per target, including the user (Max 3).</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Status Effect Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition] with [Attack/Defense]. Costo original: +N. Usa los puntos de Shin, no los de augments.",
+  "procOn": "onClash",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "action"
+ },
+ {
+  "uid": "Shin/shindevastationplus",
+  "name": "Shin - Devastation+",
+  "folder": [
+   "Shin",
+   "Shin (心) Status Effect Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 3,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>While you have [[/status Shin]]: Increase an additional +[N] [[/status Devastation]] with [Increase Devastation] effects. This does not activate if you are not increasing [[/status Devastation]], and activates once per target, including the user (Max 3).</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Status Effect Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition] with [Attack/Defense]. Costo original: +3*N. Usa los puntos de Shin, no los de augments.",
+  "procOn": "onClash",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "action"
+ },
+ {
+  "uid": "Shin/shinsmokeplus",
+  "name": "Shin - Smoke+",
+  "folder": [
+   "Shin",
+   "Shin (心) Status Effect Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 1,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>While you have [[/status Shin]]: Inflict an additional +[N] [[/status Smoke]] with [Inflict Smoke] effects. This does not activate if you are not inflicting [[/status Smoke]], and activates once per target, including the user (Max 3).</p>",
+  "negative": "",
+  "tags": [
+   "Shin (心) Status Effect Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition] with [Attack/Defense]. Costo original: +N. Usa los puntos de Shin, no los de augments.",
+  "procOn": "onClash",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "action"
+ },
+ {
+  "uid": "Shin/witheringheart",
+  "name": "Withering Heart",
+  "folder": [
+   "Shin",
+   "Homebrew Shin (心) Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 1,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Gain [[/status Shin]] when you have 9 or more [[/status Frenzy]]. Replaces [[/status Shin]] (心)'s conditions.</p>",
+  "negative": "",
+  "tags": [
+   "Homebrew Shin (心) Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition]. Costo original: +1. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/electrocutedheart",
+  "name": "Electrocuted Heart",
+  "folder": [
+   "Shin",
+   "Homebrew Shin (心) Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Gain [[/status Shin]] when you have 9 or more [[/status Shock]]. Replaces [[/status Shin]] (心)'s conditions.</p>",
+  "negative": "",
+  "tags": [
+   "Homebrew Shin (心) Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition]. Costo original: +2. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/fearfulheart",
+  "name": "Fearful Heart",
+  "folder": [
+   "Shin",
+   "Homebrew Shin (心) Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 1,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Gain [[/status Shin]] when you have 9 or more [[/status Terror]]. Replaces [[/status Shin]] (心)'s conditions.</p>",
+  "negative": "",
+  "tags": [
+   "Homebrew Shin (心) Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition]. Costo original: +1. Usa los puntos de Shin, no los de augments.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Shin/shinfrenzyplus",
+  "name": "Shin - Frenzy+",
+  "folder": [
+   "Shin",
+   "Homebrew Shin (心) Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 1,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>While you have [[/status Shin]]: Inflict an additional +[N] [[/status Frenzy]] with [Inflict Frenzy] effects. This does not activate if you are not inflicting [[/status Frenzy]], and activates once per target, including the user (Max 3).</p>",
+  "negative": "",
+  "tags": [
+   "Homebrew Shin (心) Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition] with [Attack/Defense]. Costo original: +N. Usa los puntos de Shin, no los de augments.",
+  "procOn": "onClash",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "action"
+ },
+ {
+  "uid": "Shin/shinshockplus",
+  "name": "Shin - Shock+",
+  "folder": [
+   "Shin",
+   "Homebrew Shin (心) Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 1,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>While you have [[/status Shin]]: Inflict an additional +[N] [[/status Shock]] with [Inflict Shock] effects. This does not activate if you are not inflicting [[/status Shock]], and activates once per target, including the user (Max 3).</p>",
+  "negative": "",
+  "tags": [
+   "Homebrew Shin (心) Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition] with [Attack/Defense]. Costo original: +N. Usa los puntos de Shin, no los de augments.",
+  "procOn": "onClash",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "action"
+ },
+ {
+  "uid": "Shin/shinterrorplus",
+  "name": "Shin - Terror+",
+  "folder": [
+   "Shin",
+   "Homebrew Shin (心) Modification"
+  ],
+  "source": "Boi's Homebrew",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 1,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>While you have [[/status Shin]]: Inflict an additional +[N] [[/status Terror]] with [Inflict Terror] effects. This does not activate if you are not inflicting [[/status Terror]], and activates once per target, including the user (Max 3).</p>",
+  "negative": "",
+  "tags": [
+   "Homebrew Shin (心) Modification",
+   "Shin"
+  ],
+  "customNotes": "Tabla: Shin (心) Effect Table. Proc original: On [Condition] with [Attack/Defense]. Costo original: +N. Usa los puntos de Shin, no los de augments.",
+  "procOn": "onClash",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "action"
+ }
+]

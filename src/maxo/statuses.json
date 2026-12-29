@@ -1,0 +1,16 @@
+[
+ {
+  "uid": "partialmanifestation",
+  "name": "Partial Manifestation",
+  "icon": "Remembrance Strength",
+  "description": "<p style=\"margin-left:0em\">1. Character recovers their HP, ST and SP by half of their max value.</p><p style=\"margin-left:0em\">2. They get +2 Power to all Actions and Reactions for the rest of the Battle.</p><p style=\"margin-left:0em\">3. They get 1 More action for the rest of the Battle.</p><p style=\"margin-left:0em\">4. They’re granted one of the following:</p><p style=\"margin-left:2em\">a. A single use of an Awakened Mystery with a Rank equal to their own. Any type, except Action, with no effects on it.</p><p style=\"margin-left:2em\">b. 3 turns of being under the Manifested Mystery Effect [Retaliate] x3.</p><p style=\"margin-left:2em\">c. A full restoration of their Light.</p>",
+  "stackMax": 1
+ },
+ {
+  "uid": "partialdistortion",
+  "name": "Partial Distortion",
+  "icon": "Panic",
+  "description": "<p style=\"margin-left:0em\">1. Character ignores Panic and Tribulation rules for the rest of the Battle. They will experience Tribulation as soon as the fight ends if they don’t recover SP during the Battle.</p><p style=\"margin-left:0em\">2. They recover all of their Light.</p><p style=\"margin-left:0em\">3. They get +3 Power to all Actions and Reactions for the rest of the Battle.</p><p style=\"margin-left:0em\">4. They get 3 turns of being under the Manifested Mystery Effect [Retaliate] x3.</p><p style=\"margin-left:0em\">5. When the Character uses the Dash action, and they move through SQRs occupied by enemies, they can freely push enemies aside, or in the same direction the Character is moving. This can deal Force Damage, using the Character’s unspent Movement, when the enemy touches a wall.</p>",
+  "stackMax": 1
+ }
+]

@@ -1,0 +1,13 @@
+# Stacks = Movement: 1st a 4th son 1 a 4, Final es 5.
+# keep.Rhythm: Adagio. rhythmSkip: Accelerando. played: Movements completos desde que empezo; playedAll, en todo el combate.
+[End of Round]
+let $movement = (Rhythm);
+let $kept = (self.claw.keep.Rhythm);
+let $skip = (self.claw.rhythmSkip);
+let $next = ($movement + $skip - ($movement + $skip) //f 5 * 5 + 1);
+require ($kept) >= 1 then set flag "keepRhythm" on self to 0;
+require ($kept) == 0 then set flag "played" on self to (self.claw.played + 1) and set flag "playedAll" on self to (self.claw.playedAll + 1);
+require ($kept) == 0 and ($movement) >= 5 and ($skip) == 0 then lose all Rhythm on self and set flag "played" on self to 0;
+require ($kept) == 0 and ($movement) >= 5 and ($skip) == 0 and (self.claw.cigar) >= 1 then gain (2 * self.claw.playedAll) Smoke on self and heal (self.status.Smoke) sp damage on self and set flag "cigar" on self to 0;
+require ($kept) == 0 and ($movement) < 5 and ($skip) == 0 then gain 1 Rhythm on self;
+require ($kept) == 0 and ($skip) >= 1 then set flag "rhythmSkip" on self to 0 and lose all Rhythm on self and gain ($next) Rhythm on self;

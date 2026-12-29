@@ -1,0 +1,1109 @@
+[
+ {
+  "uid": "Mystery/raiseattack",
+  "name": "Raise Attack",
+  "folder": [
+   "Mystery",
+   "Mystery Effects"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 6,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Increases the character’s Attack Modifier by [N].</p>",
+  "negative": "",
+  "tags": [
+   "Mystery"
+  ],
+  "customNotes": "Tabla: Mystery Effects. Costo original: 6*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Mystery/raiseblock",
+  "name": "Raise Block",
+  "folder": [
+   "Mystery",
+   "Mystery Effects"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 6,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Increases the character’s Block Modifier by [N].</p>",
+  "negative": "",
+  "tags": [
+   "Mystery"
+  ],
+  "customNotes": "Tabla: Mystery Effects. Costo original: 6*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Mystery/raiseevade",
+  "name": "Raise Evade",
+  "folder": [
+   "Mystery",
+   "Mystery Effects"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 6,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Increases the character’s Evade Modifier by [N].</p>",
+  "negative": "",
+  "tags": [
+   "Mystery"
+  ],
+  "customNotes": "Tabla: Mystery Effects. Costo original: 6*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Mystery/actionsurge",
+  "name": "Action Surge",
+  "folder": [
+   "Mystery",
+   "Mystery Effects"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 6,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Give the character one extra Action.</p>",
+  "negative": "",
+  "tags": [
+   "Mystery"
+  ],
+  "customNotes": "Tabla: Mystery Effects. Costo original: 6. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Mystery/retaliate",
+  "name": "Retaliate",
+  "folder": [
+   "Mystery",
+   "Mystery Effects"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Give the character [N] extra Counter Reactions.</p>",
+  "negative": "",
+  "tags": [
+   "Mystery"
+  ],
+  "customNotes": "Tabla: Mystery Effects. Costo original: 4*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Mystery/prowess",
+  "name": "Prowess",
+  "folder": [
+   "Mystery",
+   "Mystery Effects"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 8,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>For every 3 points of difference in your favor between this character’s and the Target’s (([Current Speed]+[[/status Haste]])-Bind), gain 1 Dice Power in a Clash, up to 3.</p>",
+  "negative": "",
+  "tags": [
+   "Mystery"
+  ],
+  "customNotes": "Tabla: Mystery Effects. Costo original: 8. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Mystery/potencyplus",
+  "name": "Potency+",
+  "folder": [
+   "Mystery",
+   "Mystery Effects"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Apply an additional [N] of ONE CHOSEN harmful status on any Clash [Result]. Does not activate if the status isn’t already being applied. Same functionality as any Status+ Skill Effect (Max 3)<br>(Harmful statuses that DIRECTLY cause damage to HP, ST, or Sanity. Like: [[/status Burn]], [[/status Bleed]], [[/status Tremor]], [[/status Ruin]], etc.)</p>",
+  "negative": "",
+  "tags": [
+   "Mystery"
+  ],
+  "customNotes": "Tabla: Mystery Effects. Costo original: 2*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Mystery/potencyplusbleed",
+  "name": "Potency+ [Bleed]",
+  "folder": [
+   "Mystery",
+   "Mystery Effects"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Apply an additional [N] of [[/status Bleed]] on any Clash [Result]. Does not activate if the status isn’t already being applied. Same functionality as any Status+ Skill Effect (Max 3)</p>",
+  "negative": "",
+  "tags": [
+   "Mystery"
+  ],
+  "customNotes": "Tabla: Mystery Effects. Costo original: 2*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Mystery/potencyplusburn",
+  "name": "Potency+ [Burn]",
+  "folder": [
+   "Mystery",
+   "Mystery Effects"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Apply an additional [N] of [[/status Burn]] on any Clash [Result]. Does not activate if the status isn’t already being applied. Same functionality as any Status+ Skill Effect (Max 3)</p>",
+  "negative": "",
+  "tags": [
+   "Mystery"
+  ],
+  "customNotes": "Tabla: Mystery Effects. Costo original: 2*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Mystery/potencyplusfrostbite",
+  "name": "Potency+ [Frostbite]",
+  "folder": [
+   "Mystery",
+   "Mystery Effects"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Apply an additional [N] of [[/status Frostbite]] on any Clash [Result]. Does not activate if the status isn’t already being applied. Same functionality as any Status+ Skill Effect (Max 3)</p>",
+  "negative": "",
+  "tags": [
+   "Mystery"
+  ],
+  "customNotes": "Tabla: Mystery Effects. Costo original: 2*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Mystery/potencyplusrupture",
+  "name": "Potency+ [Rupture]",
+  "folder": [
+   "Mystery",
+   "Mystery Effects"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Apply an additional [N] of [[/status Rupture]] on any Clash [Result]. Does not activate if the status isn’t already being applied. Same functionality as any Status+ Skill Effect (Max 3)</p>",
+  "negative": "",
+  "tags": [
+   "Mystery"
+  ],
+  "customNotes": "Tabla: Mystery Effects. Costo original: 2*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Mystery/potencyplustremor",
+  "name": "Potency+ [Tremor]",
+  "folder": [
+   "Mystery",
+   "Mystery Effects"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Apply an additional [N] of [[/status Tremor]] on any Clash [Result]. Does not activate if the status isn’t already being applied. Same functionality as any Status+ Skill Effect (Max 3)</p>",
+  "negative": "",
+  "tags": [
+   "Mystery"
+  ],
+  "customNotes": "Tabla: Mystery Effects. Costo original: 2*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Mystery/potencyplussinking",
+  "name": "Potency+ [Sinking]",
+  "folder": [
+   "Mystery",
+   "Mystery Effects"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Apply an additional [N] of [[/status Sinking]] on any Clash [Result]. Does not activate if the status isn’t already being applied. Same functionality as any Status+ Skill Effect (Max 3)</p>",
+  "negative": "",
+  "tags": [
+   "Mystery"
+  ],
+  "customNotes": "Tabla: Mystery Effects. Costo original: 2*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Mystery/potencyplusruin",
+  "name": "Potency+ [Ruin]",
+  "folder": [
+   "Mystery",
+   "Mystery Effects"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Apply an additional [N] of [[/status Ruin]] on any Clash [Result]. Does not activate if the status isn’t already being applied. Same functionality as any Status+ Skill Effect (Max 3)</p>",
+  "negative": "",
+  "tags": [
+   "Mystery"
+  ],
+  "customNotes": "Tabla: Mystery Effects. Costo original: 2*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Mystery/intensityplus",
+  "name": "Intensity+",
+  "folder": [
+   "Mystery",
+   "Mystery Effects"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Apply an additional [N] of ONE CHOSEN resource status on any Clash [Result]. Does not activate if the status isn’t already being applied. Same functionality as any Status+ Skill Effect (Max 3)<br>(Resource statuses that get spent or work like conditionals. Like: [[/status Charge]], [[/status Smoke]], [[/status Combo]], [[/status Poise]], etc.)</p>",
+  "negative": "",
+  "tags": [
+   "Mystery"
+  ],
+  "customNotes": "Tabla: Mystery Effects. Costo original: 2*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Mystery/intensitypluscharge",
+  "name": "Intensity+ [Charge]",
+  "folder": [
+   "Mystery",
+   "Mystery Effects"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Apply an additional [N] of [[/status Charge]] on any Clash [Result]. Does not activate if the status isn’t already being applied. Same functionality as any Status+ Skill Effect (Max 3)</p>",
+  "negative": "",
+  "tags": [
+   "Mystery"
+  ],
+  "customNotes": "Tabla: Mystery Effects. Costo original: 2*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Mystery/intensityplussmoke",
+  "name": "Intensity+ [Smoke]",
+  "folder": [
+   "Mystery",
+   "Mystery Effects"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Apply an additional [N] of [[/status Smoke]] on any Clash [Result]. Does not activate if the status isn’t already being applied. Same functionality as any Status+ Skill Effect (Max 3)</p>",
+  "negative": "",
+  "tags": [
+   "Mystery"
+  ],
+  "customNotes": "Tabla: Mystery Effects. Costo original: 2*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Mystery/intensitypluscombo",
+  "name": "Intensity+ [Combo]",
+  "folder": [
+   "Mystery",
+   "Mystery Effects"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Apply an additional [N] of [[/status Combo]] on any Clash [Result]. Does not activate if the status isn’t already being applied. Same functionality as any Status+ Skill Effect (Max 3)</p>",
+  "negative": "",
+  "tags": [
+   "Mystery"
+  ],
+  "customNotes": "Tabla: Mystery Effects. Costo original: 2*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Mystery/intensitypluspoise",
+  "name": "Intensity+ [Poise]",
+  "folder": [
+   "Mystery",
+   "Mystery Effects"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Apply an additional [N] of [[/status Poise]] on any Clash [Result]. Does not activate if the status isn’t already being applied. Same functionality as any Status+ Skill Effect (Max 3)</p>",
+  "negative": "",
+  "tags": [
+   "Mystery"
+  ],
+  "customNotes": "Tabla: Mystery Effects. Costo original: 2*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Mystery/intensityplusstyle",
+  "name": "Intensity+ [Style]",
+  "folder": [
+   "Mystery",
+   "Mystery Effects"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Apply an additional [N] of [[/status Style]] on any Clash [Result]. Does not activate if the status isn’t already being applied. Same functionality as any Status+ Skill Effect (Max 3)</p>",
+  "negative": "",
+  "tags": [
+   "Mystery"
+  ],
+  "customNotes": "Tabla: Mystery Effects. Costo original: 2*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Mystery/authorityplus",
+  "name": "Authority+",
+  "folder": [
+   "Mystery",
+   "Mystery Effects"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 6,
+  "stackMax": 3,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>When applying status effects to allies via Ally Buff Skill Effects: Apply an additional [N] of ONE CHOSEN status effect on any Clash [Result]. This activates once per target. (Max 3)<br>(Anything that’s not already covered by Intensity+ works.)</p>",
+  "negative": "",
+  "tags": [
+   "Mystery"
+  ],
+  "customNotes": "Tabla: Mystery Effects. Costo original: 6*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Mystery/mysteriousfunction",
+  "name": "Mysterious Function",
+  "folder": [
+   "Mystery",
+   "Mystery Effects"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 0,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Append an Augmentation Effect or a Functional Part to your Mystery. Go to Functional Part Repository for the available Functional Parts. You can’t have the same Functional Part or Augmentation Effects on your Augmentation and Mystery, unless it’s a repeatable Part.</p>",
+  "negative": "",
+  "tags": [
+   "Mystery"
+  ],
+  "customNotes": "Tabla: Mystery Effects. Costo original: ???. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Mystery/reactioncost",
+  "name": "Reaction Cost",
+  "folder": [
+   "Mystery",
+   "Activation Requirements"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 5,
+  "canPositive": false,
+  "canNegative": true,
+  "positive": "",
+  "negative": "<p>Activating the Mystery Costs [N] Reactions. You cannot activate your Mystery if you have less than [N] Reactions.</p>",
+  "tags": [
+   "Mystery"
+  ],
+  "customNotes": "Tabla: Activation Requirements. Costo original: -4*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Mystery/actioncost",
+  "name": "Action Cost",
+  "folder": [
+   "Mystery",
+   "Activation Requirements"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 6,
+  "stackMax": 5,
+  "canPositive": false,
+  "canNegative": true,
+  "positive": "",
+  "negative": "<p>Activating the Mystery Costs [N] Actions. You cannot activate your Mystery if you have less than [N] Actions.</p>",
+  "tags": [
+   "Mystery"
+  ],
+  "customNotes": "Tabla: Activation Requirements. Costo original: -6*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Mystery/sanitycost",
+  "name": "Sanity Cost",
+  "folder": [
+   "Mystery",
+   "Activation Requirements"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 5,
+  "canPositive": false,
+  "canNegative": true,
+  "positive": "",
+  "negative": "<p>Activating the Mystery Costs [N*5] SP. You cannot activate your Mystery at less than [N*5] SP.</p>",
+  "tags": [
+   "Mystery"
+  ],
+  "customNotes": "Tabla: Activation Requirements. Costo original: -4*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Mystery/sanitydrain",
+  "name": "Sanity Drain",
+  "folder": [
+   "Mystery",
+   "Activation Requirements"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 5,
+  "canPositive": false,
+  "canNegative": true,
+  "positive": "",
+  "negative": "<p>If your Mystery was activate at any point during a Round, the character loses [N*2] SP at the end of said Round. You cannot activate your Mystery at less than [N*2] SP.</p>",
+  "tags": [
+   "Mystery"
+  ],
+  "customNotes": "Tabla: Activation Requirements. Costo original: -2*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Mystery/healththreshold",
+  "name": "Health Threshold",
+  "folder": [
+   "Mystery",
+   "Activation Requirements"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 4,
+  "canPositive": false,
+  "canNegative": true,
+  "positive": "",
+  "negative": "<p>You can only activate your Mystery when the Character’s HP is at [100-N*20]% (rounded down) or lower. (Max 4)</p>",
+  "tags": [
+   "Mystery"
+  ],
+  "customNotes": "Tabla: Activation Requirements. Costo original: -2*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Mystery/reversethreshold",
+  "name": "Reverse Threshold",
+  "folder": [
+   "Mystery",
+   "Activation Requirements"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 4,
+  "canPositive": false,
+  "canNegative": true,
+  "positive": "",
+  "negative": "<p>You can only activate your Mystery when the Character’s HP is above [N*20]% (rounded down). If you fall below that threshold while your Mystery is active, it deactivates. (Max 4)</p>",
+  "tags": [
+   "Mystery"
+  ],
+  "customNotes": "Tabla: Activation Requirements. Costo original: -2*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Mystery/delayactivation",
+  "name": "Delay Activation",
+  "folder": [
+   "Mystery",
+   "Activation Requirements"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 8,
+  "stackMax": 1,
+  "canPositive": false,
+  "canNegative": true,
+  "positive": "",
+  "negative": "<p>The character forfeits all of their Reactions for this Turn. You can’t activate your Mystery if the character has already used a Reaction this turn.<br>Instead of immediately becoming active, your Mystery activates at the start of your Next Turn.</p>",
+  "tags": [
+   "Mystery"
+  ],
+  "customNotes": "Tabla: Activation Requirements. Costo original: -8. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Fathom/barrier",
+  "name": "Barrier ★",
+  "folder": [
+   "Fathom",
+   "Fathom Extra Effects"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>The Fathom gains a hard barrier in the original map it was established in, and can no longer be entered or exited. The Barrier has [30*N] HP, is immune to all statuses, but can be attacked, and the Fathom will deactivate entirely if the Barrier runs out of HP.</p>",
+  "negative": "",
+  "tags": [
+   "Fathom"
+  ],
+  "customNotes": "Tabla: Fathom Extra Effects. Costo original: 2*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Fathom/borderless",
+  "name": "Borderless ★",
+  "folder": [
+   "Fathom",
+   "Fathom Extra Effects"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": false,
+  "canNegative": true,
+  "positive": "",
+  "negative": "<p>The Fathom is no longer a separate Map, it simply appears on top of the current place you’re in and stays there. Entering and exiting no longer take any additional action, you pass as you please.</p>",
+  "tags": [
+   "Fathom"
+  ],
+  "customNotes": "Tabla: Fathom Extra Effects. Costo original: -4. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Fathom/centered",
+  "name": "Centered",
+  "folder": [
+   "Fathom",
+   "Fathom Extra Effects"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 6,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>The Fathom is ALWAYS centered around you. Instead of spending your Movement to actually traverse, you remain in the middle while everyone else is subject to the Movement instead.<br>If your Fathom is BORDERLESS however, your entire domain moves across the original map along with you.<br>(If you have actual “buildings” inside your Fathom is is going to be a fucking map management nightmare.)</p>",
+  "negative": "",
+  "tags": [
+   "Fathom"
+  ],
+  "customNotes": "Tabla: Fathom Extra Effects. Costo original: 6. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Fathom/pocketdimension",
+  "name": "Pocket Dimension ★",
+  "folder": [
+   "Fathom",
+   "Fathom Extra Effects"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 4,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Your Fathom Map leaves no trace on the original map. It exists at all times, the Establish action only brings people inside. When they exit, they either appear where they were originally brought inside, or in a random location, whichever your GM prefers.</p>",
+  "negative": "",
+  "tags": [
+   "Fathom"
+  ],
+  "customNotes": "Tabla: Fathom Extra Effects. Costo original: 4. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Fathom/practicaluse",
+  "name": "Practical Use",
+  "folder": [
+   "Fathom",
+   "Fathom Extra Effects"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 0,
+  "stackMax": 1,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Your Fathom gets a function outside of gameplay, like YuRia’s. Whether it’s something like allowing for item crafting or weapon upgrades or something relevant specifically to your campaign. For that reason, I can’t put a price on it for you, discuss with your GM.</p>",
+  "negative": "",
+  "tags": [
+   "Fathom"
+  ],
+  "customNotes": "Tabla: Fathom Extra Effects. Costo original: ??. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Fathom/extraspace",
+  "name": "Extra Space",
+  "folder": [
+   "Fathom",
+   "Fathom Building Blocks"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 20,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Increase the size of your Fathom Map from 5 by 5 ([25] SQRs) to [5+N] by [5+N] ([(5+N)²] SQRs). You can choose to keep your Fathom 5 by 5 on the outside while the inside is bigger. (NO MAX)</p>",
+  "negative": "",
+  "tags": [
+   "Fathom"
+  ],
+  "customNotes": "Tabla: Fathom Building Blocks. Costo original: 2*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Fathom/lessspace",
+  "name": "Less Space",
+  "folder": [
+   "Fathom",
+   "Fathom Building Blocks"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 2,
+  "canPositive": false,
+  "canNegative": true,
+  "positive": "",
+  "negative": "<p>Decrease the size of your Fathom Map from 5 by 5 ([25] SQRs) to [5-N] by [5-N] ([(5-N)²] SQRs). You can choose to keep your Fathom 5 by 5 on the outside while the inside is smaller. (Max 2)</p>",
+  "tags": [
+   "Fathom"
+  ],
+  "customNotes": "Tabla: Fathom Building Blocks. Costo original: -2*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Fathom/impassable",
+  "name": "Impassable",
+  "folder": [
+   "Fathom",
+   "Fathom Building Blocks"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 1,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Your Fathom Map gets to have up to [Total Fathom Size ÷ 5]*[N] (Rounded Down) SQRs that can’t be walked through.</p>",
+  "negative": "",
+  "tags": [
+   "Fathom"
+  ],
+  "customNotes": "Tabla: Fathom Building Blocks. Costo original: N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Fathom/concealing",
+  "name": "Concealing",
+  "folder": [
+   "Fathom",
+   "Fathom Building Blocks"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 1,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Your Fathom Map gets to have up to [Total Fathom Size ÷ 5]*[N] (Rounded Down) SQRs that can’t be seen through.</p>",
+  "negative": "",
+  "tags": [
+   "Fathom"
+  ],
+  "customNotes": "Tabla: Fathom Building Blocks. Costo original: N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Fathom/blockade",
+  "name": "Blockade",
+  "folder": [
+   "Fathom",
+   "Fathom Building Blocks"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Your Fathom Map gets to have up to [Total Fathom Size ÷ 5]*[N] (Rounded Down) SQRs that count as solid walls.</p>",
+  "negative": "",
+  "tags": [
+   "Fathom"
+  ],
+  "customNotes": "Tabla: Fathom Building Blocks. Costo original: 2*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Fathom/hazard",
+  "name": "Hazard",
+  "folder": [
+   "Fathom",
+   "Fathom Building Blocks"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Your Fathom Map gets to have up to [Total Fathom Size ÷ 5]*[N] (Rounded Down) SQRs with one Hazard of your choosing.</p>",
+  "negative": "",
+  "tags": [
+   "Fathom"
+  ],
+  "customNotes": "Tabla: Fathom Building Blocks. Costo original: 2*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ },
+ {
+  "uid": "Fathom/difficult",
+  "name": "Difficult",
+  "folder": [
+   "Fathom",
+   "Fathom Building Blocks"
+  ],
+  "source": "Maxo's Abnormal Mystery Research",
+  "appliesTo": "augment",
+  "subtypeWhitelist": [
+   "regular"
+  ],
+  "cost": 2,
+  "stackMax": 5,
+  "canPositive": true,
+  "canNegative": false,
+  "positive": "<p>Your Fathom Map gets to have up to [Total Fathom Size ÷ 5]*[N] (Rounded Down) SQRs of Difficult Terrain.</p>",
+  "negative": "",
+  "tags": [
+   "Fathom"
+  ],
+  "customNotes": "Tabla: Fathom Building Blocks. Costo original: 2*N. Va en un augment aparte para el Mystery.",
+  "procOn": "alwaysActive",
+  "procResult": "none",
+  "procChoice": "none",
+  "procAction": "any"
+ }
+]

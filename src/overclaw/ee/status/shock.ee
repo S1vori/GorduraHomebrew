@@ -1,0 +1,7 @@
+[On Action]
+proc Shock on self;
+
+[On Shock]
+deal Shock st damage on self;
+require (self.claw.keep.Shock) == 0 then halve Shock on self;
+require (self.claw.keep.Shock) >= 1 then set flag "keepShock" on self to (self.claw.keep.Shock - 1);

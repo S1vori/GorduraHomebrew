@@ -1,0 +1,43 @@
+{
+ "Overload Nerves": {
+  "text": "On Clash Win: consume all of the Targets [[/status Charge]] stack to deal ST Damage equal to the amount consumed.",
+  "ee": "[On Clash Win]\nrequire (target.status.Charge) > 0 then deal (target.status.Charge) st damage after resistances to target and lose all Charge on target;"
+ },
+ "Overload Explosion": {
+  "text": "On Clash Win: consume all of the Targets [[/status Charge]] AND [[/status Charge Barrier]] stacks to deal HP Damage equal to the amount consumed.",
+  "ee": "[On Clash Win]\nrequire (target.status.Charge + target.status.\"Charge Barrier\") > 0 then deal (target.status.Charge + target.status.\"Charge Barrier\") hp damage after resistances to target and lose all Charge on target and lose all \"Charge Barrier\" on target;"
+ },
+ "Grand Finale": {
+  "text": "If at 12 [[/status Style]] or above when attempting this skill: Spend all of your Style. Gain 1 Dice Power for every 6 Style spent. You forfeit all remaining actions to strike a badass pose (Reactions are not forfeit).",
+  "note": "Perder las acciones restantes es manual.",
+  "ee": "[On Clash Start]\nrequire (self.status.Style) >= 12 then power up attack (self.status.Style //f 6) and lose all Style on self;"
+ },
+ "Hemolysis Burst": {
+  "text": "On Clash Win: any [[/status Bleed]] damage the Target took during this clash is also applied to any Characters within [N] SQRs of the Target. Then, the Target’s Bleed stacks are fully cleared."
+ },
+ "Follow Up": {
+  "text": "If at 6 [[/status Style]] or above when attempting this skill: If this Skill is followed by an Attack from Dual Wield or the Defensive 2-Handed weapon property, the effects of this Skill apply to them as well (it can’t benefit from another Skill)."
+ },
+ "Smooth Moves": {
+  "text": "If at 4 [[/status Style]] or above when attempting this skill: Move [Justice] squares without provoking Opportunity attacks.",
+  "note": "En la lista actual se llama Quickstep y mueve N. El movimiento de [Justice] es el que indica su registro de cambios para la versión de estas fichas."
+ },
+ "Quicksilver": {
+  "text": "When you Successfully Attack/Counter at 6 [[/status Style]] or above: you may switch your Stance and/or every weapon you are holding for others you are carrying with you provided you can wield them. [If you only have two hands, you can switch two 1-handed weapons to one 2-handed, but not switch one of the 1-handed for a 2-handed one.] This effect can’t be combined with Weapon Sheaths, you can only use one or the other in one Clash Win.",
+  "note": "La lista actual ya no lo escala por N."
+ },
+ "Gunslinger": {
+  "text": "By spending 1 Reaction you may activate/swap to this Stance.\nGain 1 [[/status Style]] for any Clash Win with a Ranged attack.\nOnce per Round, you may perform the Skill Effect Cancel on your Ranged attack without the use of a Skill.\nCancel: You may “Cancel” your attack right after Clash Resolution in the order of effect operations, preventing anything that triggers afterwards. This refunds your Action/Reaction. In a Clash, the opposing Character’s effects still take place, but you don’t lose your Style if they hit you.",
+  "note": "La lista actual ya no lo escala por N."
+ },
+ "Swordmaster": {
+  "text": "By spending 1 Reaction you may activate/swap to this Stance.\nGain 1 [[/status Style]] for any Clash Win with a Melee attack.\nOnce per Round, you may perform the Skill Effect Cancel on your Melee attack without the use of a Skill (ver Gunslinger).",
+  "note": "La lista actual ya no lo escala por N."
+ },
+ "Feedback": {
+  "text": "At [6*N] [[/status Style]] or above when successfully Countering ranged attacks with this weapon: Spend [2*N] Style to send the ranged attack at a Target of your choosing. The attack has the same effects, range, and dice rolls as when it was directed at you, but with +[N] Dice Power. If it does hit the Target, you recover the Style spent. (Max 3)"
+ },
+ "Marksman": {
+  "text": "At [6*N] [[/status Style]] or above when attacking with this weapon: You May spend a Reaction and [5-N] Style to “toss a small object in the air”, up to 4 times. Your attack increases in SQR range and Dice Power by 1 per “object”, bouncing off of them. If the attack hits the Target, you recover the Style spent. (Max 3)"
+ }
+}

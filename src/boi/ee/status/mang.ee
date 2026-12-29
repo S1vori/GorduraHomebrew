@@ -1,0 +1,3 @@
+# El dado, el dano extra y el costo de SP los resuelve scripts/boi.js al usar una skill.
+[On Gain]
+require (Mang) > (self.rank) then set Mang to (self.rank) on self;

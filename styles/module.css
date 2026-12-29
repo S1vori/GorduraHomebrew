@@ -1,0 +1,14 @@
+/* Con Shin y E.G.O hay hasta siete pestañas: se achican para que entren en una sola fila. */
+.character-sheet-prototype .pm-sheet .tabbar.pmhb-tabs .tab-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 clamp(2px, 0.9cqi, 8px) !important;
+  font-size: clamp(11px, 2.9cqi, 19px) !important;
+  white-space: nowrap;
+}
+
+.pmhb-shin-stats { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 14px; }
+.pmhb-shin-stats input, .pmhb-shin-stats select { box-sizing: border-box; background: rgba(0, 0, 0, 0.35); color: inherit; border: 1px solid rgba(215, 182, 106, 0.3); }
+.pmhb-shin-stats option { background: #2d251e; }
+.pmhb-shin-stats .pmhb-stat { display: flex; flex-direction: column; gap: 2px; }
+.pmhb-shin-stats .pmhb-stat > input, .pmhb-shin-stats .pmhb-stat > select, .pmhb-shin-stats .pmhb-stat > output { width: 5.5rem; height: 28px; line-height: 28px; text-align: center; }

@@ -1,0 +1,1352 @@
+/**
+ * Ejecuta los scripts de estados y las plantillas de efectos con el interprete real del sistema y un personaje simulado.
+ * No prueba lo que depende de Foundry (que los triggers se disparen, dialogos, chat).
+ *
+ *   test.cjs <carpeta del sistema>       (lo corre build.ps1)
+ */
+const fs = require("fs");
+const path = require("path");
+const { pathToFileURL } = require("url");
+
+const { cellFor, handCases, scriptFor, sharedCases } = require("./auto.cjs");
+
+const systemDir = process.argv[2];
+const SRC = path.resolve(__dirname, "..", "src");
+
+// Lo minimo de Foundry que los modulos del sistema tocan al cargarse.
+const anything = () => new Proxy(function () {}, {
+  get: (_, key) => (key === Symbol.toPrimitive ? () => "" : key === "prototype" ? {} : anything()),
+  apply: () => anything(),
+  construct: () => ({}),
+});
+/** Deja anotado en el personaje que estado hizo burst o proc. */
+function recordHook(name, data) {
+  if (name === "pmttrpg.burstTriggered") (data.burstee.bursts ??= []).push(data.statusName);
+  if (name === "pmttrpg.procTriggered") { (data.focus.procs ??= []).push(data.procName); (data.focus.binds ??= {})[data.procName] = data.proc.binds; }
+}
+const user = { id: "gm", isGM: true, active: true };
+Object.assign(globalThis, {
+  foundry: anything(), CONFIG: anything(), CONST: anything(), Hooks: { on() {}, once() {}, call() {}, callAll: recordHook },
+  game: { user, users: Object.assign([user], { activeGM: user }), i18n: { localize: (k) => k, format: (k) => k }, combat: null },
+  ui: { notifications: { warn() {}, error(message) { note(message); } } },
+});
+for (const name of ["Actor", "Item", "Combat", "Combatant", "ChatMessage", "Dialog", "Application", "FormApplication", "Roll", "Handlebars"]) {
+  globalThis[name] ??= class {};
+}
+
+const errors = [];
+let said = []; // mensajes de chat del caso en curso
+const warnings = [];
+console.warn = (...args) => warnings.push(args.join(" "));
+/** Sin pantalla el sistema no puede mostrar un dialogo: llegar a preguntar no es un error. */
+function note(message) { if (!/document is not defined/.test(message)) errors.push(message); }
+console.error = (...args) => note(args.map((a) => a?.stack ?? (typeof a === "string" ? a : "")).join(" "));
+
+class FakeActor {
+  constructor({ hp = 50, sp = 20, st = 30, rank = 2, pru = 3, spMax = 20, hpMax = 50, statuses = {}, light = 5, claw = {}, mystery = {} } = {}) {
+    // Lo que calcula scripts/overclaw.js; un dato que el caso no da avisa.
+    this.claw = { took: {}, keep: { Shock: 0, Terror: 0, Frenzy: 0, Rhythm: 0 }, venom: 0, rhythmSkip: 0, panicking: 0, reactingWith: "", attacking: 1, provoked: 0, played: 0, playedAll: 0, cigar: 0, ...claw };
+    this.mystery = { speed: 0, halfHp: 25, halfSt: 15, halfSp: 10, ...mystery }; // scripts/maxo.js
+    this.name = "Prueba";
+    this.uuid = "Actor.prueba";
+    this.id = "prueba";
+    this.isOwner = true;
+    this.documentName = "Actor";
+    this.type = "character";
+    this.flags = {};
+    this.next = {}; // llegan la ronda siguiente
+    this.statuses = { ...statuses };
+    this.system = {
+      abilities: { pru: { value: pru } },
+      attributes: {
+        hp: { value: hp, max: hpMax, temp: 0 }, sp: { value: sp, max: spMax, temp: 0 }, st: { value: st, max: 30, temp: 0 }, rank: { value: rank }, light: { value: light, max: 5 },
+        squares: { value: 5, remaining: 5 }, actions: { value: 1 }, reactions: { value: 2 },
+      },
+    };
+  }
+  getFlag(scope, key) { return key.split(".").reduce((o, k) => o?.[k], this.flags[scope]); }
+  canUserModify() { return true; }
+  testUserPermission() { return true; }
+  /** Estados como objetos, con lo minimo que hacen los oficiales: el proc parte los stacks y el burst los quita. */
+  get items() {
+    return Object.entries(this.statuses).filter(([, n]) => n > 0).map(([name, stacks]) => Object.assign(makeItem(name, "status", this), {
+      id: `${this.uuid}-${name}`, actor: this,
+      system: { stacks, easyEffects: `[On ${name}]\nhalve "${name}" on self;\n\n[On Burst]\nlose all "${name}" on self;` },
+    }));
+  }
+  getStatusStacks(name) { return this.statuses[name] ?? 0; }
+  setStatusStacks(name, n) { this.statuses[name] = Math.max(0, n); }
+  addStatusStacks(name, n) { this.setStatusStacks(name, this.getStatusStacks(name) + n); }
+  removeStatusStacks(name, n) { this.setStatusStacks(name, this.getStatusStacks(name) - n); }
+  applyDamage(amount, { op, pool }) {
+    if (Array.isArray(pool)) return pool.forEach((one) => FakeActor.prototype.applyDamage.call(this, amount, { op, pool: one }));
+    const bar = this.system.attributes[pool];
+    bar.value = op === "heal" ? Math.min(bar.max, bar.value + amount) : bar.value - amount;
+  }
+  getPendingStatusStacks(name) { return this.next[name] ?? 0; }
+  pauseStatusToPending(name) { this.addPendingStatusStacks(name, this.getStatusStacks(name)); this.setStatusStacks(name, 0); }
+  addPendingStatusStacks(name, n) { this.next[name] = (this.next[name] ?? 0) + n; }
+  update(changes) {
+    for (const [key, value] of Object.entries(changes)) {
+      const parts = key.split(".");
+      const last = parts.pop();
+      const host = parts.reduce((o, k) => (o[k] ??= {}), this);
+      if (value && typeof value === "object") delete host[last]; // borrado de Foundry
+      else host[last] = value;
+    }
+    return this;
+  }
+}
+
+const v = (actor, pool) => actor.system.attributes[pool].value;
+
+/** [archivo, trigger, personaje, contexto, comprobacion] */
+const CASES = [
+  ["overclaw/frenzy", "On Frenzy", { statuses: { Frenzy: 7 } }, {}, (a) => [v(a, "sp"), 13, v(a, "hp"), 50, a.statuses.Frenzy, 3]],
+  ["overclaw/frenzy", "On Frenzy", { sp: 0, spMax: 0, statuses: { Frenzy: 7 } }, {}, (a) => [v(a, "hp"), 36, a.statuses.Frenzy, 3]],
+  ["overclaw/terror", "On Terror", { statuses: { Terror: 7 } }, {}, (a) => [v(a, "sp"), 17, v(a, "hp"), 50, a.statuses.Terror, 3]],
+  ["overclaw/terror", "On Terror", { sp: 0, spMax: 0, statuses: { Terror: 7 } }, {}, (a) => [v(a, "hp"), 43, a.statuses.Terror, 3]],
+  ["overclaw/poison", "On Poison", { statuses: { Poison: 25 } }, {}, (a) => [v(a, "hp"), 46, a.statuses.Poison, 21]],
+  ["overclaw/poison", "On Poison", { statuses: { Poison: 9 } }, {}, (a) => [v(a, "hp"), 50, a.statuses.Poison, 9]],
+  ["overclaw/shock", "On Shock", { statuses: { Shock: 5 } }, {}, (a) => [v(a, "st"), 25, a.statuses.Shock, 2]],
+  ["overclaw/thorns", "On Burst", { statuses: { Thorns: 4 } }, { burst: { amount: 4 } }, (a, c) => [v(c.attacker, "hp"), 46, a.statuses.Thorns, 0]],
+  ["overclaw/boost", "Before Dealing Damage", { statuses: { Boost: 3 } }, { damage: { amount: 10, pool: "hp", fromAttack: true } }, (a, c) => [after(c.damage), 3]],
+  ["overclaw/stagger-boost", "Before Dealing Damage", { statuses: { "Stagger Boost": 3 } }, { damage: { amount: 10, pool: "st", fromAttack: true } }, (a, c) => [after(c.damage), 3]],
+  ["overclaw/impair", "Before Dealing Damage", { statuses: { Impair: 3 } }, { damage: { amount: 10, pool: "hp", fromAttack: true } }, (a, c) => [after(c.damage), -3]],
+  ["overclaw/impair", "Before Dealing Damage", { statuses: { Impair: 3 } }, { damage: { amount: 10, pool: "st", fromAttack: true } }, (a, c) => [after(c.damage), 0]],
+  ["overclaw/stagger-impair", "Before Dealing Damage", { statuses: { "Stagger Impair": 3 } }, { damage: { amount: 10, pool: "st", fromAttack: true } }, (a, c) => [after(c.damage), -3]],
+  ["overclaw/karmic-consequence", "Start of Round", { statuses: { "Karmic Consequence": 5 } }, {}, (a) => [a.statuses.Fragile, 5]],
+  ["overclaw/karmic-consequence", "On Clash Start", { statuses: { "Karmic Consequence": 5 } }, { clash: true }, (a, c) => [c.bag.blockPower, -2, c.bag.evadePower, -2, c.bag.attackPower, -1]],
+  ["overclaw/taunted", "On Clash Start", { statuses: { Taunted: 2 }, claw: { provoked: 1 } }, { clash: true, clashStance: "attack" }, (a, c) => [c.bag.attackPower, 1]],
+  ["overclaw/taunted", "On Clash Start", { statuses: { Taunted: 2 }, claw: { provoked: 2 } }, { clash: true, clashStance: "attack" }, (a, c) => [c.bag.attackPower, -1]],
+  ["overclaw/taunted", "Clash Lose", { statuses: { Taunted: 2 } }, { clash: true, clashStance: "attack" }, (a) => [a.statuses.Taunted, 1]],
+  ["overclaw/taunted", "Clash Win", { statuses: { Taunted: 2 }, claw: { attacking: 0 } }, { clash: true, clashStance: "attack" }, (a) => [a.statuses.Taunted, 2]],
+  ["overclaw/fortune", "On Action", { statuses: { Fortune: 2 } }, { clash: true }, (a, c) => [c.bag.advantage, 1, a.statuses.Fortune, 1]],
+  ["overclaw/fortune", "End of Round", { statuses: { Fortune: 2 } }, {}, (a) => [a.statuses.Fortune, 0]],
+  ["overclaw/rhythm", "End of Round", { statuses: { Rhythm: 4 } }, {}, (a) => [a.statuses.Rhythm, 5]],
+  ["overclaw/rhythm", "End of Round", { statuses: { Rhythm: 5 } }, {}, (a) => [a.statuses.Rhythm, 0]],
+  // HP 3, curacion 10, 5 stacks: termina en 8 y nunca pasa por 0.
+  ["overclaw/healing-inefficiency", "On Being Healed", { hp: 3, statuses: { "Healing Inefficiency": 5 } }, { heal: { amount: 10, pool: "hp", originalPool: "hp" } }, (a, c) => [c.heal.amount, 5, v(a, "hp"), 3, a.statuses["Healing Inefficiency"], 0]],
+  // HP 48/50, curacion 10, 5 stacks: recupera 2 y pierde 5.
+  ["overclaw/healing-inefficiency", "On Being Healed", { hp: 48, statuses: { "Healing Inefficiency": 5 } }, { heal: { amount: 10, pool: "hp", originalPool: "hp" } }, (a, c) => [c.heal.amount, 0, v(a, "hp"), 45, a.statuses["Healing Inefficiency"], 0]],
+  ["overclaw/healing-inefficiency", "On Being Healed", { hp: 50, statuses: { "Healing Inefficiency": 5 } }, { heal: { amount: 10, pool: "hp", originalPool: "hp" } }, (a) => [v(a, "hp"), 50, a.statuses["Healing Inefficiency"], 5]],
+  ["boi/shin", "On Taking Damage", { statuses: { Shin: 5 } }, { damage: { amount: 10, pool: "hp", fromAttack: true } }, (a, c) => [after(c.damage), -3]],
+  ["boi/shin", "End of Round", { sp: 10, statuses: { Shin: 1 } }, {}, (a) => [v(a, "sp"), 13]],
+  ["boi/shin", "End of Round", { sp: 10, pru: -1, statuses: { Shin: 1 } }, {}, (a) => [v(a, "sp"), 11]],
+  ["boi/mang", "On Gain", { rank: 2, statuses: { Mang: 4 } }, {}, (a) => [a.statuses.Mang, 2]],
+  ["boi/blades-art", "On Gain", { rank: 2, statuses: { "Blade's Art": 9 } }, {}, (a) => [a.statuses["Blade's Art"], 5]],
+  ["boi/tilted", "End of Round", { statuses: { Tilted: 3 } }, {}, (a) => [a.statuses.Tilted, 0]],
+  ["boi/immobilized", "Turn Start", { statuses: { Immobilized: 1 } }, {}, (a) => [v(a, "squares"), 0, v(a, "actions"), 1]],
+  ["boi/immobilized", "End of Round", { statuses: { Immobilized: 1 } }, { flags: { rounds: 0 } }, (a, c) => [a.statuses.Immobilized, 1, c.flag("rounds"), 1]],
+  ["boi/immobilized", "End of Round", { statuses: { Immobilized: 1 } }, { flags: { rounds: 1 } }, (a) => [a.statuses.Immobilized, 0]],
+  ["boi/stunned", "On Applied", { statuses: { Stunned: 1 } }, {}, (a, c) => [c.flag("rounds"), 0, v(a, "squares"), 0, v(a, "actions"), 0, v(a, "reactions"), 0]],
+  ["maxo/partial-manifestation", "On Applied", { hp: 10, st: 5, sp: 3, statuses: { "Partial Manifestation": 1 } }, {}, (a) => [v(a, "hp"), 35, v(a, "st"), 20, v(a, "sp"), 13, v(a, "actions"), 2]],
+  ["maxo/partial-manifestation", "On Dialog Answer partialAwakened", { statuses: { "Partial Manifestation": 1 } }, {}, (a) => [a.procs?.join(), "Awakened"]],
+  ["maxo/partial-manifestation", "On Dialog Answer partialLight", { light: 1, statuses: { "Partial Manifestation": 1 } }, {}, (a) => [v(a, "light"), 5]],
+  ["maxo/partial-manifestation", "On Dialog Answer partialRetaliate", { statuses: { "Partial Manifestation": 1 } }, { combat: true }, (a, c) => [c.flag("retaliate"), 2, c.counters(), 3]],
+  ["maxo/partial-manifestation", "Turn Start", { statuses: { "Partial Manifestation": 1 } }, { combat: true, flags: { retaliate: 1 } }, (a, c) => [c.flag("retaliate"), 0, c.counters(), 3]],
+  ["maxo/partial-manifestation", "Turn Start", { statuses: { "Partial Manifestation": 1 } }, { combat: true, flags: { retaliate: 0 } }, (a, c) => [c.flag("retaliate"), 0, c.counters(), 0]],
+  ["maxo/partial-manifestation", "On Combat End", { statuses: { "Partial Manifestation": 1 } }, {}, (a) => [a.statuses["Partial Manifestation"], 0]],
+  ["maxo/partial-distortion", "On Applied", { light: 0, statuses: { "Partial Distortion": 1, "Panic [Fawn]": 1 } }, { combat: true }, (a, c) => [v(a, "light"), 5, a.statuses["Panic [Fawn]"], 0, c.flag("retaliate"), 2, c.counters(), 3]],
+  ["maxo/partial-distortion", "Turn Start", { statuses: { "Partial Distortion": 1 } }, { combat: true, flags: { retaliate: 2 } }, (a, c) => [c.flag("retaliate"), 1, c.counters(), 3]],
+  ["maxo/partial-distortion", "On Combat End", { sp: 0, statuses: { "Partial Distortion": 1 } }, {}, (a, c) => [a.statuses["Partial Distortion"], 0, c.said(), 1]],
+  ["maxo/partial-distortion", "On Combat End", { sp: 4, statuses: { "Partial Distortion": 1 } }, {}, (a, c) => [a.statuses["Partial Distortion"], 0, c.said(), 0]],
+  ["boi/stunned", "End of Round", { statuses: { Stunned: 1 } }, { flags: { rounds: 1 } }, (a) => [a.statuses.Stunned, 0]],
+];
+
+const POWER = (power) => ["attackPower", "blockPower", "evadePower"].map((k) => power[k] ?? 0).join();
+
+const MAX = (power) => ["attackMax", "blockMax", "evadeMax"].map((k) => power[k] ?? 0).join();
+const temp = (actor, pool) => actor.system.attributes[pool].temp;
+/** Caso de un script escrito a mano (src/<homebrew>/ee/effects.ee). */
+const hand = (...rest) => ["handwritten", ...rest];
+
+/**
+ * [regla, homebrew, tipo, nombre, variante, pasos, personaje, objetivo, comprobacion]
+ * Cada paso es un trigger; los pasos comparten personajes, objeto y clash.
+ */
+const EFFECT_CASES = [
+  ["clawCondition", "overclaw", "weapon", "Power Chord", { n: 2 }, ["On Clash Start"], { claw: { resonance: 1 } }, {}, (s, t, c) => [c.bag.attackPower, 2]],
+  ["clawCondition", "overclaw", "weapon", "Power Chord", { n: 2, mode: "negative" }, ["On Clash Start"], { claw: { resonance: 0 } }, {}, (s, t, c) => [c.bag.attackPower, -2]],
+  ["clawCondition", "overclaw", "weapon", "[Ammo] Rupture", { n: 2 }, ["Clash Win"], { claw: { ammo: 1 } }, {}, (s, t) => [t.next.Rupture, 4]],
+  ["clawCondition", "overclaw", "weapon", "[Ammo] Rupture", { n: 2 }, ["Clash Win"], { claw: { ammo: 0 } }, {}, (s, t) => [t.next.Rupture, undefined]],
+  ["clawCondition", "overclaw", "outfit", "Tool Tribulation", { n: 2 }, ["On Clash Start with Defense"], {}, { statuses: { Lodge: 1 } }, (s, t, c) => [c.bag.blockPower, 2]],
+  ["inflictOrGain", "overclaw", "weapon", "Inflict Frenzy", { n: 2 }, ["Clash Win"], {}, {}, (s, t) => [t.statuses.Frenzy, 2]],
+  ["inflictOrGain", "overclaw", "weapon", "Inflict Frenzy", { n: 2, mode: "negative" }, ["Clash Win"], {}, {}, (s, t) => [s.statuses.Frenzy, 2, t.statuses.Frenzy, undefined]],
+  ["inflictOrGain", "overclaw", "weapon", "Inflict Impair", { n: 3 }, ["Clash Lose"], {}, {}, (s, t) => [t.next.Impair, 3, t.statuses.Impair, undefined]],
+  ["inflictOrGain", "overclaw", "skill", "Deadly Tactics", { n: 3 }, ["Clash Win"], {}, {}, (s, t) => [v(t, "hp"), 47, v(s, "hp"), 50]],
+  ["inflictOrGain", "overclaw", "skill", "Inflict Delayed Shock", { n: 3 }, ["Clash Win"], {}, {}, (s, t) => [t.next.Shock, 3]],
+  ["winAndLose", "overclaw", "weapon", "[M] Overheated", {}, ["Clash Lose"], {}, {}, (s, t) => [s.statuses.Burn, 2, t.statuses.Burn, undefined]],
+  ["conditional", "overclaw", "skill", "Reduce to Ash", { n: 2 }, ["Clash Win"], {}, { statuses: { Burn: 5 } }, (s, t) => [t.statuses.Disarm, 2]],
+  ["conditional", "overclaw", "skill", "Reduce to Ash", { n: 2 }, ["Clash Win"], {}, { statuses: { Burn: 4 } }, (s, t) => [t.statuses.Disarm, undefined]],
+  ["conditional", "overclaw", "skill", "Jumpscare", { n: 3 }, ["On Use"], {}, { statuses: { Terror: 2 } }, (s, t) => [v(t, "sp"), 18]],
+  ["statusResistance", "overclaw", "outfit", "Rupture Resistance (Variant)", { n: 2 }, ["On Taking Damage"], {}, {}, (s, t, c) => [c.damage.amount, 6], { damage: { amount: 10, pool: "hp", source: "Rupture" } }],
+  ["statusResistance", "overclaw", "outfit", "Rupture Resistance (Variant)", { n: 2 }, ["On Taking Damage"], {}, {}, (s, t, c) => [c.damage.amount, 10], { damage: { amount: 10, pool: "hp", source: "Burn" } }],
+  ["statusResistance", "overclaw", "outfit", "Frenzy Resistance", { n: 2, mode: "negative" }, ["On Taking Damage"], {}, {}, (s, t, c) => [c.damage.amount, 12], { damage: { amount: 10, pool: "sp", source: "Frenzy" } }],
+  ["startOf", "overclaw", "augment", "Activate Charge", {}, ["Start of Round"], { hp: 25 }, {}, (s) => [s.statuses.Charge, 4]],
+  ["startOf", "overclaw", "augment", "Activate Charge", {}, ["Start of Round"], { hp: 50 }, {}, (s) => [s.statuses.Charge ?? 0, 0]],
+  ["startOf", "overclaw", "augment", "Activate Charge", {}, ["Start of Round"], { hp: 1 }, {}, (s) => [s.statuses.Charge, 6]],
+  ["startOf", "overclaw", "outfit", "Life Saver", { n: 2 }, ["Start of Round"], { statuses: { "Healing Efficiency": 35 } }, {}, (s) => [s.statuses.Haste, 2]],
+  ["startOf", "overclaw", "augment", "Withered", { n: 2 }, ["Start of Round"], { statuses: { Terror: 5 } }, {}, (s) => [s.statuses.Fragile, 2, s.statuses.Boost, 2]],
+  ["bonusOrVigor", "overclaw", "skill", "Frenzy Bonus", { n: 2 }, ["On Clash Start"], {}, { statuses: { Frenzy: 5 } }, (s, t, c) => [POWER(c.bag), "2,2,2"]],
+  ["bonusOrVigor", "overclaw", "skill", "Frenzy Bonus", { n: 2 }, ["On Clash Start"], {}, { statuses: { Frenzy: 4 } }, (s, t, c) => [POWER(c.bag), "0,0,0"]],
+  ["bonusOrVigor", "overclaw", "augment", "Poison Vigor", { choice: "defense" }, ["On Clash Start"], { statuses: { Poison: 40 } }, {}, (s, t, c) => [POWER(c.bag), "0,1,1"], { clashStance: "block" }],
+  ["bonusOrVigor", "overclaw", "augment", "Poison Vigor", { choice: "defense" }, ["On Clash Start"], { statuses: { Poison: 40 } }, {}, (s, t, c) => [POWER(c.bag), "0,0,0"], { clashStance: "attack" }],
+  ["bonusOrVigor", "overclaw", "skill", "Frenzy Vigor", { n: 2 }, ["On Clash Start"], { statuses: { Frenzy: 2 } }, {}, (s, t, c) => [POWER(c.bag), "2,2,2"]],
+  ["bonusOrVigor", "overclaw", "skill", "Frenzy Vigor", { n: 2, with: "Frenzy Vigor" }, ["On Clash Start"], { statuses: { Frenzy: 2 } }, {}, (s, t, c) => [POWER(c.bag), "0,0,0"]],
+  ["roundBonus", "overclaw", "augment", "Desperate Flames", { n: 1 }, ["Clash Win"], {}, {}, (s, t) => [t.statuses.Burn, 1], { combat: { round: 4 } }],
+  ["roundBonus", "overclaw", "augment", "Desperate Flames", { n: 1 }, ["Clash Win"], {}, {}, (s, t) => [t.statuses.Burn, undefined], { combat: { round: 3 } }],
+  ["transfer", "overclaw", "augment", "Compulsion", { n: 3 }, ["On Dialog Answer give"], { statuses: { Frenzy: 2 } }, {}, (s, t) => [s.statuses.Frenzy, 0, t.statuses.Frenzy, 2]],
+  ["transfer", "overclaw", "augment", "Compulsion", { n: 3 }, ["On Dialog Answer take"], {}, { statuses: { Frenzy: 5 } }, (s, t) => [s.statuses.Frenzy, 3, t.statuses.Frenzy, 2]],
+  ["minimumStacks", "overclaw", "augment", "Fragility", { n: 2, mode: "negative" }, ["Start of Round"], { statuses: { Fragile: 1, "Stagger Fragile": 5 } }, {}, (s) => [s.statuses.Fragile, 2, s.statuses["Stagger Fragile"], 5]],
+  ["dicePower", "overclaw", "skill", "Enemy Power Down", { n: 2 }, ["On Clash Start"], {}, {}, (s, t, c) => [POWER(c.bag), "0,0,0", POWER(c.clash.bonuses.defender), "-2,-2,-2"]],
+  ["dicePower", "overclaw", "augment", "Slow Start", { n: 2, mode: "negative" }, ["On Clash Start"], {}, {}, (s, t, c) => [POWER(c.bag), "-2,-2,-2"], { combat: { round: 1 } }],
+  ["consume", "overclaw", "skill", "Smoke - Terror", { n: 2 }, ["Clash Win"], {}, { statuses: { Smoke: 3 } }, (s, t) => [t.statuses.Smoke, 1, t.statuses.Terror, 4]],
+  ["consume", "overclaw", "skill", "Smoke - Terror", { n: 2 }, ["Clash Win"], {}, { statuses: { Smoke: 1 } }, (s, t) => [t.statuses.Smoke, 1, t.statuses.Terror, undefined]],
+  ["consume", "overclaw", "skill", "Charge - Frostbite (Variant)", { n: 2 }, ["On Use", "Clash Win"], { statuses: { Charge: 7 } }, {}, (s, t) => [s.statuses.Charge, 1, t.statuses.Frostbite, 2]],
+  ["consume", "overclaw", "skill", "Charge - Frostbite (Variant)", { n: 2 }, ["On Use", "Clash Win"], { statuses: { Charge: 5 } }, {}, (s, t) => [s.statuses.Charge, 5, t.statuses.Frostbite, undefined]],
+  ["consume", "boi", "skill", "Blade's Art - Dice Power Up", { n: 2 }, ["On Clash"], { statuses: { "Blade's Art": 5 } }, {}, (s, t, c) => [s.statuses["Blade's Art"], 1, POWER(c.bag), "2,0,0"], { clashStance: "attack" }],
+  ["plusStatus", "overclaw", "skill", "Frenzy+", { n: 2 }, ["On Clash Start", "gana 3 Frenzy", "On Clash Win"], { statuses: { Frenzy: 1 } }, { statuses: { Frenzy: 4 } }, (s, t) => [t.statuses.Frenzy, 9, s.statuses.Frenzy, 1]],
+  ["plusStatus", "overclaw", "skill", "Frenzy+", { n: 2 }, ["On Clash Start", "On Clash Win"], {}, { statuses: { Frenzy: 4 } }, (s, t) => [t.statuses.Frenzy, 4]],
+  ["markedTarget", "overclaw", "skill", "Freeze the Storm", { n: 2 }, ["Clash Lose"], {}, {}, (s, t) => [t.statuses.Frostbite, 2, t.statuses.Shock, 2]],
+  ["vengeance", "boi", "skill", "Recording", { n: 1 }, ["Clash Win"], {}, { statuses: { "Vengeance's Mark": 1 } }, (s, t) => [t.next.Bleed, 4, t.next.Poise, 2]],
+  ["vengeance", "boi", "skill", "Recording", { n: 1 }, ["Clash Win"], {}, {}, (s, t) => [t.next.Bleed, undefined]],
+  ["become", "boi", "skill", "Muscle Tear", { mode: "negative" }, ["Clash Lose"], {}, {}, (s) => [s.statuses.Immobilized, 1]],
+  ["randomTable", "boi", "skill", "Apply Paint", { n: 2 }, ["Clash Win"], {}, {}, (s, t) => [t.statuses.Rupture, 4, Object.keys(t.statuses).length, 1], { die: 7 }],
+  ["randomTable", "boi", "skill", "Apply Paint", { n: 2, mode: "negative" }, ["Clash Win"], {}, {}, (s, t) => [s.statuses.Burn, 2, Object.keys(s.statuses).length, 1], { die: 1 }],
+  ["onBurstOrCritical", "overclaw", "skill", "Sinking Phobia", {}, ["On Burst"], {}, {}, (s, t) => [t.statuses.Terror, 6], { burst: { amount: 3, status: "Sinking" } }],
+  ["onBurstOrCritical", "overclaw", "skill", "Sinking Phobia", {}, ["On Burst"], {}, {}, (s) => [s.statuses.Terror, undefined], { own: true, burst: { amount: 3, status: "Sinking" } }],
+  ["consume", "overclaw", "skill", "Charge - Boost", { n: 2 }, ["On Use", "Clash Win"], { statuses: { Charge: 6 } }, {}, (s, t) => [s.statuses.Charge, 0, s.statuses.Boost, 2]],
+  ["consume", "overclaw", "skill", "Charge - Protection (Variant)", { n: 2 }, ["On Use", "Clash Win"], { statuses: { Charge: 4 } }, {}, (s) => [s.next.Protection, 4]],
+  hand("overclaw", "weapon", "[M] Overheated (Variant)", {}, ["On Use", "Clash Win"], { statuses: { Burn: 2 } }, {}, (s, t) => [s.statuses.Burn, 4, t.statuses.Burn, 2]),
+  hand("overclaw", "weapon", "[M] Chilling (Variant)", {}, ["On Use", "Clash Win"], {}, {}, (s, t) => [v(s, "st"), 27, t.statuses.Frostbite, 3]),
+  hand("overclaw", "weapon", "[M] High Spirited", {}, ["On Critical"], {}, {}, (s) => [s.statuses.Poise, 3]),
+  hand("overclaw", "weapon", "Offensive Cancel", {}, ["Clash Win"], { statuses: { Combo: 4 } }, {}, (s, t) => [v(t, "hp"), 46, v(t, "st"), 26]),
+  hand("overclaw", "weapon", "Offensive Cancel", {}, ["Clash Win"], { statuses: { Combo: 4 } }, {}, (s, t) => [v(t, "hp"), 50], { reaction: true }),
+  hand("overclaw", "weapon", "Combo Extender", {}, ["Always Active"], { statuses: { Combo: 3 } }, {}, (s, t, c) => [c.mods.rangeBonus, 1]),
+  hand("overclaw", "weapon", "Combo Extender", {}, ["Always Active"], { statuses: { Combo: 9 } }, {}, (s, t, c) => [c.mods.rangeBonus, 2]),
+  hand("overclaw", "outfit", "Padded Clothing (Variant)", { n: 2 }, ["Start of Round"], {}, {}, (s) => [temp(s, "hp"), 6], { combat: { round: 1 } }),
+  hand("overclaw", "outfit", "Padded Clothing (Variant)", { n: 2, mode: "negative" }, ["Start of Round"], { hp: 4 }, {}, (s) => [v(s, "hp"), 1], { combat: { round: 1 } }),
+  hand("overclaw", "outfit", "Fashionable Threads (Variant)", { n: 2 }, ["Start of Round"], {}, {}, (s) => [temp(s, "sp"), 0], { combat: { round: 2 } }),
+  hand("overclaw", "outfit", "Fashionable Threads (Variant)", { n: 2 }, ["Start of Round"], {}, {}, (s) => [temp(s, "sp"), 6], { combat: { round: 1 } }),
+  hand("overclaw", "outfit", "Thorny Wreath", {}, ["On Dialog Answer burst"], { statuses: { Thorns: 4 } }, {}, (s, t) => [s.bursts?.[0], "Thorns"], { own: true }),
+  hand("overclaw", "outfit", "Bob and Weave", { n: 2 }, ["Clash Lose"], { statuses: { Combo: 3 } }, {}, (s) => [temp(s, "hp"), 5]),
+  hand("overclaw", "outfit", "Stanced", { n: 2 }, ["Clash Lose"], { statuses: { Combo: 3 } }, {}, (s) => [temp(s, "st"), 5], { clashStance: "evade" }),
+  hand("overclaw", "outfit", "Stanced", { n: 2 }, ["Clash Lose"], { statuses: { Combo: 3 } }, {}, (s) => [temp(s, "st"), 0], { clashStance: "attack" }),
+  hand("overclaw", "outfit", "Power Through", { n: 2 }, ["On Taking Damage"], { statuses: { Combo: 4 } }, {}, (s, t, c) => [c.damage.afterDeltaByPool.hp, -2, c.damage.afterDeltaByPool.st, -2], { damage: { amount: 9, pool: ["hp", "st"], fromAttack: true } }),
+  hand("overclaw", "outfit", "Power Through", { n: 2 }, ["On Taking Damage"], { statuses: { Combo: 4 } }, {}, (s, t, c) => [c.damage.afterDeltaByPool, undefined], { damage: { amount: 9, pool: "hp", source: "Burn" } }),
+  hand("overclaw", "augment", "Power Through", { n: 2 }, ["On Taking Damage"], { statuses: { Combo: 5 } }, {}, (s, t, c) => [after(c.damage), -2], { damage: { amount: 9, pool: "st" } }),
+  hand("overclaw", "augment", "Push the Advantage", { n: 2 }, ["Clash Win"], { statuses: { Combo: 6 } }, {}, (s, t) => [v(t, "hp"), 46]),
+  hand("overclaw", "augment", "Flash Frenzy", { n: 2 }, ["Clash Win"], {}, {}, (s, t) => [t.statuses.Frenzy, 2], { combat: { round: 1 } }),
+  hand("overclaw", "augment", "Quick Zap", { n: 2, mode: "negative" }, ["Clash Win"], {}, {}, (s, t) => [s.statuses.Shock, 2, t.statuses.Shock, undefined], { combat: { round: 1 } }),
+  hand("overclaw", "augment", "Quick Terror", { n: 2, mode: "negative" }, ["On Taking Damage"], {}, {}, (s, t, c) => [c.damage.amount, 7], { combat: { round: 1 }, damage: { amount: 5, pool: "sp", source: "Terror" } }),
+  hand("overclaw", "augment", "Execute", { n: 2 }, ["On Dealing Damage"], {}, {}, (s, t, c) => [v(c.friend, "sp"), 12], { friend: true, damage: { amount: 9, pool: "hp", beforeValue: 5, afterValue: 0 } }),
+  hand("overclaw", "augment", "Execute", { n: 2 }, ["On Dealing Damage"], {}, {}, (s, t, c) => [v(c.friend, "sp"), 10], { friend: true, damage: { amount: 9, pool: "hp", beforeValue: 20, afterValue: 11 } }),
+  hand("overclaw", "augment", "Blooming Thorns", {}, ["On Burst"], {}, {}, (s, t) => [t.statuses.Bleed, 2], { own: true, burst: { amount: 13 } }),
+  hand("overclaw", "skill", "Disquiet", {}, ["On Clash Win"], {}, { statuses: { Frenzy: 5 } }, (s, t) => [t.procs?.[0], "Frenzy"]),
+  hand("overclaw", "skill", "Rattle the Nerves", {}, ["On Clash Win"], {}, { statuses: { Frenzy: 5 } }, (s, t) => [t.next.Tremor, 2]),
+  hand("overclaw", "skill", "Break the Ice", {}, ["On Clash Win"], {}, { statuses: { Frostbite: 5 } }, (s, t) => [t.next.Rupture, 2]),
+  hand("overclaw", "skill", "Burn the Candle", {}, ["On Clash Win"], {}, { statuses: { Burn: 5 } }, (s, t) => [t.next.Sinking, 2]),
+  hand("overclaw", "skill", "Brain Freeze", {}, ["On Clash Win"], {}, { statuses: { Frostbite: 5 } }, (s, t) => [t.statuses.Sinking, 3]),
+  hand("overclaw", "skill", "Rupture Reversal (Variant 1)", {}, ["On Burst"], { hp: 20 }, {}, (s) => [v(s, "hp"), 27], { burst: { amount: 7 } }),
+  hand("overclaw", "skill", "Rupture Reversal (Variant 1)", {}, ["On Burst"], { hp: 20 }, {}, (s) => [v(s, "hp"), 20], { own: true, burst: { amount: 7 } }),
+  hand("overclaw", "skill", "Rupture Reversal (Variant 2)", {}, ["On Burst"], { hp: 20 }, {}, (s) => [v(s, "hp"), 23], { burst: { amount: 7 } }),
+  hand("overclaw", "skill", "Before the Tea Cools", { n: 2 }, ["On Burst"], {}, {}, (s) => [s.statuses.Critical, 2], { burst: { amount: 8 } }),
+  hand("overclaw", "skill", "Before the Tea Cools", { n: 2 }, ["On Burst"], {}, {}, (s) => [s.statuses.Critical, undefined], { burst: { amount: 7 } }),
+  hand("overclaw", "skill", "Heal Bane", { n: 2 }, ["On Burst"], {}, {}, (s, t) => [t.statuses["Healing Inefficiency"], 2], { burst: { amount: 4 } }),
+  hand("overclaw", "skill", "Tremor Reversal (Variant)", {}, ["On Burst"], { st: 10 }, {}, (s) => [v(s, "st"), 13], { burst: { amount: 7 } }),
+  hand("overclaw", "skill", "Tremoring Nerves (Variant)", { n: 1 }, ["On Burst"], {}, {}, (s, t) => [t.next.Feeble, 1, t.next.Disarm, 1], { burst: { amount: 4 } }),
+  hand("overclaw", "skill", "Tremor Reverb", {}, ["On Burst"], {}, {}, (s, t) => [v(t, "hp"), 47], { burst: { amount: 7 } }),
+  hand("overclaw", "skill", "Reverberation", {}, ["On Burst"], {}, {}, (s, t) => [t.statuses.Tremor, 3], { burst: { amount: 7 } }),
+  hand("overclaw", "skill", "Sinking Reversal", {}, ["On Burst"], { sp: 5 }, {}, (s) => [v(s, "sp"), 15], { burst: { amount: 14 } }),
+  hand("overclaw", "skill", "Sinking Reverb", {}, ["On Burst"], {}, {}, (s, t) => [t.next.Tremor, 3], { burst: { amount: 7 } }),
+  hand("overclaw", "skill", "Bounce Back", {}, ["Clash Lose"], { statuses: { Tremor: 5 } }, {}, (s) => [s.bursts?.[0], "Tremor", s.next.Boost, 2]),
+  hand("overclaw", "skill", "Inner Turmoil", {}, ["On Clash Start"], { statuses: { Sinking: 7 } }, {}, (s, t, c) => [s.bursts?.[0], "Sinking", POWER(c.bag), "2,2,2"]),
+  hand("overclaw", "skill", "Thorns Boost", {}, ["On Burst"], {}, {}, (s, t) => [v(t, "hp"), 47], { own: true, burst: { amount: 7 } }),
+  hand("overclaw", "skill", "Persistent Thorns", {}, ["On Burst"], {}, {}, (s) => [s.statuses.Thorns, 3], { own: true, burst: { amount: 7 } }),
+  hand("overclaw", "skill", "Charge - Photosynthesis Generator", {}, ["On Burst"], {}, {}, (s) => [s.statuses.Charge, 7], { own: true, burst: { amount: 7 } }),
+  hand("overclaw", "skill", "Thorns Absorption", { n: 2 }, ["Clash Win"], {}, { statuses: { Thorns: 3, Rupture: 5 } }, (s, t) => [t.statuses.Thorns, 0, t.statuses.Rupture, 4, s.next.Thorns, 4]),
+  hand("overclaw", "skill", "Thorns Conversion", { n: 2 }, ["Clash Win"], { statuses: { Thorns: 3, Rupture: 3 } }, {}, (s, t) => [s.statuses.Rupture, 0, s.statuses.Thorns, 2, t.next.Rupture, 4]),
+  hand("overclaw", "skill", "Last Breath", {}, ["Clash Win"], {}, { statuses: { Smoke: 6 } }, (s, t) => [t.statuses.Smoke, 0, v(t, "hp"), 44]),
+  hand("overclaw", "skill", "Devastation DMG+ (Variant)", { n: 2 }, ["On DevastatingHit"], {}, {}, (s, t) => [v(t, "hp"), 46]),
+  hand("overclaw", "skill", "Armor Decay (Variant)", { n: 2 }, ["On DevastatingHit"], {}, {}, (s, t) => [t.next.Disarm, 2, t.next.Fragile, 2, t.next["Stagger Fragile"], 2]),
+  hand("overclaw", "skill", "Debilitate (Variant)", { n: 2 }, ["On DevastatingHit"], {}, {}, (s, t) => [t.next.Paralysis, 2, t.next.Disarm, 2]),
+  hand("overclaw", "skill", "Rot and Ruin", { n: 2 }, ["On DevastatingHit"], {}, {}, (s, t) => [t.statuses["Healing Inefficiency"], 2]),
+  hand("overclaw", "skill", "Harvester's Scythe", { n: 2 }, ["On Critical"], {}, {}, (s) => [s.statuses["Healing Efficiency"], 2]),
+  hand("overclaw", "skill", "Malpractice", {}, ["Clash Lose"], { statuses: { "Healing Efficiency": 5 } }, {}, (s, t) => [s.statuses["Healing Efficiency"], 0, t.statuses["Healing Inefficiency"], 2]),
+  hand("overclaw", "skill", "Aggressive Grafting", {}, ["Clash Win"], {}, { statuses: { "Healing Inefficiency": 5 } }, (s, t) => [s.statuses["Healing Efficiency"], 2, t.statuses["Healing Inefficiency"], 0]),
+  hand("overclaw", "skill", "Flow State", {}, ["On Clash Start"], { statuses: { Combo: 3 } }, {}, (s, t, c) => [POWER(c.bag), "1,0,0"]),
+  hand("overclaw", "skill", "Critical Art", {}, ["On Clash Start"], { statuses: { Combo: 11 } }, {}, (s, t, c) => [s.statuses.Combo, 0, POWER(c.bag), "5,5,5"]),
+  hand("overclaw", "skill", "Critical Art", {}, ["On Clash Start"], { statuses: { Combo: 9 } }, {}, (s, t, c) => [s.statuses.Combo, 9, POWER(c.bag), "0,0,0"]),
+  hand("overclaw", "skill", "Go for the Legs", { n: 2 }, ["Clash Win"], { statuses: { Combo: 2 } }, {}, (s, t) => [t.next.Bind, 2]),
+  hand("overclaw", "skill", "Vital Strike", { n: 2 }, ["Clash Win"], { statuses: { Combo: 1 } }, {}, (s, t) => [v(t, "hp"), 50]),
+  hand("overclaw", "skill", "Star Punch", { n: 2 }, ["Clash Win"], { statuses: { Combo: 3 } }, {}, (s, t) => [v(t, "st"), 26]),
+  hand("overclaw", "skill", "Star Punch", { n: 2 }, ["Clash Win"], { statuses: { Combo: 3 } }, {}, (s, t) => [v(t, "st"), 22], { reaction: true }),
+  hand("overclaw", "skill", "Power On", { n: 2 }, ["On Use", "Clash Win"], { statuses: { Combo: 3 } }, {}, (s) => [s.statuses.Combo, 1, s.next.Boost, 2, s.next.Strength, 2]),
+  hand("overclaw", "skill", "Keep Going", { n: 2 }, ["On Use", "Clash Win"], { statuses: { Combo: 1 } }, {}, (s) => [s.statuses.Combo, 1, s.next.Endurance, undefined]),
+  hand("boi", "augment", "Rupture Shattering", {}, ["On Burst"], {}, {}, (s, t) => [t.next.Tremor, 3], { burst: { amount: 7 } }),
+  hand("boi", "augment", "Tremor Shattering", {}, ["On Burst"], {}, {}, (s, t) => [t.next.Rupture, 7], { burst: { amount: 7 } }),
+  hand("boi", "skill", "Break-Up", {}, ["Clash Win"], {}, { statuses: { Bind: 3, "Vengeance's Mark": 1 } }, (s) => [s.next.Haste, 3]),
+  hand("boi", "augment", "Vengeance Tattoo", { n: 2 }, ["On Clash Start"], {}, { statuses: { "Vengeance's Mark": 1 } }, (s, t, c) => [POWER(c.bag), "2,0,0"]),
+  hand("boi", "augment", "Vengeance Tattoo", { n: 2 }, ["On Clash Start"], {}, {}, (s, t, c) => [POWER(c.bag), "0,0,0"]),
+  hand("boi", "augment", "Vengeance Tattoo", { n: 2 }, ["On Clash Start"], {}, { statuses: { "Vengeance's Mark": 1 } }, (s, t, c) => [POWER(c.bag), "0,0,0"], { clashStance: "block" }),
+  hand("boi", "augment", "One Family", { n: 3 }, ["On Clash Start"], {}, { statuses: { "Vengeance's Mark": 1 } }, (s, t, c) => [POWER(c.bag), "0,3,3"], { clashStance: "evade" }),
+  hand("boi", "augment", "One Family", { n: 3 }, ["On Clash Start"], {}, {}, (s, t, c) => [POWER(c.bag), "0,0,0"], { clashStance: "evade" }),
+  hand("boi", "augment", "Old Bones", {}, ["On Critical"], {}, { statuses: { "Vengeance's Mark": 1 } }, (s, t) => [v(t, "hp"), 36], { die: 7, proc: { name: "Critical", binds: { IgnoreDamage: 0 } } }),
+  hand("boi", "augment", "Old Bones", {}, ["On Critical"], { statuses: { "Slasher Stance": 1 } }, { statuses: { "Mark [Analysis]": 1 } }, (s, t) => [v(t, "hp"), 42], { die: 4, proc: { name: "Critical", binds: { IgnoreDamage: 0 } } }),
+  hand("boi", "augment", "Old Bones", {}, ["On Critical"], {}, {}, (s, t) => [v(t, "hp"), 50], { die: 7, proc: { name: "Critical", binds: { IgnoreDamage: 0 } } }),
+  hand("boi", "augment", "Old Bones", {}, ["On Critical"], {}, { statuses: { "Vengeance's Mark": 1 } }, (s, t) => [v(t, "hp"), 50], { die: 7, proc: { name: "Critical", binds: { IgnoreDamage: 1 } } }),
+  hand("boi", "augment", "Engraving Tattoo", {}, ["On Dialog Answer analysis"], {}, {}, (s, t) => [t.statuses["Mark [Analysis]"], 1]),
+  ["plusStatus", "maxo", "augment", "Potency+ [Bleed]", { n: 3 }, ["On Clash Start", "gana 2 Bleed", "On Clash Win"], {}, { statuses: { Bleed: 1 } }, (s, t) => [t.statuses.Bleed, 6, s.statuses.Bleed, undefined]],
+  ["plusStatus", "maxo", "augment", "Potency+ [Bleed]", { n: 3 }, ["On Clash Start", "On Clash Win"], {}, { statuses: { Bleed: 4 } }, (s, t) => [t.statuses.Bleed, 4]],
+  ["plusStatus", "maxo", "augment", "Intensity+ [Charge]", { n: 2 }, ["On Clash Start", "gana 3 Charge", "On Clash Lose"], {}, {}, (s, t) => [t.statuses.Charge, 5]],
+  hand("maxo", "augment", "Raise Attack", { n: 2 }, ["Always Active"], {}, {}, (s, t, c) => [c.mods.attackPower, 2, c.mods.blockPower ?? 0, 0]),
+  hand("maxo", "augment", "Raise Block", { n: 2 }, ["Always Active"], {}, {}, (s, t, c) => [c.mods.blockPower, 2, c.mods.attackPower ?? 0, 0]),
+  hand("maxo", "augment", "Raise Evade", { n: 2 }, ["Always Active"], {}, {}, (s, t, c) => [c.mods.evadePower, 2, c.mods.attackPower ?? 0, 0]),
+  hand("maxo", "augment", "Action Surge", {}, ["Always Active"], {}, {}, (s, t, c) => [c.mods.actionsMaxMisc, 1]),
+  hand("maxo", "augment", "Retaliate", { n: 3 }, ["Always Active"], {}, {}, (s, t, c) => [c.mods.reactionGrants[0].kind, "counter", c.mods.reactionGrants[0].amount, 3]),
+  hand("maxo", "augment", "Sanity Drain", { mode: "negative", n: 3 }, ["End of Round"], {}, {}, (s) => [v(s, "sp"), 14, v(s, "hp"), 50]),
+  hand("maxo", "enemigo", "Overload Nerves", {}, ["On Clash Win"], {}, { statuses: { Charge: 12 } }, (s, t) => [v(t, "st"), 18, v(t, "hp"), 50, t.statuses.Charge, 0]),
+  hand("maxo", "enemigo", "Overload Nerves", {}, ["On Clash Win"], {}, {}, (s, t) => [v(t, "st"), 30]),
+  hand("maxo", "enemigo", "Overload Explosion", {}, ["On Clash Win"], {}, { statuses: { Charge: 7, "Charge Barrier": 5 } }, (s, t) => [v(t, "hp"), 38, t.statuses.Charge, 0, t.statuses["Charge Barrier"], 0]),
+  hand("maxo", "enemigo", "Grand Finale", {}, ["On Clash Start"], { statuses: { Style: 13 } }, {}, (s, t, c) => [c.bag.attackPower, 2, s.statuses.Style, 0]),
+  hand("maxo", "enemigo", "Grand Finale", {}, ["On Clash Start"], { statuses: { Style: 11 } }, {}, (s, t, c) => [c.bag.attackPower ?? 0, 0, s.statuses.Style, 11]),
+];
+
+/** "#? " de effects.ee: variante | pasos | personaje | objetivo | dato, esperado, ... | contexto extra. */
+function inlineCases() {
+  const cases = [];
+  for (const [key, list] of handCases) {
+    const [homebrew, kind, ...name] = key.split("/");
+    for (const line of list) {
+      const [variant, steps, self, target, check, extra] = line.split(" | ").map((part) => part.trim());
+      const read = (text) => new Function(`return (${text || "{}"});`)();
+      cases.push(hand(homebrew, kind, name.join("/"), read(variant), steps.split(/, ?/), read(self), read(target),
+        new Function("v", "POWER", "MAX", "temp", "after", `return (s, t, c) => [${check}];`)(v, POWER, MAX, temp, after), read(extra)));
+    }
+  }
+  return cases;
+}
+
+/** Solo se comprueba que el sistema los lea: [Always Active] se calcula al preparar la ficha. */
+const PARSE_ONLY = ["alwaysActive"];
+
+/** Ajuste "after resistances" acumulado para el pool del golpe. */
+function after(damage) {
+  return damage.afterDeltaByPool?.[damage.pool] ?? 0;
+}
+
+function makeItem(name, type, parent) {
+  return {
+    name, type, system: {}, flags: {}, parent, documentName: "Item", isOwner: true,
+    canUserModify: () => true, testUserPermission: () => true,
+    getFlag(scope, key) { return key.split(".").reduce((o, k) => o?.[k], this.flags[scope]); },
+    async update(changes) {
+      for (const [key, value] of Object.entries(changes)) {
+        const parts = key.split(".");
+        const last = parts.pop();
+        const host = parts.reduce((o, k) => (o[k] ??= {}), this);
+      if (value && typeof value === "object") delete host[last]; // borrado de Foundry
+      else host[last] = value;
+      }
+      return this;
+    },
+  };
+}
+
+function compare(failures, label, pairs) {
+  for (let i = 0; i < pairs.length; i += 2) {
+    if (pairs[i] !== pairs[i + 1]) failures.push(`${label}: dato ${i / 2 + 1} dio ${pairs[i]}, se esperaba ${pairs[i + 1]}`);
+  }
+}
+
+/** Combate en curso con un solo personaje: alcanza para que el sistema otorgue reacciones de verdad. */
+function fightOf(actor) {
+  const combatant = {
+    id: "c", uuid: "Combat.x.Combatant.c", documentName: "Combatant", actor, actorId: actor.id, isOwner: true, flags: { projectmoonttrpg: {} },
+    canUserModify: () => true, testUserPermission: () => true, getFlag(scope, key) { return this.flags[scope]?.[key]; },
+    async update(changes) { for (const [key, value] of Object.entries(changes)) this.flags.projectmoonttrpg[key.split(".").pop()] = value; return this; },
+  };
+  combatant.parent = combatant.combat = { id: "x", started: true, round: 1, turn: 0, current: { combatantId: "c" }, combatant, combatants: Object.assign([combatant], { get: () => combatant }), flags: {}, getFlag: () => undefined };
+  return combatant.parent;
+}
+
+/** El sistema acepta cualquier texto entre corchetes: uno que no existe nunca se dispara. */
+const TRIGGERS = new Set(["On Clash", "On Clash Start", "Clash Win", "On Clash Win", "Clash Lose", "On Clash Lose", "On Hit", "On Being Hit", "On Damage Calc", "On Use",
+  "On Action", "On Applied", "On Gain", "On Lose", "On Removed", "Turn Start", "Start of Turn", "End of Turn", "End of Round", "On Combat Start", "Start of Round",
+  "On Combat End", "On Move", "On Heal", "On Being Healed", "On Equip", "On Unequip", "On Taking Damage", "Before Dealing Damage", "On Dealing Damage", "On Burst",
+  "Always Active", "On Critical", "On DevastatingHit", "On Roll", "On Depleted"]);
+const triggerExists = (trigger) => TRIGGERS.has(trigger) || /^On Dialog Answer /.test(trigger);
+
+/** Completa cada plantilla como lo hace el sistema al equiparla y ejecuta los casos. */
+async function testEffects({ load, parse, execute, executeAlwaysActive }, failures) {
+  const { stampEffectEasyEffects } = await load("sync-from-effects.js");
+  const { getPersistentFlag, applyEEMetaPatch } = await load("ee-meta.js");
+  ChatMessage.create = async (data) => { said.push(data.content); return data; };
+  ChatMessage.getSpeaker = () => ({});
+  const templates = new Map();
+  const rules = {};
+  const shared = [];
+  let versions = 0;
+  let notes = 0;
+  for (const homebrew of fs.readdirSync(SRC).filter((h) => fs.existsSync(path.join(SRC, h, "effects.json")))) {
+    for (const e of JSON.parse(fs.readFileSync(path.join(SRC, homebrew, "effects.json"), "utf8"))) {
+      const auto = scriptFor(homebrew, e);
+      // La celda del efecto lleva comentarios: tiene que leerse, y en la ficha tiene que quedar el mismo script que sin ellos.
+      const cell = cellFor(homebrew, e);
+      const stamped = (text) => stampEffectEasyEffects(text, { mode: e.canPositive ? "positive" : "negative", n: 2, procResult: "win", procChoice: "attack" });
+      if (stamped(cell) !== stamped(auto?.script ?? "")) failures.push(`${homebrew}/${e.name}: el comentario cambia el script`);
+      if (!cell) failures.push(`${homebrew}/${e.appliesTo}/${e.name}: la celda queda vacía; explicalo en ee/externo.txt o ee/manual.txt`);
+      if (!auto && cell) {
+        notes++;
+        try { if (parse(cell).blocks.length) failures.push(`${homebrew}/${e.name}: el comentario se lee como script`); } catch (error) { failures.push(`${homebrew}/${e.name}, comentario: ${error.message}`); }
+        if (/\bRESULT\b/i.test(cell)) failures.push(`${homebrew}/${e.name}: el comentario pide elegir Win/Lose`);
+      }
+      if (!auto) continue;
+      rules[auto.rule] = (rules[auto.rule] ?? 0) + 1;
+      templates.set([homebrew, e.appliesTo, e.name].join("/"), { ...auto, effect: e });
+      if (sharedCases.has(`${homebrew}/${e.appliesTo}/${e.name}`)) shared.push([`${homebrew}/${e.appliesTo}/${e.name}`, sharedCases.get(`${homebrew}/${e.appliesTo}/${e.name}`)]);
+      const label = `${homebrew}/${e.appliesTo}/${e.name}`;
+      const uses = (word) => new RegExp(`\\b${word}\\b`).test(auto.script);
+      const hasDropdown = /^on(Clash|ClashResult|EitherClashResult)$/.test(e.procOn);
+      if (uses("RESULT") && !hasDropdown) failures.push(`${label}: la ficha no deja elegir Win/Lose`);
+      if (/\bCHOICE \(?\d|CHOICE \(/.test(auto.script) && !hasDropdown && e.procOn !== "onCondition") failures.push(`${label}: la ficha no deja elegir Attack/Defense`);
+      const modes = [e.canPositive && "positive", e.canNegative && "negative"].filter(Boolean);
+      for (const mode of modes) {
+        for (const procResult of uses("RESULT") ? ["win", "lose"] : ["none"]) {
+          for (const procChoice of uses("CHOICE") ? ["attack", "defense"] : ["none"]) {
+            const text = stampEffectEasyEffects(auto.script, { mode, n: 2, procResult, procChoice });
+            versions++;
+            if (!text) { failures.push(`${label}: queda vacio en ${mode}`); continue; }
+            if (/\b(N|RESULT|CHOICE)\b|positive:|negative:/.test(text)) failures.push(`${label}: quedaron marcas sin completar`);
+            try {
+              for (const { trigger } of parse(text).blocks) if (!triggerExists(trigger)) failures.push(`${label}: el sistema no tiene el trigger [${trigger}]`);
+            } catch (error) { failures.push(`${label}: ${error.message}`); }
+          }
+        }
+      }
+    }
+  }
+
+  // Efectos propios de los enemigos: no son un compendio, van dentro de sus objetos.
+  for (const homebrew of fs.readdirSync(SRC).filter((h) => fs.existsSync(path.join(SRC, h, "mced.json")))) {
+    for (const [name, { ee }] of Object.entries(JSON.parse(fs.readFileSync(path.join(SRC, homebrew, "mced.json"), "utf8")))) {
+      if (ee) templates.set([homebrew, "enemigo", name].join("/"), { script: ee, rule: "handwritten" });
+    }
+  }
+
+  const cases = [...EFFECT_CASES, ...inlineCases()];
+  const covered = new Set(PARSE_ONLY);
+  for (const [rule, homebrew, kind, name, variant, steps, selfSheet, targetSheet, check, extra = {}] of cases) {
+    const label = `${name} [${kind}] ${JSON.stringify({ ...variant, ...selfSheet, objetivo: targetSheet, ...extra })}`;
+    const found = templates.get([homebrew, kind, name].join("/"));
+    if (found?.rule !== rule) { failures.push(`${label}: se esperaba la regla ${rule}, dio ${found?.rule}`); continue; }
+    covered.add(rule);
+    covered.add(`${homebrew}/${kind}/${name}`);
+    const { mode = "positive", n = 1, result = steps.some((s) => /Lose/.test(s)) ? "lose" : "win", choice = steps.map((step) => ({ Attack: "attack", Defense: "defense" })[step.split(" with ")[1]]).find(Boolean) ?? "none" } = variant;
+    const stamp = (script) => parse(stampEffectEasyEffects(script, { mode, n, procResult: result, procChoice: choice }));
+    let ast;
+    try { ast = stamp(found.script); } catch (error) { failures.push(`${label}: ${error.message}`); continue; }
+    const self = new FakeActor(selfSheet);
+    const target = new FakeActor(targetSheet);
+    target.uuid = "Actor.objetivo";
+    const bag = {};
+    const { damage, die, own, friend, reaction = false, itemFlags, ...rest } = extra;
+    const context = {
+      self, target, attacker: self, defender: target, item: makeItem(name, kind, self), bag, clashStance: "attack",
+      clash: { bonuses: { attacker: bag, defender: {} }, attackerReaction: reaction }, ...rest,
+      // Burst propio: lo sufre el personaje y lo provoca el atacante.
+      ...(own ? { target: self, attacker: target, defender: self } : {}), ...(damage ? { damage: { ...damage } } : {}),
+    };
+    context.said = said = [];
+    context.flag = (key, doc = context.item) => getPersistentFlag(null, doc, key);
+    for (const [doc, set] of [[self, selfSheet.flags], [target, targetSheet.flags], [context.item, itemFlags]]) if (set) await applyEEMetaPatch(doc, { set });
+    if (friend) {
+      context.friend = new FakeActor({ sp: 10 });
+      context.friend.uuid = "Actor.aliado";
+      game.combat = { combatants: [{ actor: self }, { actor: context.friend }] };
+    }
+    globalThis.Roll = class { async evaluate() { this.total = die; return this; } };
+    // El augment del mismo nombre deja su marca al equiparse.
+    if (variant.with) await execute(stamp(templates.get([homebrew, "augment", variant.with].join("/")).script), "On Equip", context);
+    const before = errors.length;
+    for (const step of steps) {
+      const spent = step.match(/^pierde (\d+) (.+)$/);
+      if (spent) { self.removeStatusStacks(spent[2], Number(spent[1])); continue; }
+      const own = step.match(/^gano (\d+) (.+)$/);
+      if (own) { self.addStatusStacks(own[2], Number(own[1])); continue; }
+      const gained = step.match(/^gana (\d+) (.+)$/);
+      if (gained) { target.addStatusStacks(gained[2], Number(gained[1])); continue; }
+      // Se escribe como en el script; el sistema guarda aparte lo que filtra ("with Attack", el estado del burst...).
+      const [name, stance] = step.split(" with ");
+      const trigger = name.replace(/^On \S.* Burst$/, "On Burst").replace(/^(On Taking|On Dealing|Before Dealing) .*Damage$/, "$1 Damage");
+      if (/^On .+ Burst$/.test(name)) context.burst = { status: name.slice(3, -6), ...context.burst };
+      if (stance && !extra.clashStance) context.clashStance = { Attack: "attack", Counter: "attack", Evade: "evade" }[stance] ?? "block";
+      if (!ast.blocks.some((b) => b.trigger === trigger)) { failures.push(`${label}: no existe el trigger ${step}`); continue; }
+      if (step === "Always Active") context.mods = executeAlwaysActive(ast, { self, item: context.item });
+      else await execute(ast, trigger, context);
+    }
+    game.combat = null;
+    if (errors.length > before) { failures.push(`${label}: ${errors.slice(before).join("; ")}`); continue; }
+    try { compare(failures, label, check(self, target, context)); } catch (error) { failures.push(`${label}: ${error.message}`); }
+  }
+  for (const [key, source] of shared) if (covered.has(source)) covered.add(key);
+  for (const rule of Object.keys(rules)) if (!covered.has(rule)) failures.push(`${rule}: falta un caso de prueba`);
+  for (const [key, { rule }] of templates) {
+    if (rule === "handwritten" && !covered.has(key)) failures.push(`${key}: falta un caso de prueba`);
+  }
+  const total = Object.values(rules).reduce((a, b) => a + b, 0);
+  return `Efectos: ${total} automatizados, ${versions} variantes leidas por el sistema, ${cases.length} casos correctos, ${notes} solo con comentario\n`
+    + `  ${Object.entries(rules).map(([k, v]) => `${k} ${v}`).join(", ")}`;
+}
+
+/** Equipment Forms: calcula armas y outfits con las clases reales del sistema. */
+async function testForms(failures) {
+  const load = (...parts) => import(pathToFileURL(path.join(systemDir, "module", ...parts)).href);
+  for (const name of ["Actor", "Item"]) globalThis[name].prototype.prepareData ??= function () {};
+  const { ItemPMTTRPG } = await load("item", "item.js");
+  const { buildOffensiveDiceParts, buildDefenseDiceParts } = await load("combat", "clash-rolls.js");
+  const { reduceStatusStandardBudget } = await load("action-economy", "formulas.js");
+  const { handOccupancy } = await load("action-economy", "formulas.js");
+  // El .js del modulo no se puede cargar directo: Node lo tomaria como CommonJS.
+  const dir = fs.mkdtempSync(path.join(require("os").tmpdir(), "pmttrpg-forms-"));
+  for (const f of ["forms", "form-texts"]) {
+    fs.writeFileSync(path.join(dir, `${f}.mjs`), fs.readFileSync(path.resolve(__dirname, "..", "scripts", `${f}.js`), "utf8").replace("form-texts.js", "form-texts.mjs"));
+  }
+  const { FORMS, createForms } = await import(pathToFileURL(path.join(dir, "forms.mjs")).href);
+  const { FORM_TEXTS } = await import(pathToFileURL(path.join(dir, "form-texts.mjs")).href);
+  fs.rmSync(dir, { recursive: true, force: true });
+
+  const MOD = "pmttrpg-private-homebrew";
+  const forms = createForms(MOD);
+  class TestItem extends ItemPMTTRPG {}
+  class TestActor { prepareData() { for (const item of this.items) item.prepareData(); } }
+  forms.patch({ ItemClass: TestItem, ActorClass: TestActor, ...(await load("easy-effects", "dice-formula.js")), ...(await load("effects", "effect-summary.js")) });
+
+  const fields = { form: "formProperty", hand: "handProperty", outfit: "outfitProperty" };
+  let nextId = 0;
+  const make = (type, system, picks = {}) => {
+    const item = Object.create(TestItem.prototype);
+    const source = { rank: 2, equipped: true, effects: [], easyEffects: "", ...system };
+    const saved = {};
+    for (const [slot, id] of Object.entries(picks)) {
+      const update = forms.selectionUpdate(slot, `hb:${id}`);
+      source[fields[slot]] = update[`system.${fields[slot]}`];
+      saved[slot] = update[`flags.${MOD}.forms.${slot}`];
+    }
+    for (const [key, value] of Object.entries({ id: `i${nextId++}`, name: "Prueba", type, system: { ...source }, _source: { system: source }, flags: { [MOD]: { forms: saved } }, actor: null })) {
+      Object.defineProperty(item, key, { value, writable: true, configurable: true });
+    }
+    return item;
+  };
+  const weapon = (weaponType, picks, system) => make("weapon", { weaponType, formProperty: "hybrid", handProperty: "off1h", ...system }, picks);
+  const owner = (...items) => {
+    const actor = Object.assign(Object.create(TestActor.prototype), {
+      type: "character", items, flags: {}, system: { abilities: { tem: { value: 1 }, ins: { value: 1 }, jus: { value: 2 } },
+        attributes: { rank: { value: 2 }, reactions: { value: 1, max: 1 }, attackModifier: { value: 0 }, easyEffectsMods: {} } },
+    });
+    for (const item of items) item.actor = actor;
+    actor.prepareData();
+    return actor;
+  };
+  let cases = 0;
+  const check = (label, ...pairs) => { cases++; compare(failures, `Forma ${label}`, pairs); };
+
+  // Cada forma contra lo que dice su texto: dado de la ficha, EP (6 de base en rank 2) y rango.
+  const weapons = {
+    form: { heavy: ["1d14+1", 6], multipurpose: ["1d10+1", 6], versatileVariant: ["1d10+1", 6], suppressing: ["1d10+1", 6], reactiveVariant: ["1d10+1", 6],
+      recoilVariant: ["1d10+1", 6], healing: ["1d10+1", 6], innateVariant: ["1d10+1", 6], passive: ["1d10+1", 4] },
+    hand: { innate: ["1d10", 6], damned1h: ["1d10", 6], damned2h: ["1d10", 8], unwieldy2h: ["1d10", 6], expressive1h: ["1d10", 6], expressive2h: ["1d10", 8],
+      revolver1h: ["1d10+1", 6], semiAuto1h: ["1d10+1", 6], semiAuto2h: ["1d10+2", 8], boltAction2h: ["1d10+2", 8, 14], leverAction2h: ["1d12", 8], doubleBarrel2h: ["1d12", 8] },
+  };
+  for (const [slot, list] of Object.entries(FORMS)) {
+    for (const [id, form] of Object.entries(list)) {
+      if (!FORM_TEXTS[`${slot}/${form.text}`]) failures.push(`Forma ${slot}/${id}: sin texto`);
+      if (slot === "outfit") continue;
+      for (const type of form.type ? [form.type] : ["melee", "ranged"]) {
+        const [dice, ep, range = type === "ranged" ? 10 : 1] = weapons[slot][id] ?? [];
+        const item = weapon(type, { [slot]: id });
+        const actor = owner(item);
+        const clash = buildOffensiveDiceParts(actor, item);
+        const [, die, power = 0] = dice?.match(/^(1d\d+)(?:\+(\d+))?$/) ?? [];
+        check(`${slot}/${id} (${type})`, item.system.offensiveDiceComputed, dice, item.system.epMax, ep, item.system.effectsSummary.epMax, ep, item.system.range, range,
+          clash.formula, `${die}+${Number(power) + 2}`); // en el clash se suma el rank
+      }
+    }
+  }
+  const outfits = { armoredVariant: ["1d12+1", "1d12+1", 6], swiftVariant: ["1d10+1", "1d14+1", 6], strategic: ["1d10+1", "1d12+1", 8], scrappy: ["1d10+1", "1d12+1", 8] };
+  for (const id of Object.keys(FORMS.outfit)) {
+    const [block, evade, ep] = outfits[id] ?? ["1d10+1", "1d12+1", 6];
+    const item = make("outfit", { outfitProperty: "none" }, { outfit: id });
+    const actor = owner(item);
+    const mods = actor.system.attributes.easyEffectsMods;
+    check(`outfit/${id}`, item.system.blockDiceComputed, block, item.system.evadeDiceComputed, evade, item.system.epMax, ep,
+      buildDefenseDiceParts(actor, "block").formula, block, buildDefenseDiceParts(actor, "evade").formula, evade,
+      reduceStatusStandardBudget(2, 2, actor.system.attributes.reduceStatus?.misc), id === "reassuring" ? 12 : 8);
+  }
+
+  // Reacciones: el sistema ya da una por usar una sola arma de una mano; el maximo compensa la diferencia.
+  const max = (...items) => owner(...items).system.attributes.reactions.max;
+  const revolver = () => weapon("ranged", { hand: "revolver1h" });
+  const semi = () => weapon("ranged", { hand: "semiAuto1h" });
+  const sword = (extra) => weapon("melee", {}, extra);
+  check("reacciones", max(sword()), 1, max(sword(), sword()), 1, max(revolver()), 0, max(revolver(), sword()), 2, max(revolver(), sword({ handProperty: "off2h" })), 0,
+    max(revolver(), sword({ equipped: false })), 0, max(revolver(), revolver()), 1, max(semi()), 0, max(semi(), semi()), 2, max(semi(), sword()), 1,
+    max(weapon("melee", { hand: "damned1h" })), 1, max(weapon("melee", { hand: "innate" })), 0, max(weapon("melee", { hand: "innate" }), sword()), 2);
+
+  // Volver a una forma oficial, cambiar el tipo de arma y preparar los datos dos veces no deja bonos sueltos.
+  const heavy = weapon("melee", { form: "heavy" });
+  heavy.prepareData(); heavy.prepareData();
+  check("repetir calculos", heavy.system.offensiveDiceComputed, "1d14+1");
+  const changed = weapon("melee", { form: "heavy" });
+  changed.system.formProperty = changed._source.system.formProperty = "medium";
+  owner(changed);
+  check("forma oficial manda", changed.system.offensiveDiceComputed, "1d12+1", forms.chosen(changed, "form"), null);
+  const ranged = weapon("ranged", {});
+  ranged.flags[MOD].forms.form = "heavy";
+  owner(ranged);
+  check("tipo de arma", ranged.system.offensiveDiceComputed, "1d10+1");
+  const back = forms.selectionUpdate("form", "hybrid");
+  check("quitar", back["system.formProperty"], "hybrid", back[`flags.${MOD}.forms.form`], null);
+  const both = weapon("melee", { form: "heavy", hand: "innate" });
+  owner(both);
+  check("combinadas", both.system.offensiveDiceComputed, "1d14", handOccupancy(both), 0);
+  return `Formas de equipo: ${Object.values(FORMS).reduce((n, list) => n + Object.keys(list).length, 0)} formas, ${cases} casos correctos`;
+}
+
+/** Marked For Vengeance: combates simulados con el codigo del modulo. */
+async function testVengeance(failures) {
+  const dir = fs.mkdtempSync(path.join(require("os").tmpdir(), "pmttrpg-boi-"));
+  const file = path.join(dir, "boi.mjs");
+  fs.copyFileSync(path.resolve(__dirname, "..", "scripts", "boi.js"), file);
+  const { MARK, createVengeance } = await import(pathToFileURL(file).href);
+  fs.rmSync(dir, { recursive: true, force: true });
+  class Fighter extends FakeActor {
+    constructor(id, augment) { super(); this.uuid = `Actor.${id}`; this.augment = augment; }
+    get items() { return this.augment ? [{ type: "augment", system: this.augment }] : []; }
+    async setFlag(scope, key, value) { (this.flags[scope] ??= {})[key] = value; }
+    async unsetFlag(scope, key) { delete this.flags[scope][key]; }
+    async applyDamage(amount, options) {
+      const pool = options.pool ?? "hp";
+      super.applyDamage(amount, { op: options.op, pool });
+      return { changes: [{ pool, delta: options.op === "heal" ? -amount : amount }], isHealing: options.op === "heal" };
+    }
+    async undoDamage() {}
+  }
+  const holder = { active: true, effects: [{ name: "Marked For Vengeance", mode: "positive" }] };
+  const setup = (augment = holder) => {
+    const said = [];
+    const actors = { boss: new Fighter("boss"), minion: new Fighter("minion"), hero: new Fighter("hero", augment), ally: new Fighter("ally"), ally2: new Fighter("ally2") };
+    const combat = { id: "c", round: 1, started: true, combatants: Object.entries(actors).map(([name, actor]) => ({ name, actor, isDefeated: false, token: { disposition: /boss|minion/.test(name) ? -1 : 1 } })) };
+    const vengeance = createVengeance("m", { announce: async (c, total) => said.push(`${c.name} ${total}`) });
+    class Patched extends Fighter {}
+    vengeance.patch(Patched, () => [combat]);
+    for (const actor of Object.values(actors)) Object.setPrototypeOf(actor, Patched.prototype);
+    const marked = () => Object.keys(actors).filter((n) => actors[n].getStatusStacks(MARK) > 0).join();
+    const next = async () => { combat.round++; await vengeance.newRound(combat); return marked(); };
+    const hit = (from, to, amount, options = {}) => actors[to].applyDamage(amount, { attacker: actors[from], ...options });
+    return { actors, combat, vengeance, said, marked, next, hit };
+  };
+  let cases = 0;
+  const check = (label, ...pairs) => { cases++; compare(failures, `Vengeance's Mark, ${label}`, pairs); };
+
+  let f = setup();
+  await f.vengeance.newRound(f.combat);
+  check("ronda 1", f.marked(), "");
+  await f.hit("minion", "ally", 5); await f.hit("minion", "ally2", 4); await f.hit("boss", "ally", 8);
+  check("suma entre aliados", await f.next(), "minion", f.said.join(), "minion 9");
+  await f.hit("boss", "ally", 3);
+  check("cambia de objetivo, una sola marca", await f.next(), "boss");
+  check("sin daño se queda", await f.next(), "boss", f.said.length, 2);
+  await f.vengeance.finish(f.combat);
+  check("fin del combate", f.marked(), "", f.actors.ally.flags.m.vengeance, undefined);
+
+  f = setup();
+  await f.hit("boss", "hero", 30); await f.hit("ally2", "ally", 20); await f.hit("boss", "ally", 9, { pool: "st" }); await f.hit("boss", "ally", 9, { op: "heal" });
+  await f.actors.ally.applyDamage(9, {});
+  await f.hit("minion", "ally", 1);
+  check("no cuenta al portador, fuego amigo, ST, curacion ni daño sin autor", await f.next(), "minion");
+
+  f = setup();
+  await f.hit("boss", "ally", 9); await f.hit("minion", "ally", 5);
+  await f.actors.ally.undoDamage({ changes: [{ pool: "hp", delta: 9 }] });
+  check("golpe revertido", await f.next(), "minion");
+
+  f = setup();
+  await f.hit("boss", "ally", 9, { attacker: undefined, attackerUuid: "Actor.boss" }); await f.hit("minion", "ally", 5);
+  check("atacante por uuid", await f.next(), "boss");
+  await f.vengeance.passOn(f.combat);
+  check("vivo no pasa", f.marked(), "boss");
+  f.actors.boss.system.attributes.hp.value = 0;
+  await f.vengeance.passOn(f.combat);
+  check("al caer pasa al siguiente", f.marked(), "minion");
+
+  f = setup();
+  await f.hit("boss", "ally", 5); await f.hit("minion", "ally", 5);
+  f.actors.minion.setStatusStacks(MARK, 1);
+  check("empate", await f.next(), "minion", f.said.length, 0);
+
+  for (const augment of [null, { ...holder, active: false }]) {
+    f = setup(augment);
+    await f.hit("boss", "ally", 9);
+    check("sin el efecto activo", await f.next(), "", f.actors.ally.flags.m, undefined);
+  }
+  return `Vengeance's Mark: ${cases} casos correctos`;
+}
+
+/** scripts/boi.js con personajes simulados: clash, bursts, skills usadas y Shin. */
+async function loadScripts() {
+  const dir = fs.mkdtempSync(path.join(require("os").tmpdir(), "pmttrpg-scripts-"));
+  const url = pathToFileURL(systemDir.replace(/[\\/]$/, "")).href;
+  for (const f of fs.readdirSync(path.resolve(__dirname, "..", "scripts"))) {
+    fs.writeFileSync(path.join(dir, f), fs.readFileSync(path.resolve(__dirname, "..", "scripts", f), "utf8").replaceAll("../../../systems/projectmoonttrpg", url));
+  }
+  fs.writeFileSync(path.join(dir, "package.json"), '{ "type": "module" }');
+  return { dir, load: (f) => import(pathToFileURL(path.join(dir, f)).href), clean: () => fs.rmSync(dir, { recursive: true, force: true }) };
+}
+
+class Holder extends FakeActor {
+  constructor(id, sheet = {}, kit = []) {
+    super(sheet);
+    this.uuid = `Actor.${id}`;
+    this.name = id;
+    this.kit = kit.map(([type, effects, extra = {}], i) => Object.assign(makeItem(`${type} ${i}`, type, this), {
+      id: `${id}-${i}`, uuid: `Item.${id}-${i}`, system: { active: true, ...extra, effects: Object.entries(effects).map(([name, n]) => ({ name, stack: Math.abs(n), mode: n < 0 ? "negative" : "positive" })) } }));
+  }
+  get items() { return [...(this.kit ?? []), ...super.items]; }
+  skill(n = 0) { return this.kit.filter((i) => i.type === "skill")[n]; }
+  async setFlag(scope, key, value) { (this.flags[scope] ??= {})[key] = value; }
+  async unsetFlag(scope, key) { delete this.flags[scope][key]; }
+}
+
+/** Lo que main.js le pasa a cada homebrew, sin Foundry. */
+function fakeTools({ dice = [], answers = [], combat = { round: 1 }, all = [], gaps = {}, boi = false } = {}) {
+  const log = { pushes: [], said: [], asked: [], procs: [], used: [] };
+  const flags = new Map();
+  const of = (doc) => flags.get(doc) ?? flags.set(doc, {}).get(doc);
+  return {
+    log, of,
+    run: async (actor, op, d) => {
+      if (op === "addStatusStacks" || op === "addPendingStatusStacks" || op === "removeStatusStacks") return actor[op](d.statusName, d.amount);
+      if (op === "applyDamage") return actor.applyDamage(d.amount, d.options);
+      if (op === "recoverPool") return actor.applyDamage(d.amount, { op: "heal", pool: d.noun });
+      if (op === "applyRuntimeResource") { const pool = { action: ["actions", "value"], reaction: ["reactions", "value"], movement: ["squares", "value"], tempHp: ["hp", "temp"], tempSt: ["st", "temp"] }[d.nounId]; actor.system.attributes[pool[0]][pool[1]] += d.mode === "remove" ? -d.amount : d.amount; return null; }
+      if (op === "applyActorUpdate") return actor.update(d.update);
+      throw new Error(`op ${op}`);
+    },
+    flag: (doc, key) => of(doc)[key],
+    mark: async (doc, { set = {}, unset = [] }) => { Object.assign(of(doc), set); for (const key of unset) delete of(doc)[key]; },
+    choose: async (actor, prompt) => { log.asked.push(prompt); return answers.shift() ?? null; },
+    round: () => combat.round, roll: async () => dice.shift() ?? 1, say: async (actor, text) => { log.said.push(text); },
+    push: async (order) => { log.pushes.push(order); return order.stay ? { moved: 0, unspent: order.squares, rolled: 9 } : { moved: Math.min(2, order.squares), unspent: Math.max(0, order.squares - 2), rolled: order.squares > 2 ? 5 : 0 }; },
+    sideOf: (actor) => (/^malo/.test(actor.name) ? -1 : 1), tokenOf: () => null,
+    alliesOf: (actor) => all.filter((a) => a !== actor && /^malo/.test(a.name) === /^malo/.test(actor.name)),
+    fighters: () => all, combatOf: () => combat, distance: (a, b) => gaps[a.name] ?? gaps[b.name] ?? 1, isTurnOf: () => true, hasActed: () => false,
+    isOn: (id) => id === "boi" && boi, proc: async (order) => { log.procs.push(order); }, payAction: async () => true, useItem: async (order) => { log.used.push(order); },
+    reduceBudget: () => 4,
+  };
+}
+
+async function testBoi(failures, { load }) {
+  const { createBoi } = await load("boi.js");
+  let cases = 0;
+  const check = (label, ...pairs) => { cases++; compare(failures, `boi.js, ${label}`, pairs); };
+  const fight = (a, b, options = {}) => {
+    const sys = fakeTools(options);
+    const boi = createBoi("m", sys);
+    const payload = { attacker: a, defender: b, attackerSkill: a.skill() ?? null, defenderSkill: b.skill() ?? null, retaliationType: "counter", clash: { bonuses: { attacker: {}, defender: {} } } };
+    const start = async () => { await boi.hooks.clashStarted({ ...payload, side: "attacker" }); await boi.hooks.clashStarted({ ...payload, side: "defender" }); };
+    const end = (winner = a) => boi.hooks.clashResolved({ ...payload, winner });
+    const tilt = (amount) => boi.hooks.burstTriggered({ statusName: "Tilted", burstee: b, attacker: a, burst: { amount } });
+    return { sys, boi, payload, start, end, tilt, bonus: payload.clash.bonuses };
+  };
+
+  let a = new Holder("bueno", { statuses: { Mang: 2 } }, [["skill", {}]]); let b = new Holder("malo");
+  let f = fight(a, b);
+  await f.start(); check("Mang suma al dado", f.bonus.attacker.attackPower, 4, f.bonus.defender.attackPower, undefined);
+  await f.end(); check("Mang al ganar", v(b, "hp"), 44, v(b, "st"), 24, v(a, "sp"), 0, a.statuses.Mang, 0);
+  a = new Holder("bueno", { statuses: { Mang: 2, Shin: 1 } }, [["skill", {}]]); b = new Holder("malo"); f = fight(a, b);
+  await f.start(); await f.end(b); check("Mang con Shin al perder", v(b, "hp"), 50, v(a, "sp"), 10);
+  a = new Holder("bueno", { statuses: { Mang: 2, Shin: 1 } }, [["skill", {}]]); f = fight(a, b); f.sys.of(a).shinCareless = 1;
+  await f.start(); await f.end(b); check("Mang con Careless", v(a, "sp"), 0);
+  a = new Holder("bueno", { statuses: { Mang: 2 } }); f = fight(a, b);
+  await f.start(); await f.end(); check("Mang sin skill se guarda", a.statuses.Mang, 2, f.bonus.attacker.attackPower, undefined);
+
+  a = new Holder("bueno"); b = new Holder("malo"); f = fight(a, b, { combat: { round: 3 } }); f.sys.of(b).bindingChains = 3;
+  await f.start(); check("Binding Chains", f.bonus.defender.blockPower, -2, f.sys.of(b).bindingChains, undefined);
+  f.sys.of(b).bindingChains = 2; f.bonus.defender = {};
+  await f.start(); check("Binding Chains vencido", f.bonus.defender.blockPower, undefined);
+
+  const skilled = (effects, sheet, foe) => { a = new Holder("bueno", sheet, [["skill", effects]]); b = foe ?? new Holder("malo"); f = fight(a, b); };
+  skilled({ "Tilted+": 2 }); await f.start(); b.addPendingStatusStacks("Tilted", 1); await f.end();
+  check("Tilted+", b.next.Tilted, 3, a.next.Tilted, undefined);
+  skilled({ "Tilted+": 2 }); await f.start(); await f.end(); check("Tilted+ sin Tilted", b.next.Tilted, undefined);
+
+  skilled({ "Tilted Reversal": 1 }, { hp: 20 }); await f.start(); await f.tilt(4); check("Tilted Reversal", v(a, "hp"), 22, f.sys.log.pushes[0].squares, 4);
+  skilled({ "Tilted Shatter": 1 }); await f.start(); await f.tilt(4); check("Tilted Shatter", f.sys.log.pushes[0].stay, true);
+  skilled({ "Tilted Icebreaker": 1 }); await f.start(); await f.tilt(4); check("Tilted Icebreaker", b.statuses.Frostbite, 5);
+  skilled({ "Tilted Tower": 1 }); await f.start(); await f.tilt(2); check("Tilted Tower", b.statuses.Ruin, 3, b.statuses.Devastation, 1);
+  skilled({ "Tilted Tower": 1 }); await f.start(); await f.tilt(1); check("Tilted Tower con 1", b.statuses.Ruin, undefined);
+  skilled({ "Tilted Crater": 1 }, {}, new Holder("malo", { statuses: { Tremor: 4 } })); await f.start(); await f.tilt(4); check("Tilted Crater", v(b, "st"), 29);
+  skilled({ "Tilted Psychopomp": 1, "Tilted Shatter": 1 }); await f.start(); await f.tilt(5); check("Tilted Psychopomp", b.statuses.Tilted, 2);
+  skilled({}, {}, new Holder("malo", {}, [["augment", { "Tilted Resistance": 3 }]])); await f.start(); await f.tilt(4); check("Tilted Resistance", f.sys.log.pushes[0].squares, 1);
+
+  skilled({ "Force+": 2 }); await f.start();
+  const force = (focus, binds, procName = "Force") => f.boi.hooks.procTriggered({ procName, focus, proccer: a, target: b, proc: { name: procName, binds } });
+  await force(b, { squares: 3 }); await force(b, { squares: 3 }); await force(a, { squares: 1, hurt: 0 });
+  check("Force+ una vez por objetivo", f.sys.log.pushes.map((p) => p.squares).join(), "5,3,3", f.sys.log.pushes[2].from, b, f.sys.log.pushes[2].damage, false);
+  await force(b, { squares: 2 }, "Pull"); check("Pull", f.sys.log.pushes[3].pull, true);
+
+  skilled({}, {}, new Holder("malo", { statuses: { Burn: 5, Bleed: 15 } }));
+  await f.boi.hooks.procTriggered({ procName: "Electric Justice", focus: a, proccer: a, target: b, proc: { binds: {} } });
+  check("Electric Justice", a.statuses.Charge, 12);
+
+  a = new Holder("bueno", { light: 1, pru: 1 }, [["skill", {}, { lightCost: 2 }], ["skill", {}], ["augment", { Unlock: 1 }]]);
+  f = fight(a, b);
+  const use = async (n) => { await f.boi.hooks.skillUseStart({ actor: a, skillItem: a.skill(n) }); await f.boi.hooks.skillUseEnd({ actor: a, skillItem: a.skill(n) }); };
+  await use(0); await use(0); check("skills distintas", f.sys.of(a).uniqueSkills, 1, f.sys.of(a).skillsUsed, 2, v(a, "light"), 1);
+  await use(1); check("Unlock", v(a, "light"), 4, f.sys.of(a).unlockUsed, 1);
+  a.system.attributes.light.value = 0; f.sys.of(a).nextSkillDiscount = 1; f.sys.of(a).mangNext = 3;
+  await use(0); check("descuento y Pre-Mang", v(a, "light"), 1, a.statuses.Mang, 2, f.sys.of(a).nextSkillDiscount, undefined);
+  await f.boi.hooks.combatStart({ actor: a }); check("combate nuevo", f.sys.of(a).uniqueSkills, undefined, f.sys.of(a).skillCount, 2);
+  f.sys.of(a.skill()).singletonUsed = 1; await f.boi.lightRecovered(a); check("Singleton", f.sys.of(a.skill()).singletonUsed, undefined);
+
+  for (const [die, left] of [[2, 0], [5, 6], [8, 5]]) {
+    a = new Holder("bueno", { statuses: { Haste: 3 } }, [["augment", { Multiply: 1 }]]);
+    f = fight(a, b, { dice: [die], answers: ["roll", "roll"] });
+    await f.boi.hooks.statusGained({ actor: a, statusName: "Haste", amount: 3 }); await f.boi.hooks.statusGained({ actor: a, statusName: "Haste", amount: 3 });
+    check(`Multiply ${die}`, a.statuses.Haste, left, f.sys.log.asked.length, 1);
+  }
+
+  a = new Holder("bueno"); f = fight(a, b); f.sys.of(a).engravedHatred = 1;
+  await f.boi.damageTaken(a, { changes: [{ pool: "hp", delta: 6 }, { pool: "st", delta: 9 }] }, { fromAttack: true });
+  await f.boi.damageTaken(a, { changes: [{ pool: "hp", delta: 10 }] }, { fromAttack: true });
+  await f.boi.damageTaken(a, { changes: [{ pool: "hp", delta: 30 }] }, {});
+  check("Engraved Hatred", a.statuses.Poise, 10);
+
+  // Shin
+  const shin = (effects, sheet = {}, others = []) => {
+    a = new Holder("bueno", sheet, [["augment", { "Shin (心)": 1, ...effects }]]);
+    const combat = { id: "c", round: 1, started: true, combatants: [a, ...others].map((actor) => ({ actor, isDefeated: false })) };
+    const { shin: api } = createBoi("m", f.sys = fakeTools({ combat }));
+    return { api, combat, round: async () => { await api.newRound(combat); combat.round++; return a.statuses.Shin ?? 0; } };
+  };
+  let g = shin({}, { sp: 5 }); check("Shin con 5 SP", await g.round(), 1);
+  a.system.attributes.sp.value = 12; check("Shin se pierde", await g.round(), 0);
+  a.addStatusStacks("Shin", 1); check("Shin puesto a mano se queda", await g.round(), 1);
+  g = shin({ Potential: -1 }, { sp: 0 }); check("Potential", await g.round(), 0);
+  g = shin({ "Memory of that Day": 1 }, { sp: 0, hp: 30 }); check("Memory reemplaza la base", await g.round(), 0);
+  a.system.attributes.hp.value = 24; check("Memory of that Day", await g.round(), 1);
+  g = shin({ "Bleeding Heart": 1, "Golden Fumes": 1 }, { statuses: { Bleed: 9, Smoke: 9 } }); check("sin Limitless, 1", await g.round(), 1);
+  g = shin({ "Bleeding Heart": 1, "Golden Fumes": 1, Limitless: 1 }, { statuses: { Bleed: 9, Smoke: 9 } }); check("Limitless", await g.round(), 2);
+  a.setStatusStacks("Smoke", 3); await g.api.check(g.combat); check("Limitless pierde uno", a.statuses.Shin, 1);
+  g = shin({ "Passionate Heart": 1 }, { statuses: { Burn: 9 } }); f.sys.of(a.kit[0]).shinType = 2; check("tipo elegido", await g.round(), 0);
+  g = shin({ "A Star Will Fall": 1 }, { rank: 2 }, [new Holder("malo", { rank: 3 })]); check("A Star Will Fall", await g.round(), 1);
+  g = shin({ "Remembrance Spirit": 1 }, {}, [new Holder("bueno2", { hp: 0 })]); check("Remembrance Spirit", await g.round(), 1);
+  g = shin({ "Undomitable Spirit": 1 }, { st: 0, statuses: { Staggered: 1 } });
+  await g.api.statusCreated(a, "Staggered", g.combat); check("Undomitable Spirit", v(a, "st"), 30, a.statuses.Staggered, 0, a.statuses.Shin, 1);
+  g.combat.round = 2; await g.api.newRound(g.combat); check("dura la ronda siguiente", a.statuses.Shin, 1);
+  g.combat.round = 3; await g.api.newRound(g.combat); check("despues se va", a.statuses.Shin, 0);
+  a.setStatusStacks("Staggered", 1); await g.api.statusCreated(a, "Staggered", g.combat); check("una vez por combate", a.statuses.Staggered, 1);
+  g = shin({ "Unstoppable Spirit": 1 }, { sp: 0, statuses: { "Panic [Flight]": 1 } });
+  await g.api.statusCreated(a, "Panic [Flight]", g.combat); check("Unstoppable Spirit", v(a, "sp"), 20, a.statuses["Panic [Flight]"], 0);
+  await g.api.finish(g.combat); check("fin del combate", a.statuses.Shin, 0, a.flags.m.shin, undefined);
+  return `boi.js: ${cases} casos correctos`;
+}
+
+async function testOverclaw(failures, { load }) {
+  const { createOverclaw } = await load("overclaw.js");
+  let cases = 0;
+  const check = (label, ...pairs) => { cases++; compare(failures, `overclaw.js, ${label}`, pairs); };
+  const none = new Holder("nadie");
+  /** Pelea de "bueno" contra "malo". extra: lo que cambia del aviso del clash. */
+  const fight = (a, b, { extra = {}, others = [], ...options } = {}) => {
+    const sys = fakeTools({ all: [a, b, ...others], ...options });
+    const claw = createOverclaw("m", sys);
+    const find = (who, type) => who.kit.find((i) => i.type === type) ?? null;
+    for (const one of [a, b, ...others]) for (const item of one.kit) if (item.type !== "skill") item.system.equipped = true;
+    let payload;
+    const turn = () => { payload = { attacker: a, defender: b, attackerItem: find(a, "weapon"), defenderItem: find(b, "weapon"), attackerSkill: find(a, "skill"), defenderSkill: find(b, "skill"),
+      attackerAmmo: null, defenderAmmo: null, retaliationType: "counter", ...extra, clash: { bonuses: { attacker: {}, defender: {} }, ...extra.clash } }; };
+    turn();
+    return {
+      sys, claw, get bonus() { return payload.clash.bonuses; },
+      start: async () => { turn(); await claw.hooks.clashStarted({ ...payload, side: "attacker" }); await claw.hooks.clashStarted({ ...payload, side: "defender" }); },
+      end: (winner = a) => claw.hooks.clashResolved({ ...payload, winner }),
+      proc: (procName, focus, binds = {}, proccer = a) => claw.hooks.procTriggered({ procName, focus, proccer, proc: { name: procName, binds }, target: b }),
+      hit: (who, amount, options, requested = amount) => claw.damageTaken(who, { changes: [{ pool: options.pool ?? "hp", delta: -amount }] }, options, requested),
+      combat: sys.combatOf(),
+    };
+  };
+  const pair = (kit = [], sheet = {}, foeKit = [], foeSheet = {}) => [new Holder("bueno", sheet, kit), new Holder("malo", foeSheet, foeKit)];
+  const gun = (effects = {}) => ["weapon", effects, { weaponType: "ranged", range: 5 }];
+
+  // Ammo
+  let [a, b] = pair([gun()], { statuses: { Ammo: 3 } }); let f = fight(a, b);
+  await f.start(); check("Ammo paga el tiro", a.statuses.Ammo, 2, f.bonus.attacker.advantage, 1, f.claw.facts(a).ammo, 1, f.claw.facts(a).ammoCombat, 1);
+  [a, b] = pair([gun()]); f = fight(a, b);
+  await f.start(); check("sin Ammo queda en seco", f.bonus.attacker.advantage, undefined, f.claw.facts(a).ammo, 0);
+  [a, b] = pair([gun()], { statuses: { Ammo: 3 } }); f = fight(a, b, { extra: { attackerAmmo: {} } });
+  await f.start(); check("con municion no gasta Ammo", a.statuses.Ammo, 3, f.claw.facts(a).ammo, 1);
+  [a, b] = pair([gun({ "[M] Recoil": 2 })], { statuses: { Ammo: 2 } }); f = fight(a, b);
+  await f.start(); check("Recoil con lo que queda", f.bonus.attacker.attackPower, 1, a.statuses.Ammo, 0);
+  [a, b] = pair([["weapon", { "[M] Kickback": -2 }]], { statuses: { Ammo: 1 } }); f = fight(a, b);
+  await f.start(); check("Kickback negativo", f.bonus.attacker.attackMax, -1, a.statuses.Ammo, 0);
+  [a, b] = pair([gun({ "[R] Burst Fire": 2 })], { statuses: { Ammo: 9 } }); f = fight(a, b);
+  await f.start(); await f.end(); check("Burst Fire", v(b, "hp"), 46, v(b, "st"), 26, a.statuses.Ammo, 6);
+  [a, b] = pair([gun({ "[R] Energy Cells": 1 })], { statuses: { Charge: 5 } }); f = fight(a, b);
+  await f.start(); check("Energy Cells", a.statuses.Charge, 3, f.claw.facts(a).ammo, 1);
+  [a, b] = pair([gun({ "[R] Smoke Cartridges [Variant]": 1 })], { statuses: { Smoke: 5 } }); f = fight(a, b);
+  await f.start(); check("Smoke Cartridges", a.statuses.Smoke, 3, b.statuses.Smoke, 2);
+  [a, b] = pair([gun({ "[R] Focus Fire [Variant]": 1 })], { statuses: { Poise: 5 } }); f = fight(a, b);
+  await f.start(); check("Focus Fire", a.statuses.Poise, 3);
+  [a, b] = pair([gun({ "[R] Coagulated Bullets [Variant]": 1 })], { statuses: { Bloodfeast: 1 } }, [], { statuses: { Bloodfeast: 4 } }); f = fight(a, b);
+  await f.start(); check("Coagulated Bullets usa la reserva de todos", a.statuses.Bloodfeast, 0, b.statuses.Bloodfeast, 2);
+  [a, b] = pair([gun(), ["augment", { "Trigger Happy": -1 }]], { statuses: { Ammo: 5 } }); f = fight(a, b);
+  await f.start(); check("Trigger Happy", a.statuses.Ammo, 3, f.claw.facts(a).ammo, 1);
+  [a, b] = pair([gun(), ["skill", { "[Ammo] Unload Magazine": 2, "[Ammo] Concentrated Fire": 2, "[Ammo] Accuracy by Volume": 3, "[Ammo] Efficient Recycling": 1, Resupply: 1 }]], { statuses: { Ammo: 5 } }); f = fight(a, b);
+  await f.start(); check("skills de Ammo", f.bonus.attacker.attackPower, 2, f.bonus.attacker.attackMax, 3, a.statuses.Charge, 3, a.statuses.Ammo, 2);
+  await f.end(); check("Unload Magazine y Resupply", v(b, "hp"), 46, a.statuses.Ammo, 5);
+
+  // Ammo al empezar el combate
+  const loaded = async (kit, had = 0, later = 0) => {
+    [a, b] = pair(kit, { statuses: { Ammo: had } }); f = fight(a, b); f.claw.combatBegins({ combatants: [{ actor: a }] });
+    if (later) a.addStatusStacks("Ammo", later);
+    await f.claw.hooks.combatStart({ actor: a }); return a.statuses.Ammo;
+  };
+  check("Ammo inicial sin cargador", await loaded([gun()]), 1); check("Ammo inicial de Cylinder", await loaded([gun({ "[Ammo] Cylinder": 1 })]), 6);
+  check("Ammo inicial de Internal Magazine", await loaded([gun({ "[R] Internal Magazine": 2 })]), 10);
+  check("Ammo inicial de dos armas", await loaded([gun({ "[Ammo] Cylinder": 1 }), gun({ "[R] Big Bore": 3 })]), 8);
+  check("Ammo que sobro", await loaded([gun({ "[Ammo] Cylinder": 1 })], 4), 6); check("Ammo Reserves se suma aparte", await loaded([gun({ "[Ammo] Cylinder": 1 })], 4, 8), 14);
+  check("Ammo inicial con otro recurso", await loaded([gun({ "[Ammo] Cylinder": 1, "[R] Energy Cells": 1 })]), 0); check("Ammo inicial cuerpo a cuerpo", await loaded([["weapon", {}]]), 0);
+  check("Ammo inicial de Ballistic", await loaded([["weapon", { "[M] Ballistic (Variant)": 1 }]]), 6);
+
+  // Combo
+  const combos = async (kit, wins, sheet = {}) => { [a, b] = pair([["weapon", {}], ...kit], { statuses: { Combo: 2 }, ...sheet }); f = fight(a, b); for (const won of wins) { await f.start(); await f.end(won ? a : b); } return a.statuses.Combo; };
+  check("Combo sube", await combos([], [1]), 3); check("Combo baja", await combos([], [0]), 1);
+  check("Combo hasta 3 por ronda", await combos([], [1, 1, 1, 1]), 5);
+  check("Win By Losing", await combos([["augment", { "Win By Losing": 1 }]], [0]), 3);
+  check("Persistence", await combos([["skill", { Persistence: 1 }]], [0]), 2);
+  check("Steady Defence", await combos([["outfit", { "Steady Defence": 1 }]], [0]), 2);
+  check("Pummeling Momentum", await combos([["skill", { "Pummeling Momentum": 2 }]], [1, 1]), 5);
+
+  // Bloodfeast
+  [a, b] = pair([["augment", { "Blood Replenisher": 1 }]], { statuses: { Bloodfeast: 9 } }); f = fight(a, b);
+  await f.proc("Drink", a, { amount: 8 }); check("Drink y Blood Replenisher", a.statuses.Bloodfeast, 3, f.claw.facts(a).bloodMeals, 1);
+  check("Drink sin reserva", await f.proc("Drink", a, { amount: 8 }), false, a.statuses.Bloodfeast, 3);
+  [a, b] = pair([["augment", { "Lone Kindred": 1 }]]); f = fight(a, b);
+  await f.claw.hooks.statusGained({ actor: a, statusName: "Bloodfeast", amount: 6 }); check("Lone Kindred", a.statuses.Bloodfeast, 3);
+  const hungry = async (name, sheet, foe = {}) => { [a, b] = pair(name ? [["augment", { [name]: 1 }]] : [], sheet, [], foe); f = fight(a, b); await f.start(); return f.claw.facts(a).hunger; };
+  check("Scorchfield", await hungry("Scorchfield", {}, { statuses: { Burn: 5 } }), 1);
+  check("Frozen Blood", await hungry("Frozen Blood", { statuses: { Frostbite: 3 } }), 0);
+  check("Primal Bloodthirst", await hungry("Primal Bloodthirst", { statuses: { Frenzy: 4 } }), 1);
+  check("Terror And Starvation", await hungry("Terror And Starvation", { statuses: { Terror: 1 } }, { statuses: { Terror: 2 } }), 2);
+  await hungry("Electrified Pool", {}); await f.hit(b, 2, { source: "Shock" }); check("Electrified Pool", f.claw.facts(a).hunger, 2);
+  await hungry(null, {}); await f.hit(b, 3, { source: "Bleed" }); check("Hunger comun", f.claw.facts(a).hunger, 1);
+  await f.end(); check("se olvida al terminar el clash", f.claw.facts(a).hunger, 0);
+
+  // Dano y curacion
+  const burnt = async (augments, amount, options, requested, sheet = {}) => { [a, b] = pair([["augment", augments]], sheet); f = fight(a, b); await f.start(); await f.hit(a, amount, options, requested); return a; };
+  check("Restorative Warmth", v(await burnt({ "Restorative Warmth": 1 }, 4, { source: "Burn" }, 7, { hp: 20 }), "hp"), 23);
+  check("Restorative Cold", v(await burnt({ "Restorative Cold": 1 }, 4, { source: "Frostbite" }, 6, { st: 20 }), "st"), 22);
+  check("Restorative Conviction", v(await burnt({ "Restorative Conviction": 1 }, 1, { source: "Frenzy", pool: "sp" }, 9, { sp: 10 }), "sp"), 15);
+  check("Cauterized Wound", (await burnt({ "Cauterized Wound": 1 }, 4, { source: "Burn" }, 7)).statuses["Healing Efficiency"], 3);
+  check("Hysteric Flesh", v(await burnt({ "Hysteric Flesh": 1 }, 0, { source: "Frenzy", pool: "sp" }, 5, { st: 20 }), "st"), 25);
+  check("Hysteric Flesh con dano", v(await burnt({ "Hysteric Flesh": 1 }, 1, { source: "Frenzy", pool: "sp" }, 5, { st: 20 }), "st"), 20);
+  check("Afterburn", (await burnt({ Afterburn: 1 }, 7, { source: "Burn" })).statuses.Smoke, 3);
+  check("Blood is Fuel", (await burnt({ "Blood is Fuel": 1 }, 7, { source: "Bleed" })).statuses.Charge, 3);
+  check("Blood is Fuel (Variant)", (await burnt({ "Blood is Fuel (Variant)": 1 }, 7, { source: "Bleed" })).statuses.Charge, 2);
+  await burnt({ "Useless!": 2 }, 0, { fromAttack: true, attacker: "Actor.malo" }, 5); check("Useless!", b.statuses.Terror, 2, a.statuses.Terror, undefined);
+  check("Useless! negativo", (await burnt({ "Useless!": -2 }, 3, { fromAttack: true }, 5)).statuses.Terror, 2);
+  const seen = async (name, source, gaps = {}, amount = 4) => { [a, b] = pair([["augment", { [name]: 2 }]]); f = fight(a, b, { gaps }); await f.start(); await f.hit(b, amount, { source }); return a.statuses; };
+  check("Volt Absorber", (await seen("Volt Absorber", "Shock")).Charge, 6); check("Volt Absorber lejos", (await seen("Volt Absorber", "Shock", { malo: 4 })).Charge, undefined);
+  check("Blood is Fixed", (await seen("Blood is Fixed", "Bleed")).Charge, 2);
+  check("Endless Spring", (await seen("Endless Spring of Blood", "Bleed")).Bloodfeast, 2); check("Endless Spring con poco", (await seen("Endless Spring of Blood", "Bleed", {}, 1)).Bloodfeast, undefined);
+  check("Your Pain Fuels Us", (await seen("Your Pain Fuels Us", "Terror")).Charge, 2);
+  check("Power Vacuum", (await seen("Power Vacuum", "Critical", {}, 9)).Charge, 9);
+  await seen("Open Arteries", "Devastation", {}, 11); check("Open Arteries", b.statuses.Bleed, 8);
+  [a, b] = pair([["augment", { Paramedic: 1 }]]); const friend = new Holder("bueno2"); f = fight(a, b, { others: [friend] });
+  for (let i = 0; i < 2; i++) await f.hit(friend, 3, { fromAttack: true }); check("Paramedic", a.statuses["Healing Efficiency"], 2);
+  [a, b] = pair([], { statuses: { Style: 5 } }); f = fight(a, b);
+  await f.hit(a, 3, { fromAttack: true, attacker: "Actor.malo" }); check("Style pasa a quien pega", a.statuses.Style, 0, b.statuses.Style, 2);
+  [a, b] = pair([["augment", { "Kinetic Dynamo": 1, "Electroshock Therapy": 1, "Steam Engine": 1 }]]); f = fight(a, b);
+  await f.claw.hooks.statusGained({ actor: a, statusName: "Tremor", amount: 5 }); check("Kinetic Dynamo", a.statuses.Charge, 2);
+  await f.claw.hooks.statusGained({ actor: a, statusName: "Healing Inefficiency", amount: 5 }); check("Electroshock Therapy", a.statuses.Charge, 7);
+  await f.claw.hooks.statusLost({ actor: a, statusName: "Smoke", amount: 5 }); check("Steam Engine", a.statuses.Charge, 9);
+
+  const cure = async (kit, { sheet = {}, to = "ally", amount = 5, answers = ["use8"], stacks = 8, ...options } = {}) => {
+    [a, b] = pair(kit, { statuses: { "Healing Efficiency": stacks }, ...sheet }); const ally = new Holder("bueno2", { hp: 10, statuses: options.bad ? { "Healing Inefficiency": options.bad } : {} });
+    f = fight(a, b, { others: [ally], answers }); await f.start();
+    const target = to === "ally" ? ally : a;
+    return { ally, amount: await f.claw.beforeHeal(target, amount, { op: "heal", pool: "hp", healer: a }) };
+  };
+  const skill = (effects) => [["skill", effects]];
+  let g = await cure([]); check("Healing Efficiency", g.amount, 13, a.statuses["Healing Efficiency"], 0);
+  g = await cure([], { answers: ["keep"] }); check("Healing Efficiency guardada", g.amount, 5, a.statuses["Healing Efficiency"], 8);
+  g = await cure([["augment", { "Long-term Treatment": 1 }]], { answers: ["use4"] }); check("Long-term Treatment", g.amount, 9, a.statuses["Healing Efficiency"], 4);
+  g = await cure([["augment", { "Flesh Behemoth": 1 }]], { stacks: 10, answers: ["use10"] }); check("Flesh Behemoth", g.amount, 15, a.statuses.Frenzy, 2);
+  g = await cure(skill({ "Hex Reconstruction": 2 })); check("Hex Reconstruction", g.amount, 17, g.ally.statuses.Ruin, 2);
+  g = await cure(skill({ "I Will Put You Back Together": 1 }), { sheet: { statuses: { Terror: 3, "Healing Efficiency": 8 } } }); check("I Will Put You Back Together", g.amount, 16, g.ally.next.Terror, 3);
+  g = await cure(skill({ Kritzkrieg: 1 })); check("Kritzkrieg", g.ally.statuses.Critical, 2);
+  g = await cure(skill({ Vaccinator: 1 }), { answers: ["use8", "slash"] }); check("Vaccinator", g.ally.statuses["Slash Protection"], 4);
+  g = await cure(skill({ "Strength Stimulants": 2, "Endurance Stimulants": -1 })); check("Stimulants", g.ally.next.Strength, 2, g.ally.next.Disarm, 1);
+  g = await cure(skill({ "Personal Trainer": 1 })); check("Personal Trainer", g.amount, 0, v(g.ally, "st"), 30);
+  g = await cure(skill({ "Übercharge": 1 })); check("Übercharge", g.amount, 0, g.ally.next.Protection, 4, g.ally.next["Stagger Protection"], 4);
+  g = await cure(skill({ Overheal: 1 })); check("Overheal", g.amount, 0, temp(g.ally, "hp"), 13);
+  g = await cure(skill({ Therapist: 1 })); check("Therapist", g.amount, 0);
+  g = await cure(skill({ Incision: -2 })); check("Incision", g.ally.statuses.Bleed, 2);
+  g = await cure(skill({ "Plagued Doctor": 1 }), { sheet: { statuses: { Poison: 6, "Healing Efficiency": 8 } } }); check("Plagued Doctor", g.amount, 13, g.ally.statuses.Poison, 3);
+  g = await cure(skill({ Sedative: 1, "Muscle Decay": 2, "Bone Decay": 1, "Smelling Salts": 1 }), { stacks: 0, bad: 8 });
+  check("Healing Inefficiency", g.ally.next.Bind, 1, g.ally.next.Feeble, 2, g.ally.next.Disarm, 1, g.ally.next.Haste, 1);
+  g = await cure(skill({ "Emetogenic Medication": 1 }), { stacks: 0, bad: 8 }); check("Emetogenic Medication", v(g.ally, "st"), 26, g.ally.statuses["Healing Inefficiency"], 0);
+  g = await cure(skill({ "Psychedelic Drug": 1 }), { stacks: 0, bad: 8 }); check("Psychedelic Drug", v(g.ally, "sp"), 18);
+  g = await cure([["augment", { "Flesh Decay": 1, Reclaim: 1 }]], { stacks: 0, bad: 8, sheet: { hp: 20 } }); check("Flesh Decay y Reclaim", g.ally.statuses.Fragile, 4, v(a, "hp"), 22);
+  g = await cure([["augment", { Triage: 1 }]], { to: "self", amount: 2, sheet: { statuses: { "Healing Inefficiency": 8 } } }); check("Triage", v(g.ally, "hp"), 13);
+  g = await cure([["augment", { "Healing Inefficiency Resistance": 3 }]], { to: "self", amount: 5, sheet: { statuses: { "Healing Inefficiency": 8 } } }); check("Healing Inefficiency Resistance", g.amount, 8);
+
+  // Rhythm, Prescript y lo que queda del clash
+  [a, b] = pair([], { statuses: { Rhythm: 2 } }, [], { statuses: { Rhythm: 2 } });
+  const listener = new Holder("bueno2", { hp: 20, st: 20, sp: 10 }, [["augment", { "Rhythmic Entrainment - Heart": 1, "Rhythmic Entrainment - Muscles": 1, "Rhythmic Entrainment - Mind": 1 }]]);
+  f = fight(a, b, { others: [listener] }); await f.start();
+  check("Rhythmic Entrainment", v(listener, "hp"), 22, v(listener, "st"), 22, v(listener, "sp"), 11, f.claw.facts(a).resonance, 1, f.claw.facts(a).resonances, 1);
+  [a, b] = pair([["skill", {}], ["augment", { "Prescript Taker": 1 }], ["outfit", { "Prescript-Woven Fabric": 1 }]]); f = fight(a, b, { dice: [1] });
+  f.combat.combatants = [a, b].map((actor) => ({ actor })); await f.claw.gm.newRound(f.combat);
+  check("Prescript Taker elige", a.statuses.Prescript, 1, f.claw.facts(b).prescript, 1);
+  await f.start(); check("Prescript cumplido", a.statuses.Unlock, 1, a.statuses.Prescript, 2, temp(a, "hp"), 4);
+  await f.start(); check("Prescript una vez por ronda", a.statuses.Unlock, 1);
+  f.combat.round = 2; await f.claw.gm.newRound(f.combat); check("cumplido, sin castigo", a.statuses["Karmic Consequence"], undefined);
+  f.combat.round = 3; await f.claw.gm.newRound(f.combat); check("no cumplido", a.statuses["Karmic Consequence"], 1);
+  [a, b] = pair([["skill", {}], ["augment", { "Feedback Loop": 1, "Commander’s Mark": 1 }]], {}, [], { statuses: { "Mark [Analysis]": 1 } }); f = fight(a, b);
+  await f.start(); await f.claw.hooks.statusLost({ actor: a, statusName: "Charge", amount: 8 }); await f.end(); check("Feedback Loop y Commander's Mark", a.statuses.Charge, 4, a.statuses.Poise, 1);
+
+  // Lodge
+  const tool = Object.assign(makeItem("Clavo", "tool", none), { system: { effects: [{ name: "Lodge" }, { name: "[Lodge] Inflict Burn", stack: 2 }, { name: "[Lodge] Regen HP", stack: 1 }] } });
+  [a, b] = pair([["weapon", {}]], {}, [], { hp: 20 }); f = fight(a, b, { extra: { appliedTool: tool } }); f.combat.combatants = [{ actor: b }];
+  await f.start(); await f.end(); check("Lodge", b.statuses.Lodge, 1, b.statuses.Burn, 2, v(b, "hp"), 21);
+  for (const round of [2, 3, 4]) { f.combat.round = round; await f.claw.gm.newRound(f.combat); } check("Lodge dura 3 rondas mas", b.statuses.Lodge, 0, b.statuses.Burn, 8);
+  await f.end(b); check("Lodge no se clava al perder", b.statuses.Lodge, 0);
+  [a, b] = pair([["weapon", { Truestrike: 1 }]]); f = fight(a, b, { extra: { appliedTool: tool } }); await f.start(); await f.end(b); check("Truestrike", b.statuses.Lodge, 1);
+  [a, b] = pair([["weapon", {}], ["skill", { "Spiteful Retribution": 1 }]]); f = fight(a, b, { extra: { appliedTool: tool } }); await f.start(); await f.end(b); check("Spiteful Retribution", b.statuses.Lodge, 1);
+  [a, b] = pair([["weapon", {}]], {}, [["outfit", { "Thick Plates": 1 }]]); f = fight(a, b, { extra: { appliedTool: tool } });
+  await f.start(); await f.end(); check("Thick Plates", b.statuses.Lodge, undefined); await f.start(); await f.end(); check("Thick Plates solo la primera", b.statuses.Lodge, 1);
+  [a, b] = pair([["weapon", {}]], {}, [["outfit", { "Tearaway Fabric": -1 }]]); f = fight(a, b, { extra: { appliedTool: tool } });
+  await f.start(); await f.end(); check("Tearaway Fabric", b.statuses.Burn, 4);
+  const bullet = Object.assign(makeItem("Bala", "tool", none), { system: { effects: [{ name: "Lodged Bullets" }, { name: "[Lodge] Inflict Burn", stack: 2 }] } });
+  [a, b] = pair([gun()]); f = fight(a, b, { extra: { appliedTool: bullet, attackerAmmo: {} } }); f.combat.combatants = [{ actor: b }];
+  await f.start(); await f.end(); check("Lodged Bullets esperan", b.statuses.Lodge, 1, b.statuses.Burn, undefined);
+  f.combat.round = 2; await f.claw.gm.newRound(f.combat); check("Lodged Bullets actuan", b.statuses.Burn, 2);
+
+  // Procs que piden los scripts
+  const crowd = (options = {}) => { [a, b] = pair([["augment", { "Best Choice": 1 }]], { hp: 20, statuses: { Frenzy: 6, "Healing Efficiency": 2 } }); const near = new Holder("malo2"); const ally = new Holder("bueno2", { statuses: { Rhythm: 1, "Healing Efficiency": 3 } }); const last = new Holder("bueno3"); f = fight(a, b, { others: [near, ally, last], ...options }); return { near, ally, last }; };
+  let c = crowd({ gaps: { malo2: 5 } }); await f.proc("Area", b, { range: 2, foes: 1, center: 1, Burn: 3 }); check("Area por distancia", b.statuses.Burn, 3, c.near.statuses.Burn, undefined, c.ally.statuses.Burn, undefined);
+  c = crowd(); await f.proc("Area", a, { range: 9, friends: 1, pick: 2, without: 1, Rhythm: 1 }); check("Area sin quienes ya lo tienen", c.last.statuses.Rhythm, 1, c.ally.statuses.Rhythm, 1);
+  c = crowd({ answers: ["pick1"] }); await f.proc("Area", a, { range: 9, foes: 1, pick: 1, Bind: 2, nextRound: 1 }); check("Area elige", b.next.Bind, undefined, c.near.next.Bind, 2);
+  c = crowd({ answers: ["pick1"] }); await f.proc("Pool", a, { Healing_Efficiency: 1 }); check("Heroes Never Die", c.last.statuses["Healing Efficiency"], 5, a.statuses["Healing Efficiency"], 0, c.ally.statuses["Healing Efficiency"], 0);
+  c = crowd({ answers: ["pick0"] }); await f.proc("SpreadTruth", a, { amount: 1 }); check("Spread Truth", a.statuses.Frenzy, 2, b.next.Frenzy, 4);
+  c = crowd(); await f.start(); await f.proc("Discard", a, { amount: 2 }); check("Discard y Best Choice", v(a, "hp"), 28, f.claw.facts(a).discarded, 2);
+  await f.proc("Force", b, { squares: 3, hurt: 0 }); check("Force", f.sys.log.pushes[0].squares, 3, f.sys.log.pushes[0].damage, false, f.sys.log.pushes[0].from === a, true);
+  c = crowd({ boi: true }); await f.start(); await f.proc("Force", b, { squares: 3 }); check("Force con Boi's activo lo hace boi.js", f.sys.log.pushes.length, 0);
+  c = crowd(); f.claw.hooks.tokenMoved({ actor: a, moved: { squares: 4 } }); check("casillas recorridas", f.claw.facts(a).moved, 4);
+  f.combat.round = 2; check("casillas de la ronda anterior", f.claw.facts(a).moved, 0, f.claw.facts(a).movedLast, 4);
+
+  // La defensa elegida se sabe antes de los scripts de [On Clash Start]
+  [a, b] = pair(); f = fight(a, b); const early = { bonuses: { attacker: {}, defender: {} } };
+  f.claw.hooks.actorAction({ actor: a, clash: early, attacker: a, defender: b, kind: "attack" }); check("todavia sin defensa", f.claw.facts(a).guarded, 0, f.claw.facts(a).attacking, 1);
+  f.claw.hooks.actorAction({ actor: b, clash: early, attacker: a, defender: b, kind: "evade" }); check("defensa declarada", f.claw.facts(a).guarded, 1, f.claw.facts(b).reactingWith, "evade", f.claw.facts(b).attacking, 0);
+
+  // Action Skills
+  [a, b] = pair([["skill", { "[AS] Rally": 1 }, { lightCost: 2 }]], { light: 3 }); f = fight(a, b, { answers: ["use"] }); a.kit[0].actor = a;
+  check("Action Skill", await f.claw.useActionSkill(a.kit[0], [b]), true, v(a, "light"), 1, f.sys.log.used.length, 1);
+  check("Action Skill sin Light", await f.claw.useActionSkill(a.kit[0], [b]), false, f.sys.log.used.length, 1);
+  return `overclaw.js: ${cases} casos correctos`;
+}
+
+async function testMaxo(failures, { load }) {
+  const { createMaxo } = await load("maxo.js");
+  let cases = 0;
+  const check = (label, ...pairs) => { cases++; compare(failures, `maxo.js, ${label}`, pairs); };
+  const make = (effects, sheet = {}, inCombat = true) => {
+    const a = new Holder("bueno", sheet, [["augment", effects]]);
+    const b = new Holder("malo");
+    const [item] = a.kit; item.actor = a; item.system.active = false;
+    a.system.attributes.reactions.max = 2;
+    const combat = inCombat ? { round: 1, combatants: [{ actor: a, initiative: 7 }, { actor: b, initiative: 3 }] } : null;
+    const sys = { ...fakeTools({ all: [a, b], combat: combat ?? { round: 0 } }), combatOf: () => combat, setActive: async (one, on) => { one.system.active = on; } };
+    return { a, b, item, sys, maxo: createMaxo("m", sys) };
+  };
+  let m = make({}, { statuses: { Haste: 2, Bind: 1 } }); check("velocidad", m.maxo.facts(m.a).speed, 8, m.maxo.facts(m.b).speed, 3);
+  m = make({ "Reaction Cost": -1, "Action Cost": -1, "Sanity Cost": -2 });
+  check("alcanza para todo", m.maxo.denied(m.item), null);
+  await m.maxo.pay(m.item); check("cobra todo", m.a.system.attributes.reactions.value, 1, m.a.system.attributes.actions.value, 0, v(m.a, "sp"), 10);
+  check("ya no alcanza", !!m.maxo.denied(m.item), true);
+  m = make({ "Reaction Cost": -9 }, {}, false); await m.maxo.pay(m.item); check("fuera de combate no cobra", m.maxo.denied(m.item), null, m.a.system.attributes.reactions.value, 2);
+  m = make({ "Sanity Drain": -3 }, { sp: 5 }); check("Sanity Drain", !!m.maxo.denied(m.item), true);
+  const allowed = (effects, hp) => { m = make(effects, { hp }); return m.maxo.denied(m.item) === null; };
+  check("Health Threshold", allowed({ "Health Threshold": -2 }, 30), true, allowed({ "Health Threshold": -2 }, 31), false);
+  check("Reverse Threshold", allowed({ "Reverse Threshold": -2 }, 21), true, allowed({ "Reverse Threshold": -2 }, 20), false);
+  m.item.system.active = true; await m.maxo.healthChanged(m.a); check("justo en el limite sigue", m.item.system.active, true);
+  m.a.system.attributes.hp.value = 19; await m.maxo.healthChanged(m.a); check("por debajo se apaga", m.item.system.active, false);
+  m = make({ "Delay Activation": -1 }); check("Delay Activation espera", m.maxo.delays(m.item), true, m.maxo.denied(m.item), null);
+  await m.maxo.pay(m.item); check("pierde las Reactions", m.a.system.attributes.reactions.value, 0, m.item.system.active, false, !!m.maxo.denied(m.item), true);
+  await m.maxo.hooks.startOfTurn({ actor: m.a }); check("se activa el turno siguiente", m.item.system.active, true, m.maxo.delays(m.item), false);
+  await m.maxo.pay(m.item); check("no se cobra dos veces", m.sys.flag(m.item, "ready"), undefined);
+
+  const applied = async (effects, flags, during) => {
+    m = make(effects); m.item.system.active = true; Object.assign(m.sys.of(m.item), flags);
+    const payload = { clash: {}, attacker: m.a, defender: m.b };
+    m.maxo.hooks.clashStarted({ ...payload, side: "attacker" }); m.maxo.hooks.clashStarted({ ...payload, side: "defender" });
+    during(m); await m.maxo.hooks.clashResolved(payload); return m;
+  };
+  await applied({ "Potency+": 2 }, { potency: 1 }, ({ b }) => b.addStatusStacks("Burn", 1)); check("Potency+", m.b.statuses.Burn, 3);
+  await applied({ "Potency+": 2 }, { potency: 5 }, ({ b }) => b.addPendingStatusStacks("Tremor", 1)); check("Potency+ para la ronda siguiente", m.b.next.Tremor, 3, m.b.statuses.Tremor, undefined);
+  await applied({ "Potency+": 2 }, { potency: 1 }, ({ b }) => b.addStatusStacks("Bleed", 1)); check("Potency+ con otro estado", m.b.statuses.Burn, undefined, m.b.statuses.Bleed, 1);
+  await applied({ "Intensity+": 1 }, { intensity: 1 }, ({ a, maxo }) => { a.addStatusStacks("Charge", 4); maxo.hooks.statusGained({ actor: a, statusName: "Charge", amount: 4 }); a.removeStatusStacks("Charge", 4); }); check("Intensity+ ya gastado", m.a.statuses.Charge, 1);
+  return `maxo.js: ${cases} casos correctos`;
+}
+
+/** Partial Manifestation y Partial Distortion: lo que hace maxo.js. */
+async function testPartials(failures, { load }) {
+  const { createMaxo } = await load("maxo.js");
+  const names = JSON.parse(fs.readFileSync(path.join(SRC, "maxo", "items.json"), "utf8")).map((i) => i.name);
+  let cases = 0;
+  const check = (label, ...pairs) => { cases++; compare(failures, `Partial, ${label}`, pairs); };
+  const make = (answer) => {
+    const a = new Holder("bueno", { statuses: { "Partial Distortion": 1 } });
+    const b = new Holder("malo");
+    const sys = {
+      ...fakeTools({ answers: [answer], all: [a, b] }),
+      async createMystery(actor, name, { temporary }) {
+        if (!names.includes(name)) return null;
+        const kind = { Block: "block", Evade: "evade" }[name.split(": ")[1]];
+        const item = Object.assign(makeItem(name, kind ? "skill" : "weapon", actor), { uuid: `Item.${name}`, flags: { m: { temporary } }, system: { skillType: kind, equipped: !kind } });
+        actor.kit.push(item);
+        return item;
+      },
+      updateItem: (item, changes) => item.update(changes), deleteItem: async (item) => { item.parent.kit = item.parent.kit.filter((i) => i !== item); },
+    };
+    const maxo = createMaxo("m", sys);
+    return { a, b, sys, maxo, ask: () => maxo.hooks.procTriggered({ procName: "Awakened", proccer: a, focus: a }), round: () => maxo.newRound({ combatants: [{ actor: a }, { actor: b }] }) };
+  };
+  for (const kind of ["melee", "ranged", "mass", "block", "evade"]) { const p = make(kind); await p.ask(); check(`crea ${kind}`, p.a.kit.length, 1); }
+  let p = make(null); await p.ask(); check("sin elegir no crea nada", p.a.kit.length, 0);
+  p = make("melee"); await p.ask(); let [item] = p.a.kit;
+  await p.maxo.hooks.clashResolved({ clash: {}, attacker: p.a, defender: p.b, winner: p.a, attackerItem: p.b }); await p.round();
+  check("otro ataque no lo gasta", p.a.kit.length, 1, item.system.equipped, true);
+  await p.maxo.hooks.clashResolved({ clash: {}, attacker: p.a, defender: p.b, winner: p.a, attackerItem: item });
+  check("al usarlo queda gastado", p.sys.flag(item, "spent"), 1, item.system.equipped, false, p.a.kit.length, 1);
+  await p.round(); check("se borra la ronda siguiente", p.a.kit.length, 0);
+  for (const [won, spent] of [[true, undefined], [false, 1]]) {
+    p = make("evade"); await p.ask(); [item] = p.a.kit;
+    await p.maxo.hooks.clashResolved({ clash: { defenderSkill: item }, attacker: p.b, defender: p.a, winner: won ? p.a : p.b });
+    check(`Evade ${won ? "ganado se recicla" : "perdido se gasta"}`, p.sys.flag(item, "spent"), spent);
+    await p.round(); check("hasta el final de la ronda", p.a.kit.length, 0);
+  }
+  p = make("block"); await p.ask(); await p.maxo.hooks.combatEnd({ actor: p.a }); check("se borra al terminar el combate", p.a.kit.length, 0);
+  p.a.statuses["Panic [Flight]"] = 1; p.b.statuses["Panic [Flight]"] = 1;
+  await p.maxo.statusCreated(p.a, "Panic [Flight]"); await p.maxo.statusCreated(p.b, "Panic [Flight]");
+  check("Partial Distortion ignora el Panic", p.a.statuses["Panic [Flight]"], 0, p.b.statuses["Panic [Flight]"], 1);
+  return `Partial Manifestation y Distortion: ${cases} casos correctos`;
+}
+
+/** sections.js: acceso, Rank de Shin y puntos. Las pestañas necesitan una pantalla y no se prueban aca. */
+async function testSections(failures, { load }) {
+  const { createSections, shardCost } = await load("sections.js");
+  const { computeEffectSummary } = await import(pathToFileURL(path.join(systemDir, "module", "effects", "effect-summary.js")).href);
+  let cases = 0;
+  const check = (label, ...pairs) => { cases++; compare(failures, `sections.js, ${label}`, pairs); };
+  const off = new Set();
+  const closed = [];
+  const spent = new Set();
+  const sys = { isOn: (id) => !off.has(id), isGM: () => true, rankOf: (a) => a.system.attributes.rank.value, spent: (i) => spent.has(i), warn() {}, closed: async (a, section) => { closed.push(section); } };
+  const sections = createSections("m", sys);
+  let count = 0;
+  const add = (actor, type, { effects = [], system = {}, flags = {}, source } = {}) => {
+    const item = Object.assign(makeItem(`${type} ${count}`, type, actor), { id: `i${count++}`, actor, flags: { m: flags }, _stats: { compendiumSource: source }, system: { rank: 2, epBase: 8, epMax: 8, effects, easyEffects: "[On Use]", ...system } });
+    actor.kit.push(item);
+    return item;
+  };
+  const make = (type = "character", rank = 2) => {
+    const actor = Object.assign(new Holder("bueno", { rank }), { type });
+    actor.updateEmbeddedDocuments = async (_, list) => { for (const { _id, ...changes } of list) await actor.kit.find((i) => i.id === _id).update(changes); };
+    return actor;
+  };
+  const shin = { effects: [{ name: "Shin (心)", cost: 8, stack: 1, mode: "positive" }] };
+  const mystery = { effects: [{ name: "Retaliate", effectUuid: "Compendium.m.maxo-effects.Item.x" }] };
+  const calc = (item) => { sections.applyToItem(item, { computeEffectSummary }); return item.system; };
+
+  let a = make(); const plain = add(a, "augment"); const old = add(a, "augment", shin);
+  check("reconoce el Shin de antes", sections.kindOf(old).section, "shin", sections.kindOf(plain), null, sections.enabled(a, "shin"), true, sections.enabled(a, "ego"), false);
+  check("conserva su Rank", sections.shinRank(a), 2, calc(old).epMax, 8);
+  await sections.setAccess(a, "shin", true); check("al habilitar lo guarda", a.flags.m.shinRank, 2);
+  a = make(); check("reconoce un Mystery por sus efectos", sections.kindOf(add(a, "augment", mystery)).mystery, "manifested", sections.enabled(a, "ego"), true);
+  check("reconoce una plantilla", sections.kindOf(add(a, "weapon", { source: "Compendium.m.maxo-items.Item.x" })).mystery, "awakened", sections.kindOf(add(a, "skill", { source: "Compendium.m.maxo-items.Item.x" })).mystery, "awakened");
+  check("se puede dejar en Normal", sections.kindOf(add(a, "augment", { ...mystery, flags: { section: "none" } })), null);
+  check("los enemigos no cambian", sections.kindOf(add(make("npc"), "augment", mystery)), null);
+  off.add("maxoAmr"); check("con el homebrew apagado no hay seccion", sections.enabled(a, "ego"), false, calc(a.kit[0]).epMax, 8); off.clear();
+
+  a = make(); await sections.setAccess(a, "shin", true);
+  check("empieza sin Shin", sections.shinRank(a), -1, a.flags.m.shinRank, -1, sections.enabled(a, "shin"), true);
+  const mine = add(a, "augment", shin);
+  check("costos de la tabla", [0, 1, 2, 3, 4, 5].map(shardCost).join(), "6,12,18,24,30,36");
+  a.flags.m.egoShards = 5; check("sin Shards no sube", !!await sections.raise(a), true, sections.shinRank(a), -1, sections.shards(a), 5);
+  a.flags.m.egoShards = 127; const points = [];
+  for (let i = 0; i < 6; i++) { await sections.raise(a); points.push(calc(mine).epMax); }
+  check("sube y descuenta", points.join(), "0,4,8,12,16,20", sections.shards(a), 1, mine.system.rank, 5);
+  a.flags.m.egoShards = 99; check("no pasa de 5", !!await sections.raise(a), true, sections.shinRank(a), 5, sections.shards(a), 99);
+
+  for (const rank of [0, 1, 5]) {
+    a = make("character", rank);
+    const ego = (type, kind) => calc(add(a, type, { system: { rank }, flags: { section: "ego", mystery: kind } }));
+    check(`puntos en Rank ${rank}`, ego("augment", "manifested").epMax, rank * 2 + 4, ego("skill", "awakened").epMax, (rank + 3) * 2, ego("weapon", "permanent").epMax, rank * 4 + 4, ego("tool", "permanent").epMax, rank * 4);
+  }
+  check("un Awakened no gasta Light", calc(add(a, "skill", { system: { lightCost: 1 }, flags: { section: "ego", mystery: "awakened" } })).lightCost, 0);
+
+  a = make(); const [aug, gun, skill] = [add(a, "augment", { ...mystery, system: { active: true } }), add(a, "weapon", { system: { equipped: true }, flags: { section: "ego" } }), add(a, "skill", { system: { skillType: "attack" }, flags: { section: "ego" } })];
+  const other = add(a, "weapon", { system: { equipped: true } });
+  await sections.setAccess(a, "ego", false);
+  check("quitar apaga y no borra", aug.system.active, false, gun.system.equipped, false, other.system.equipped, true, a.kit.length, 4, sections.enabled(a, "ego"), false, closed.join(), "ego");
+  check("no se puede prender ni equipar", !!sections.updateDenied(aug, { system: { active: true } }, true), true, !!sections.updateDenied(gun, { system: { equipped: true } }, true), true, sections.updateDenied(other, { system: { equipped: true } }, false), null);
+  check("no se ofrece ni corre", calc(skill).skillType, "locked", skill.system.easyEffects, "");
+  const save = { system: { easyEffects: "", skillType: "locked" } }; sections.updateDenied(skill, save, true); check("no guarda lo vaciado", Object.keys(save.system).length, 0);
+  await sections.setAccess(a, "ego", true); check("al volver esta todo, apagado", sections.enabled(a, "ego"), true, aug.system.active, false, sections.updateDenied(aug, { system: { active: true } }, false), null);
+
+  a = make(); check("un jugador no se da acceso", !!sections.createDenied({ type: "augment", system: shin }, a, false), true, sections.createDenied({ type: "augment", system: shin }, a, true), null, !!sections.updateDenied(add(a, "augment"), { system: shin }, false), true);
+  await sections.created(add(a, "augment", shin)); check("si lo agrega el GM se habilita", a.flags.m.access.shin, true, a.flags.m.shinRank, -1);
+  const once = add(a, "weapon", { flags: { section: "ego", temporary: true } });
+  check("el de un solo uso no habilita la seccion", sections.enabled(a, "ego"), false, sections.createDenied(once, a, false), null, sections.idle(once), false);
+  spent.add(once); check("ya usado no se equipa", !!sections.updateDenied(once, { system: { equipped: true } }, true), true);
+  return `sections.js: ${cases} casos correctos`;
+}
+
+/** regen.js: el Regen HP y el Regen ST oficiales, con el interprete real del sistema. */
+async function testRegen(failures, { load }, { parse, execute }) {
+  const { payRegen } = await load("regen.js");
+  const [a, b] = [new Holder("bueno", { hp: 20, st: 10 }), new Holder("malo", { hp: 20 })];
+  const clash = { bonuses: { attacker: {}, defender: {} } };
+  const context = { self: a, target: b, attacker: a, defender: b, item: makeItem("Skill", "skill", a), clash };
+  await execute(parse("[Clash Win with Attack]\nregen hp 4;\nregen st 3;"), "Clash Win", { ...context, clashStance: "attack" });
+  compare(failures, "regen.js, el sistema solo lo anota", [v(a, "hp"), 20, clash.bonuses.attacker.regenHP, 4]);
+  const sys = fakeTools();
+  const seen = [];
+  const run = sys.run;
+  sys.run = (actor, op, d) => { seen.push(sys.of(actor).healFromRegenHP); return run(actor, op, d); };
+  await payRegen(sys, { clash, attacker: a, defender: b }, () => true);
+  await payRegen(sys, { clash, attacker: a, defender: b }, () => true);
+  compare(failures, "regen.js, se cura una sola vez", [v(a, "hp"), 24, v(a, "st"), 13, v(b, "hp"), 20, seen.join(), "1,", sys.of(a).healFromRegenHP, undefined]);
+  // Los homebrews que mira main.js tienen que ser los que registra.
+  const main = fs.readFileSync(path.resolve(__dirname, "..", "scripts", "main.js"), "utf8");
+  const ids = [...main.matchAll(/^    id: "(\w+)"/gm)].map((m) => m[1]);
+  for (const [, id] of main.matchAll(/(?:isOn|listen)\("(\w+)"/g)) if (!ids.includes(id)) failures.push(`main.js: "${id}" no es un homebrew registrado`);
+}
+
+/** Prender un Mystery de punta a punta: los avisos de main.js y el cobro de Reactions del propio sistema. */
+async function testMysteryCost(failures, hooks) {
+  const old = globalThis.game;
+  const actor = new Holder("bueno", {}, [["augment", { "Reaction Cost": -1 }]]);
+  const [item] = actor.kit;
+  Object.assign(item, { actor, type: "augment", getFlag: () => undefined });
+  item.system.active = false;
+  const reactions = actor.system.attributes.reactions;
+  Object.assign(reactions, { value: 2, max: 2 });
+  actor.isOwner = true;
+  actor.update = async (changes) => {
+    for (const [key, value] of Object.entries(changes)) if (key === "system.attributes.reactions.value") reactions.value = value;
+    return actor;
+  };
+  const user = { id: "gm", isGM: true, active: true };
+  const fighters = [{ id: "c", actor, actorId: actor.id, getFlag: () => undefined, flags: {} }];
+  const combat = { id: "combat", started: true, round: 1, combatants: fighters };
+  const on = new Set(["maxoAmr"]);
+  const warned = [];
+  const ui = globalThis.ui;
+  globalThis.ui = { notifications: { warn: (text) => warned.push(text) } };
+  globalThis.game = { ...old, user, users: Object.assign([user], { activeGM: user }), combat, combats: { contents: [combat] }, settings: { get: (_, id) => on.has(id) } };
+  const toggle = async () => {
+    const change = { system: { active: true } };
+    if (hooks.get("preUpdateItem").some((fn) => fn(item, change, {}, user.id) === false)) return false;
+    item.system.active = true;
+    for (const fn of hooks.get("updateItem")) fn(item, change, {}, user.id);
+    await new Promise((done) => setTimeout(done, 50));
+    item.system.active = false;
+    return true;
+  };
+  try {
+    compare(failures, "Mystery, Reaction Cost cobra al prenderlo", [await toggle(), true, reactions.value, 1]);
+    await toggle();
+    compare(failures, "Mystery, sin Reactions no se prende", [reactions.value, 0, await toggle(), false, warned.length, 1]);
+  } catch (error) { failures.push(`Mystery de punta a punta: ${error.stack}`); }
+  finally { globalThis.game = old; globalThis.ui = ui; }
+}
+
+/** main.js entero con los modulos reales del sistema: que cargue y que los avisos lleguen a cada archivo. */
+async function testMain(failures, { load }) {
+  const hooks = new Map();
+  const old = globalThis.Hooks;
+  const listen = (name, fn) => { (hooks.get(name) ?? hooks.set(name, []).get(name)).push(fn); };
+  globalThis.Hooks = { on: listen, once: listen, call() {}, callAll: recordHook };
+  try { await load("main.js"); } catch (error) { failures.push(`main.js: ${error.stack}`); } finally { globalThis.Hooks = old; }
+  for (const name of ["init", "ready", "i18nInit", "updateCombat", "preCreateItem", "renderPMTTRPGCharacterSheet", "getHeaderControlsPMTTRPGCharacterSheet", "pmttrpg.clashStarted", "pmttrpg.procTriggered", "pmttrpg.burstTriggered"]) {
+    if (!hooks.has(name)) failures.push(`main.js: no atiende ${name}`);
+  }
+  return { hooks };
+}
+
+async function main() {
+  const load = (file) => import(pathToFileURL(path.join(systemDir, "module", "easy-effects", file)).href);
+  const { parse } = await load("parser.js");
+  const { execute, executeAlwaysActive } = await load("interpreter.js");
+  const { getPersistentFlag, applyEEMetaPatch } = await load("ee-meta.js");
+  const failures = [];
+  const covered = new Set();
+
+  for (const [file, trigger, sheet, extra, check] of CASES) {
+    const [homebrew, slug] = file.split("/");
+    covered.add(file);
+    const ast = parse(fs.readFileSync(path.join(SRC, homebrew, "ee", "status", `${slug}.ee`), "utf8"));
+    const actor = new FakeActor(sheet);
+    const attacker = new FakeActor();
+    const item = makeItem(Object.keys(sheet.statuses)[0], "status", actor);
+    const bag = {};
+    const context = {
+      self: actor, target: attacker, attacker, item, bag, flag: (key) => getPersistentFlag(null, item, key), ...extra,
+      ...(extra.damage ? { damage: { ...extra.damage } } : {}), ...(extra.heal ? { heal: { ...extra.heal } } : {}),
+    };
+    if (extra.clash) context.clash = { bonuses: { attacker: bag, defender: {} } };
+    if (extra.flags) await applyEEMetaPatch(item, { set: extra.flags });
+    const label = `${file} [${trigger}] ${JSON.stringify(sheet)}`;
+    if (!ast.blocks.some((b) => b.trigger === trigger)) { failures.push(`${label}: no existe ese trigger`); continue; }
+    said = [];
+    context.said = () => said.length;
+    globalThis.game.combat = extra.combat ? fightOf(actor) : null;
+    context.counters = () => (game.combat?.combatants[0].flags.projectmoonttrpg.reactionCredits ?? []).filter((c) => c.kindRestriction === "counter").length;
+    const before = errors.length;
+    const { create } = ChatMessage;
+    ChatMessage.getSpeaker ??= () => ({});
+    ChatMessage.create = async (data) => { said.push(data.content); return data; };
+    await execute(ast, trigger, context);
+    ChatMessage.create = create;
+    if (errors.length > before) { failures.push(`${label}: ${errors.slice(before).join("; ")}`); continue; }
+    compare(failures, label, check(actor, context));
+  }
+  globalThis.game.combat = null;
+
+  const all = fs.readdirSync(SRC).flatMap((h) => {
+    const dir = path.join(SRC, h, "ee", "status");
+    return fs.existsSync(dir) ? fs.readdirSync(dir).map((f) => `${h}/${f.slice(0, -3)}`) : [];
+  });
+  for (const file of all) if (!covered.has(file)) failures.push(`${file}: falta un caso de prueba`);
+  const formsSummary = await testForms(failures);
+  const vengeanceSummary = await testVengeance(failures);
+  const scripts = await loadScripts();
+  const boiSummary = `${await testBoi(failures, scripts)}\n${await testOverclaw(failures, scripts)}\n${await testMaxo(failures, scripts)}\n${await testPartials(failures, scripts)}\n${await testSections(failures, scripts)}`;
+  await testRegen(failures, scripts, { parse, execute });
+  const { hooks } = await testMain(failures, scripts);
+  await testMysteryCost(failures, hooks);
+  scripts.clean();
+  const effects = await testEffects({ load, parse, execute, executeAlwaysActive }, failures);
+  if (warnings.length) console.log(`Avisos del sistema:\n- ${[...new Set(warnings)].join("\n- ")}`);
+  if (failures.length) { console.log(`Pruebas fallidas:\n- ${failures.join("\n- ")}`); process.exitCode = 1; return; }
+  console.log(`Estados: ${CASES.length} casos correctos sobre ${all.length} scripts\n${effects}\n${formsSummary}\n${vengeanceSummary}\n${boiSummary}`);
+}
+
+main().catch((error) => { console.log(error.stack); process.exitCode = 1; });

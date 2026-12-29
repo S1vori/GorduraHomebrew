@@ -1,0 +1,3924 @@
+# Scripts escritos a mano para efectos cuyo texto no sigue una forma repetida.
+# "=== tipo/Nombre" abre cada uno; el nombre tiene que coincidir con el del compendio.
+# En un burst, "target" es quien lo sufre: la comparacion de uuid separa el burst propio del ajeno.
+
+=== weapon/[M] Overheated (Variant)
+[On Use]
+gain 2 Burn on self;
+
+[Clash Win]
+inflict (min(self.status.Burn //f 2, 3)) Burn on target;
+
+=== weapon/[M] Chilling (Variant)
+[On Use]
+deal 3 st damage to self;
+
+[Clash Win]
+inflict 3 Frostbite on target;
+
+=== weapon/[M] High Spirited
+[On Critical]
+gain 3 Poise on self;
+
+=== weapon/Offensive Cancel
+[Clash Win with Attack]
+require (clash.reaction) == 0 and (self.status.Combo) >= 4 then deal (self.status.Combo) hp damage after resistances to target and deal (self.status.Combo) st damage after resistances to target;
+
+=== weapon/Combo Extender
+[Always Active]
+range up (min(self.status.Combo //f 2, 2));
+
+=== outfit/Padded Clothing (Variant)
+[Start of Round]
+positive:
+require (round) == 1 then gain (3*N) tempHp;
+negative:
+require (round) == 1 then deal (min(3*N, max(self.hp - 1, 0))) hp damage to self;
+
+=== outfit/Fashionable Threads (Variant)
+[Start of Round]
+require (round) == 1 then gain (3*N) tempSp;
+
+=== outfit/Thorny Wreath
+[Clash Win with Defense]
+require (self.status.Thorns) >= 1 then create dialog "Thorny Wreath: Proc Thorns Burst?":
+  burst as "Burst",
+  skip as "Do not burst"
+  to self;
+
+[On Dialog Answer burst]
+burst Thorns on self;
+
+=== outfit/Bob and Weave
+[Clash Lose]
+require (self.status.Combo) >= 2 then gain (N + self.status.Combo) tempHp;
+
+=== outfit/Stanced
+[Clash Lose with Defense]
+require (self.status.Combo) >= 3 then gain (N + self.status.Combo) tempSt;
+
+=== outfit/Power Through
+[On Taking HP Attack Damage]
+require (self.status.Combo) >= (2+N) then reduce damage by N after resistances;
+
+[On Taking ST Attack Damage]
+require (self.status.Combo) >= (2+N) then reduce damage by N after resistances;
+
+=== augment/Power Through
+[On Taking HP Damage]
+require (self.status.Combo) >= (3+N) then reduce damage by N after resistances;
+
+[On Taking ST Damage]
+require (self.status.Combo) >= (3+N) then reduce damage by N after resistances;
+
+=== augment/Push the Advantage
+[Clash Win with Attack]
+require (self.status.Combo) >= (4+N) then deal (2*N) hp damage after resistances to target;
+
+=== augment/Flash Frenzy
+[Clash Win with Attack]
+positive:
+require (round) == 1 then inflict N Frenzy on target;
+negative:
+require (round) == 1 then gain N Frenzy on self;
+
+[On Taking Frenzy Damage]
+negative:
+require (round) == 1 then increase damage by N;
+
+=== augment/Quick Zap
+[Clash Win with Attack]
+positive:
+require (round) == 1 then inflict N Shock on target;
+negative:
+require (round) == 1 then gain N Shock on self;
+
+[On Taking Shock Damage]
+negative:
+require (round) == 1 then increase damage by N;
+
+=== augment/Quick Terror
+[Clash Win with Attack]
+positive:
+require (round) == 1 then inflict N Terror on target;
+negative:
+require (round) == 1 then gain N Terror on self;
+
+[On Taking Terror Damage]
+negative:
+require (round) == 1 then increase damage by N;
+
+=== augment/Execute
+[On Dealing HP Damage]
+require (damage.beforeValue) > 0 and (damage.afterValue) <= 0 then heal N sp damage on allies;
+
+=== augment/Blooming Thorns
+[On Thorns Burst]
+require (self.uuid) == (target.uuid) then inflict (min(burst.amount //f 6, 10)) Bleed on attacker;
+
+=== skill/Disquiet
+[On Clash Win with Attack]
+proc Frenzy on target;
+
+=== skill/Rattle the Nerves
+[On Clash Win with Attack]
+proc Frenzy on target;
+inflict (target.status.Frenzy) Tremor next round on target;
+
+=== skill/Break the Ice
+[On Clash Win with Attack]
+proc Frostbite on target;
+inflict (target.status.Frostbite) Rupture next round on target;
+
+=== skill/Burn the Candle
+[On Clash Win with Attack]
+proc Burn on target;
+inflict (target.status.Burn) Sinking next round on target;
+
+=== skill/Brain Freeze
+[On Clash RESULT with CHOICE]
+let $before = (target.status.Frostbite);
+proc Frostbite on target;
+inflict ($before - target.status.Frostbite) Sinking on target;
+
+=== skill/Rupture Reversal (Variant 1)
+[On Rupture Burst]
+require (self.uuid) != (target.uuid) then heal (burst.amount) hp damage on self;
+
+=== skill/Rupture Reversal (Variant 2)
+[On Rupture Burst]
+require (self.uuid) != (target.uuid) then heal (burst.amount //f 2) hp damage on self;
+
+=== skill/Before the Tea Cools
+[On Rupture Burst]
+require (self.uuid) != (target.uuid) and (burst.amount) >= (4*N) then gain N Critical on self;
+
+=== skill/Heal Bane
+[On Rupture Burst]
+require (self.uuid) != (target.uuid) and (burst.amount) >= (2*N) then inflict N "Healing Inefficiency" on target;
+
+=== skill/Tremor Reversal (Variant)
+[On Tremor Burst]
+require (self.uuid) != (target.uuid) then heal (burst.amount //f 2) st damage on self;
+
+=== skill/Tremoring Nerves (Variant)
+[On Tremor Burst]
+require (self.uuid) != (target.uuid) and (burst.amount) >= (4*N) then inflict N Feeble next round on target and inflict N Disarm next round on target;
+
+=== skill/Tremor Reverb
+[On Tremor Burst]
+require (self.uuid) != (target.uuid) then deal (burst.amount //f 2) hp damage to target;
+
+=== skill/Reverberation
+[On Tremor Burst]
+require (self.uuid) != (target.uuid) then inflict (burst.amount //f 2) Tremor on target;
+
+=== skill/Sinking Reversal
+[On Sinking Burst]
+require (self.uuid) != (target.uuid) then heal (min(burst.amount, 10)) sp damage on self;
+
+=== skill/Sinking Reverb
+[On Sinking Burst]
+require (self.uuid) != (target.uuid) then inflict (burst.amount //f 2) Tremor next round on target;
+
+=== skill/Bounce Back
+[Clash Lose]
+let $stacks = (self.status.Tremor);
+require ($stacks) >= 1 then burst Tremor on self;
+require ($stacks) >= 2 then gain ($stacks //f 2) Boost next round on self;
+
+=== skill/Inner Turmoil
+[On Clash Start]
+let $stacks = (self.status.Sinking);
+require ($stacks) >= 1 then burst Sinking on self;
+require ($stacks) >= 3 then power up attack ($stacks //f 3) and power up defense ($stacks //f 3);
+
+=== skill/Thorns Boost
+[On Thorns Burst]
+require (self.uuid) == (target.uuid) then deal (burst.amount //f 2) hp damage to attacker;
+
+=== skill/Persistent Thorns
+[On Thorns Burst]
+require (self.uuid) == (target.uuid) then gain (burst.amount //f 2) Thorns on self;
+
+=== skill/Charge - Photosynthesis Generator
+[On Thorns Burst]
+require (self.uuid) == (target.uuid) then gain (burst.amount) Charge on self;
+
+=== skill/Thorns Absorption
+[Clash RESULT with CHOICE]
+let $first = (min(target.status.Thorns, 2*N));
+let $second = (min(target.status.Rupture, 2*N - $first));
+require ($first) >= 1 then lose ($first) Thorns on target;
+require ($second) >= 1 then lose ($second) Rupture on target;
+require ($first + $second) >= 1 then gain ($first + $second) Thorns next round on self;
+
+=== skill/Thorns Conversion
+[Clash RESULT with CHOICE]
+let $first = (min(self.status.Rupture, 2*N));
+let $second = (min(self.status.Thorns, 2*N - $first));
+require ($first) >= 1 then lose ($first) Rupture on self;
+require ($second) >= 1 then lose ($second) Thorns on self;
+require ($first + $second) >= 1 then inflict ($first + $second) Rupture next round on target;
+
+=== skill/Last Breath
+[Clash RESULT with Attack]
+let $stacks = (target.status.Smoke);
+require ($stacks) >= 1 then lose ($stacks) Smoke on target and deal ($stacks) hp damage before resistances to target;
+
+[Clash RESULT with Defense]
+let $stacks = (target.status.Smoke);
+require ($stacks) >= 1 then lose ($stacks) Smoke on target and deal ($stacks) hp damage after resistances to target;
+
+=== skill/Devastation DMG+ (Variant)
+[On DevastatingHit]
+deal (2*N) hp damage to target;
+
+=== skill/Armor Decay (Variant)
+[On DevastatingHit]
+inflict N Disarm next round on target and inflict N Fragile next round on target and inflict N "Stagger Fragile" next round on target;
+
+=== skill/Debilitate (Variant)
+[On DevastatingHit]
+inflict N Paralysis next round on target and inflict N Disarm next round on target;
+
+=== skill/Rot and Ruin
+[On DevastatingHit]
+inflict N "Healing Inefficiency" on target;
+
+=== skill/Harvester's Scythe
+[On Critical]
+gain N "Healing Efficiency" on self;
+
+=== skill/Malpractice
+[Clash Win with CHOICE]
+let $stacks = (self.status."Healing Efficiency");
+require ($stacks) >= 1 then lose ($stacks) "Healing Efficiency" on self;
+require ($stacks) >= 2 then inflict ($stacks //f 2) "Healing Inefficiency" on target;
+
+[Clash Lose with CHOICE]
+let $stacks = (self.status."Healing Efficiency");
+require ($stacks) >= 1 then lose ($stacks) "Healing Efficiency" on self;
+require ($stacks) >= 2 then inflict ($stacks //f 2) "Healing Inefficiency" on target;
+
+=== skill/Aggressive Grafting
+[Clash Win with CHOICE]
+let $stacks = (target.status."Healing Inefficiency");
+require ($stacks) >= 1 then lose ($stacks) "Healing Inefficiency" on target;
+require ($stacks) >= 2 then gain ($stacks //f 2) "Healing Efficiency" on self;
+
+[Clash Lose with CHOICE]
+let $stacks = (target.status."Healing Inefficiency");
+require ($stacks) >= 1 then lose ($stacks) "Healing Inefficiency" on target;
+require ($stacks) >= 2 then gain ($stacks //f 2) "Healing Efficiency" on self;
+
+=== skill/Flow State
+[On Clash Start with Attack]
+require (self.status.Combo) >= 3 then power up attack 1;
+
+=== skill/Critical Art
+[On Clash Start]
+let $stacks = (self.status.Combo);
+require ($stacks) >= 10 then lose ($stacks) Combo on self and power up attack ($stacks //f 2) and power up defense ($stacks //f 2);
+
+=== skill/Go for the Legs
+[Clash Win with CHOICE]
+require (self.status.Combo) >= 2 then inflict N Bind next round on target;
+
+=== skill/Vital Strike
+[Clash Win with Attack]
+require (self.status.Combo) >= 2 then deal (2*N) hp damage after resistances to target;
+
+=== skill/Star Punch
+[Clash Win with Attack]
+require (self.status.Combo) >= 3 then deal (2*N * (1 + clash.reaction)) st damage after resistances to target;
+
+=== skill/Power On
+[On Use]
+set flag "paid-power-on" on item to 0;
+spend N Combo to set flag "paid-power-on" on item to 1;
+
+[Clash Win with Attack]
+require (item.flag."paid-power-on") == 1 then gain N Boost next round on self and gain N "Stagger Boost" next round on self and gain N Strength next round on self;
+
+=== skill/Keep Going
+[On Use]
+set flag "paid-keep-going" on item to 0;
+spend N Combo to set flag "paid-keep-going" on item to 1;
+
+[Clash Win with Attack]
+require (item.flag."paid-keep-going") == 1 then gain N Protection next round on self and gain N "Stagger Protection" next round on self and gain N Endurance next round on self;
+
+# ── Armas ────────────────────────────────────────────────────────────────────
+
+=== weapon/Headhunter
+#? {n:2} | On Clash Start with Attack | {claw:{marked:1}} | {} | c.bag.attackPower, 2
+#? {n:2} | On Clash Start with Attack | {claw:{marked:0}} | {} | c.bag.attackPower, undefined
+[On Clash Start with Attack]
+require (self.claw.marked) == 1 then power up attack N;
+
+=== weapon/Bloodied Amplifier
+#? {n:2} | On Clash Start | {claw:{blood:20}} | {} | c.bag.attackPower, 1
+#? {n:2} | On Clash Start | {claw:{blood:90}} | {} | c.bag.attackPower, 2
+[On Clash Start]
+PU(min(self.claw.blood //f 16, N));
+
+=== weapon/Drenched Blade
+#? {n:2} | On Clash Start | {claw:{blood:9}} | {} | c.bag.attackMax, 1
+[On Clash Start]
+MU(min(self.claw.blood //f 8, N));
+
+=== weapon/Gambit
+#? {n:2} | On Clash Start | {} | {} | c.bag.attackPower, 2 | {die:2}
+#? {n:2} | On Clash Start | {} | {} | c.bag.attackPower, -2 | {die:1}
+[On Clash Start]
+roll 1d2 as gambit;
+require (gambit) == 2 then PU(N);
+require (gambit) == 1 then PD(N);
+
+=== weapon/Gain Fortune || outfit/Gain Fortune
+#? {n:2} | Clash Win with Attack | {} | {} | s.next.Fortune, 2 | {}
+#? {n:2, mode:"negative", choice:"attack"} | Clash Lose with Attack | {} | {} | t.next.Fortune, 2
+[EITHER]
+positive:
+gain N Fortune next round on self;
+negative:
+inflict N Fortune next round on target;
+
+=== weapon/Hunger || outfit/Hunger
+#? {n:2} | Clash Win | {claw:{hunger:1}} | {} | s.statuses.Bloodfeast, 4
+#? {n:2} | Clash Lose | {claw:{hunger:2}} | {} | s.statuses.Bloodfeast, 6
+#? {n:2} | Clash Lose | {claw:{hunger:0}} | {} | s.statuses.Bloodfeast, undefined
+[Clash Win]
+require (self.claw.hunger) >= 1 then gain (2*N + 2*(self.claw.hunger - 1)) Bloodfeast on self;
+
+[Clash Lose]
+require (self.claw.hunger) >= 1 then gain (2*N + 2*(self.claw.hunger - 1)) Bloodfeast on self;
+
+=== weapon/Vein Burst
+#? {n:2} | On Rupture Burst | {} | {} | s.statuses.Bloodfeast, 6 | {burst:{amount:6}}
+#? {n:2} | On Rupture Burst | {} | {} | s.statuses.Bloodfeast, undefined | {burst:{amount:5}}
+[On Rupture Burst]
+require (self.uuid) != (target.uuid) and (burst.amount) >= 6 then gain (3*N) Bloodfeast on self;
+
+=== weapon/Gashing Wound
+#? {n:1} | On Tremor Burst | {} | {} | s.statuses.Bloodfeast, 3 | {burst:{amount:4}}
+[On Tremor Burst]
+require (self.uuid) != (target.uuid) and (burst.amount) >= 4 then gain (3*N) Bloodfeast on self;
+
+=== weapon/Bloody River
+#? {n:1} | On Sinking Burst | {} | {} | s.statuses.Bloodfeast, 3 | {burst:{amount:4}}
+[On Sinking Burst]
+require (self.uuid) != (target.uuid) and (burst.amount) >= 4 then gain (3*N) Bloodfeast on self;
+
+=== weapon/Lacerated Lungs
+#? {n:2} | Clash Win with Attack | {} | {statuses:{Smoke:7}} | s.statuses.Bloodfeast, 4, t.statuses.Smoke, 1
+#? {n:2} | Clash Win with Attack | {} | {statuses:{Smoke:5}} | s.statuses.Bloodfeast, undefined
+[Clash Win with Attack]
+require (target.status.Smoke) >= 6 then lose 6 Smoke on target and gain (2*N) Bloodfeast on self;
+
+=== weapon/Mentally Charged
+#? {n:2, mode:"negative"} | On Use | {} | {} | v(s,'sp'), 18
+[On Use]
+negative:
+deal N sp damage to self;
+
+=== weapon/Brace Up
+#? {n:2} | On Clash Start, Clash Lose, On Dialog Answer brace, On Taking HP Attack Damage | {statuses:{Style:12}} | {} | s.statuses.Style, 6, c.damage.afterDeltaByPool.hp, -2 | {damage:{amount:10,pool:"hp",fromAttack:true}}
+@reduce
+
+[Clash Lose]
+require (self.status.Style) >= 12 then create dialog "Brace Up: reduce the damage?":
+  brace as "Spend 6 Style",
+  braceNo as "Keep it"
+  to self;
+
+[On Dialog Answer brace]
+spend 6 Style to SHIELD(N);
+
+=== weapon/Jackpot
+#? {} | Start of Round, Clash Win, On Dialog Answer jackpot | {statuses:{Style:14}, claw:{natural:7}} | {} | s.statuses.Style, 8, s.system.attributes.actions.value, 2, c.flag('jackpots'), 1
+[Start of Round]
+set flag "jackpots" on item to 0;
+
+[Clash Win]
+require (self.claw.natural) == 7 and (self.status.Style) >= 12 and (item.flag.jackpots) < 2 then create dialog "Jackpot: free attack?":
+  jackpot as "Spend 6 Style",
+  jackpotNo as "Not now"
+  to self;
+
+[Clash Lose]
+require (self.claw.natural) == 7 and (self.status.Style) >= 12 and (item.flag.jackpots) < 2 then create dialog "Jackpot: free attack?":
+  jackpot as "Spend 6 Style",
+  jackpotNo as "Not now"
+  to self;
+
+[On Dialog Answer jackpot]
+spend 6 Style to increase flag "jackpots" on item by 1 and gain 1 Action on self and message "(self.name): one free attack with this weapon, without skills" on self;
+
+=== weapon/The Bite
+#? {} | Clash Win | {claw:{natural:1}} | {} | t.statuses.Terror, 9
+#? {} | Clash Lose | {claw:{natural:8}} | {} | t.statuses.Terror, 3
+[Clash Win]
+require (self.claw.natural) == 1 then inflict 9 Terror on target;
+require (self.claw.natural) == 8 then inflict 3 Terror on target;
+
+[Clash Lose]
+require (self.claw.natural) == 1 then inflict 9 Terror on target;
+require (self.claw.natural) == 8 then inflict 3 Terror on target;
+
+=== weapon/Fury
+#? {} | Start of Round, Clash Win, Clash Win | {statuses:{Frenzy:4}} | {} | v(t,'hp'), 40, s.statuses.Frenzy, 6
+[Start of Round]
+set flag "fury" on item to 0;
+
+[Clash Win]
+let $fury = (min(self.status.Frenzy, 12));
+require ($fury) >= 1 then deal ($fury) hp damage after resistances to target;
+require ($fury) >= 1 and hasFlag "fury" item == 1 and (item.flag.fury) == 0 then gain 2 Frenzy on self and set flag "fury" on item to 1;
+
+=== weapon/[M] Hysteric (Variant)
+#? {} | Start of Round, On Use, On Use, Clash Win with Attack | {} | {} | t.statuses.Frenzy, 2
+[Start of Round]
+set flag "attacks" on item to 0;
+
+[On Use]
+increase flag "attacks" on item by 1;
+
+[Clash RESULT with CHOICE]
+inflict (item.flag.attacks) Frenzy on target;
+
+=== weapon/[M] Addictive Spite (Variant)
+#? {n:2} | Start of Round, On Use, On Use | {statuses:{Poison:20}} | {} | s.statuses.Boost, 4
+#? {n:2} | Start of Round, On Use | {statuses:{Poison:19}} | {} | s.statuses.Boost, undefined
+[Start of Round]
+set flag "spite" on item to 0;
+
+[On Use]
+require (self.status.Poison) >= (10*N) and (item.flag.spite) == 0 then gain (2*N) Boost on self and set flag "spite" on item to 1;
+
+=== weapon/[M] Aftershock (Variant)
+#? {} | On Use, Clash Win | {} | {claw:{took:{Shock:5}}} | v(s,'st'), 28, v(t,'st'), 28, t.statuses.Shock, 3
+[On Use]
+require (target.claw.took.Shock) >= 2 then deal (target.claw.took.Shock //f 2) st damage to self and deal (target.claw.took.Shock //f 2) st damage to target;
+
+[Clash Win]
+inflict 3 Shock on target;
+
+=== weapon/[M] Lunge (Variant)
+#? {} | Clash Win | {claw:{moved:10, advantage:0}} | {} | t.statuses.Terror, 10
+#? {} | Clash Lose | {claw:{moved:10, advantage:1}} | {} | s.next.Bind, 8, s.next.Fragile, 8
+[Clash Win]
+let $lunge = (min(self.claw.moved, 99 - 91 * self.claw.advantage));
+require ($lunge) >= 1 then inflict ($lunge) Terror on target;
+
+[Clash Lose]
+let $lunge = (min(self.claw.moved, 99 - 91 * self.claw.advantage));
+require ($lunge) >= 1 then gain ($lunge) Bind next round on self and gain ($lunge) Fragile next round on self;
+
+=== weapon/[M] Vibrating (Variant)
+#? {} | Clash Win | {claw:{roll:8}} | {} | t.statuses.Tremor, 2
+#? {} | Clash Win | {claw:{roll:2}} | {} | t.statuses.Tremor, 1
+[Clash Win]
+inflict (min(4, max(1, self.claw.roll //f 3))) Tremor on target;
+
+=== weapon/[M] Pitiful (Variant)
+#? {} | On Sinking Burst | {} | {} | t.next.Sinking, 3 | {own:true, burst:{amount:7}}
+[On Sinking Burst]
+require (self.uuid) == (target.uuid) and (burst.amount) >= 2 then inflict (burst.amount //f 2) Sinking next round on attacker;
+
+=== weapon/[M] Locked Target
+#? {n:2} | Clash Win with Attack | {} | {} | s.binds.Taunt.amount, 2, s.binds.Taunt.theirs, 1
+[Clash RESULT with CHOICE]
+proc Taunt on self with (N) as amount, (1) as theirs;
+
+=== weapon/[M] Blood-Tinged Blade
+#? {n:2} | Always Active | {claw:{blood:50}} | {} | c.mods.rangeBonus, 2
+[Always Active]
+range up (min(self.claw.blood //f 24, N));
+
+=== weapon/[M] Blade of Thorns
+#? {n:3} | Clash Win | {statuses:{Thorns:2}} | {} | v(t,'hp'), 48, s.statuses.Thorns, 0
+[Clash Win]
+let $thorns = (min(self.status.Thorns, N));
+require ($thorns) >= 1 then deal ($thorns) hp damage to target and lose ($thorns) Thorns on self;
+
+=== weapon/[M] Key Blade
+#? {} | On Combat Start, Clash Win, Clash Win | {claw:{discarded:4}} | {} | c.flag('reach'), 3
+[On Combat Start]
+set flag "reach" on item to 0;
+
+[Clash Win]
+require (self.claw.discarded) >= 2 then set flag "reach" on item to (min(3, item.flag.reach + self.claw.discarded //f 2));
+
+[Clash Lose]
+require (self.claw.discarded) >= 2 then set flag "reach" on item to (min(3, item.flag.reach + self.claw.discarded //f 2));
+
+[Always Active]
+require hasFlag "reach" item == 1 then range up (item.flag.reach);
+
+[On Combat End]
+set flag "reach" on item to 0;
+
+=== weapon/[R] Smoke Cartridges
+#? {} | On Use | {statuses:{Smoke:7}} | {} | s.statuses.Smoke, 4, t.statuses.Smoke, 3
+#? {} | On Use | {statuses:{Smoke:1}} | {} | s.statuses.Smoke, 1, c.said.length, 1
+[On Use]
+let $shot = (self.status.Smoke //f 2);
+require ($shot) < 1 then message "(self.name): needs 2 Smoke to fire this weapon" on self;
+require ($shot) >= 1 then lose ($shot) Smoke on self and inflict ($shot) Smoke on target;
+
+=== weapon/[R] Focus Fire
+#? {} | On Use | {statuses:{Poise:3}} | {} | s.statuses.Poise, 1
+#? {} | On Use | {statuses:{Poise:1}} | {} | s.statuses.Poise, 1, c.said.length, 1
+[On Use]
+require (self.status.Poise) < 2 then message "(self.name): needs 2 Poise to fire this weapon" on self;
+spend 2 Poise to set flag "fired" on item to 1;
+
+=== weapon/[R] Coagulated Bullets
+#? {} | On Use | {claw:{blood:6}} | {} | s.binds.Drink.amount, 6
+#? {} | On Use | {claw:{blood:5}} | {} | c.said.length, 1
+[On Use]
+require (self.claw.blood) < 6 then message "(self.name): needs 6 Bloodfeast in the pool to fire this weapon" on self;
+require (self.claw.blood) >= 6 then proc Drink on self with (6) as amount;
+
+=== weapon/[R] Adrenaline Ejector
+#? {} | On Use | {statuses:{Frenzy:7}} | {} | s.statuses.Frenzy, 3
+[On Use]
+require (self.status.Frenzy) < 1 then message "(self.name): needs Frenzy to fire this weapon" on self;
+require (self.status.Frenzy) >= 1 then message "(self.name): the target loses (self.status.Frenzy //f 3) less Frenzy at the end of the round" on self;
+require (self.status.Frenzy) >= 1 then proc Frenzy on self;
+
+=== weapon/[R] Point Blank
+#? {n:2} | On Use | {claw:{distance:1}} | {} | t.statuses.Frenzy, 2
+#? {n:2, mode:"negative"} | On Use | {claw:{distance:3}} | {} | s.statuses.Frenzy, 2
+#? {n:2, mode:"negative"} | On Use | {claw:{distance:2}} | {} | s.statuses.Frenzy, undefined
+[On Use]
+positive:
+require (self.claw.distance) == 1 then inflict N Frenzy on target;
+negative:
+require (self.claw.distance) >= (1+N) then gain N Frenzy on self;
+
+=== weapon/[Ammo] [Type] Fragile
+#? {n:2} | Clash Win with Attack, On Dialog Answer tweaponammotypefragileSlash | {claw:{ammo:1}} | {} | t.next["Slash Fragile"], 2
+@types [EITHER] (self.claw.ammo) >= 1 => inflict N "{T} Fragile" next round on target;
+
+=== outfit/Inflict [Type] Fragile
+#? {n:2} | Clash Lose with Defense, On Dialog Answer toutfitinflicttypefragileBlunt | {} | {} | t.next["Blunt Fragile"], 2 | {}
+@types [EITHER] => inflict N "{T} Fragile" next round on target;
+
+=== weapon/[R] Scoped
+#? {} | On Clash Start with Attack | {claw:{distance:7}} | {} | c.bag.attackPower, 1
+#? {} | On Clash Start with Attack | {claw:{distance:6}} | {} | c.bag.attackPower, undefined
+[On Clash Start with Attack]
+require (self.claw.distance) > 6 then power up attack 1;
+
+=== weapon/[R] Stim Shot
+#? {} | Clash Win with Attack | {claw:{roll:9}} | {hp:20} | v(t,'hp'), 24, c.said.length, 1
+[Clash Win with Attack]
+message "(self.name): this shot heals; do not apply its damage" on self;
+heal (self.claw.roll //f 2) hp damage on target;
+
+=== weapon/[R] Big Bore
+#? {n:1} | On Clash Start | {} | {} | c.bag.attackPower, 1
+[On Clash Start]
+PU(N);
+
+=== weapon/[R] Sawed Off
+#? {n:2} | On Clash Start | {} | {} | c.bag.attackMax, 2
+#? {n:2} | Always Active | {} | {} | c.mods.rangeBonus, -4
+[Always Active]
+range down (2*N);
+
+[On Clash Start]
+MU(N);
+
+=== weapon/[R] Sniper
+#? {n:2, mode:"negative"} | On Clash Start with Attack | {claw:{distance:5}} | {} | c.bag.disadvantage, 1
+#? {n:2, mode:"negative"} | On Clash Start with Attack | {claw:{distance:6}} | {} | c.bag.disadvantage, undefined
+[On Clash Start with Attack]
+negative:
+require (self.claw.distance) < (3*N) then disadvantage;
+
+=== weapon/[R] Shotgun
+#? {n:1, mode:"negative"} | On Clash Start with Attack | {claw:{distance:9, range:10}} | {} | c.bag.disadvantage, 1
+#? {n:1, mode:"negative"} | On Clash Start with Attack | {claw:{distance:8, range:10}} | {} | c.bag.disadvantage, undefined
+[On Clash Start with Attack]
+negative:
+require (self.claw.distance) > (self.claw.range - (3*N + 1) //f 2) then disadvantage;
+
+=== weapon/Aggressive
+#? {} | Clash Win with Attack | {} | {} | s.statuses.Style, 4
+#? {} | Clash Win with Attack | {} | {} | s.statuses.Style, undefined | {reaction:true}
+[Clash Win with Attack]
+require (clash.reaction) == 0 then gain 4 Style on self;
+
+=== weapon/Reactive
+#? {} | Clash Win with Attack | {} | {} | s.statuses.Style, 4 | {reaction:true}
+[Clash Win with Attack]
+require (clash.reaction) == 1 then gain 4 Style on self;
+
+=== weapon/Focused
+#? {} | Clash Win with Attack | {claw:{marked:1}} | {} | s.statuses.Style, 6
+[Clash Win with Attack]
+require (self.claw.marked) == 1 then gain 6 Style on self;
+
+=== weapon/Opportunistic
+#? {} | Clash Win | {} | {statuses:{Bind:3, Disarm:1}} | s.statuses.Style, 8
+[Clash Win]
+let $kinds = (min(1, target.status.Bind) + min(1, target.status.Feeble) + min(1, target.status.Disarm));
+require ($kinds) >= 1 then gain (4 * $kinds) Style on self;
+
+=== weapon/Leveraging
+#? {} | Clash Win | {statuses:{Haste:3, Boost:1, "Stagger Boost":1}} | {} | s.statuses.Style, 12
+[Clash Win]
+let $kinds = (min(1, self.status.Haste) + min(1, self.status.Boost) + min(1, self.status."Stagger Boost"));
+require ($kinds) >= 1 then gain (4 * $kinds) Style on self;
+
+=== weapon/Blitzkrieg
+#? {} | Clash Win | {claw:{moved:3}} | {} | s.statuses.Style, 12
+[Clash Win]
+require (self.claw.moved) >= 1 then gain (4 * self.claw.moved) Style on self;
+
+=== weapon/Charge Blade
+#? {n:2, mode:"negative"} | On Use | {statuses:{Charge:4}} | {} | s.statuses.Charge, 1
+#? {n:2, mode:"negative"} | On Use | {statuses:{Charge:2}} | {} | s.statuses.Charge, 2, c.said.length, 1
+[On Use]
+negative:
+require (self.status.Charge) < (1+N) then message "(self.name): needs (1+N) Charge to attack with this weapon" on self;
+spend (1+N) Charge to set flag "charged" on item to 1;
+
+=== weapon/Locked Blade
+#? {mode:"negative"} | Before Dealing Damage | {statuses:{Unlock:1}} | {} | c.damage.amount, 8 | {damage:{amount:10,pool:"hp",fromAttack:true}}
+[Before Dealing Damage]
+negative:
+require (damage.attack) == 1 and (self.status.Unlock) < 3 then reduce damage by (3 - self.status.Unlock);
+
+=== weapon/Rising Symphony
+#? {n:2} | On Equip, On Dialog Answer mv2, On Dialog Answer st4, Clash Win with Attack | {statuses:{Rhythm:2}} | {} | t.next.Rupture, 2
+#? {n:2} | On Dialog Answer mv2, On Dialog Answer st1, Clash Win with Attack | {statuses:{Rhythm:3}} | {} | t.statuses.Burn, undefined
+@movement mv
+
+@choose st "Status": Burn, Bleed, Poison, Rupture
+
+[Clash RESULT with CHOICE]
+require IN_MOVEMENT(mv) and CHOSEN(st) == 1 then inflict N Burn on target;
+require IN_MOVEMENT(mv) and CHOSEN(st) == 2 then inflict N Bleed on target;
+require IN_MOVEMENT(mv) and CHOSEN(st) == 3 then inflict N Poison on target;
+require IN_MOVEMENT(mv) and CHOSEN(st) == 4 then inflict N Rupture next round on target;
+
+=== outfit/Cacophonous Symphony
+#? {n:2} | On Dialog Answer mv5, On Dialog Answer st2, Clash Win with Defense | {statuses:{Rhythm:5}} | {} | t.statuses.Bleed, 2 | {}
+@movement mv
+
+@choose st "Status": Burn, Bleed, Rupture
+
+[Clash RESULT with CHOICE]
+require IN_MOVEMENT(mv) and CHOSEN(st) == 1 then inflict N Burn on target;
+require IN_MOVEMENT(mv) and CHOSEN(st) == 2 then inflict N Bleed on target;
+require IN_MOVEMENT(mv) and CHOSEN(st) == 3 then inflict N Rupture next round on target;
+
+=== weapon/Baritone Melody || outfit/Reverberating Melody
+#? {n:2} | On Dialog Answer mv1, On Dialog Answer st3, Clash Win with Attack | {statuses:{Rhythm:1}} | {} | t.next.Tremor, 2
+@movement mv
+
+@choose st "Status": Frostbite, Shock, Tremor
+
+[Clash RESULT with CHOICE]
+require IN_MOVEMENT(mv) and CHOSEN(st) == 1 then inflict N Frostbite on target;
+require IN_MOVEMENT(mv) and CHOSEN(st) == 2 then inflict N Shock on target;
+require IN_MOVEMENT(mv) and CHOSEN(st) == 3 then inflict N Tremor next round on target;
+
+=== weapon/Melancholic Sound || outfit/Echoing Sound
+#? {n:2} | On Dialog Answer mv1, On Dialog Answer st1, Clash Win with Attack | {statuses:{Rhythm:1}} | {} | t.statuses.Frenzy, 2
+@movement mv
+
+@choose st "Status": Frenzy, Terror, Sinking
+
+[Clash RESULT with CHOICE]
+require IN_MOVEMENT(mv) and CHOSEN(st) == 1 then inflict N Frenzy on target;
+require IN_MOVEMENT(mv) and CHOSEN(st) == 2 then inflict N Terror on target;
+require IN_MOVEMENT(mv) and CHOSEN(st) == 3 then inflict N Sinking next round on target;
+
+=== weapon/Build-Up
+#? {} | On Dialog Answer mv3, Clash Win with Attack | {statuses:{Rhythm:3}} | {} | s.statuses.Critical, 1, t.statuses.Devastation, 1
+@movement mv
+
+[Clash RESULT with CHOICE]
+require IN_MOVEMENT(mv) then gain 1 Critical on self and inflict 1 Devastation on target;
+
+=== weapon/It's Showtime!
+#? {} | Clash Win | {statuses:{Fortune:1}, claw:{resonance:1, naturalMax:1}} | {} | s.next.Fortune, 1
+#? {mode:"negative"} | On Dialog Answer mv3, Start of Round | {statuses:{Rhythm:3}} | {} | s.statuses.Paralysis, 3
+#? {mode:"negative"} | On Dialog Answer mv3, Start of Round | {} | {} | s.statuses.Paralysis, 3
+@movement mv
+
+[Clash Win]
+positive:
+require (self.claw.resonance) == 1 and (self.claw.naturalMax) == 1 and (self.status.Fortune) >= 1 then gain 1 Fortune next round on self;
+
+[Clash Lose]
+positive:
+require (self.claw.resonance) == 1 and (self.claw.naturalMax) == 1 and (self.status.Fortune) >= 1 then gain 1 Fortune next round on self;
+negative:
+require (self.claw.natural) == 1 and (self.status.Paralysis) >= 1 then gain 1 Paralysis next round on self;
+
+[Start of Round]
+negative:
+require (self.status.Rhythm) == 0 then gain 3 Paralysis on self;
+require (self.status.Rhythm) >= 1 and IN_MOVEMENT(mv) then gain 3 Paralysis on self;
+
+=== weapon/[M] A Tempo
+#? {} | On Clash Start | {statuses:{Rhythm:4}, claw:{resonance:1, range:2}} | {} | s.binds.Area.Haste, 4, s.binds.Area.range, 2, s.binds.Area.friends, 1
+[On Clash Start]
+require (self.claw.resonance) == 1 then proc Area on self with (self.claw.range) as range, (1) as friends, (self.status.Rhythm) as Haste;
+
+=== weapon/[R] A Capriccio
+#? {} | Clash Win | {statuses:{Rhythm:4}, claw:{resonance:1}} | {} | t.binds.Force.squares, 4
+[Clash Win]
+require (self.claw.resonance) == 1 then proc Force on target with (self.status.Rhythm) as squares, (1) as hurt;
+
+[Clash Lose]
+require (self.claw.resonance) == 1 then proc Force on target with (self.status.Rhythm) as squares, (1) as hurt;
+
+# ── Outfits ──────────────────────────────────────────────────────────────────
+
+=== outfit/Défensive
+#? {n:2} | On Clash Start with Defense | {claw:{marked:1}} | {} | c.bag.blockPower, 2
+[On Clash Start with Defense]
+require (self.claw.marked) == 1 then power up defense N;
+
+=== outfit/Coagulated Defense
+#? {n:2} | On Dialog Answer die2, On Clash Start with Evade | {claw:{blood:40}} | {} | c.bag.evadePower, 2 | {clashStance:"evade"}
+#? {n:2} | On Dialog Answer die2, On Clash Start with Block | {claw:{blood:40}} | {} | c.bag.blockPower, undefined | {clashStance:"block"}
+@choose die "Dice": Block, Evade
+
+[On Clash Start with Block]
+require hasFlag "die" item == 1 and CHOSEN(die) == 1 then power up defense (min(self.claw.blood //f 16, N));
+
+[On Clash Start with Evade]
+require hasFlag "die" item == 1 and CHOSEN(die) == 2 then power up defense (min(self.claw.blood //f 16, N));
+
+=== outfit/Drenched Defense
+#? {n:2} | On Dialog Answer die1, On Clash Start with Block | {claw:{blood:20}} | {} | c.bag.blockMax, 1 | {clashStance:"block"}
+@choose die "Dice": Block, Evade
+
+[On Clash Start with Block]
+require hasFlag "die" item == 1 and CHOSEN(die) == 1 then dice max up defense (min(self.claw.blood //f 16, N));
+
+[On Clash Start with Evade]
+require hasFlag "die" item == 1 and CHOSEN(die) == 2 then dice max up defense (min(self.claw.blood //f 16, N));
+
+=== outfit/Taking Cover
+#? {n:2} | On Clash Start with Defense | {claw:{ammoRound:4}} | {} | c.bag.blockPower, 2 | {clashStance:"block"}
+#? {n:2} | On Clash Start with Defense | {claw:{ammoRound:3}} | {} | c.bag.blockPower, undefined | {clashStance:"block"}
+[On Clash Start with Defense]
+require (self.claw.ammoRound) >= (2*N) then power up defense N;
+
+=== outfit/Hunkering Down
+#? {n:2} | On Clash Start with Defense | {claw:{ammoRound:4}} | {} | c.bag.blockMax, 2 | {clashStance:"block"}
+[On Clash Start with Defense]
+require (self.claw.ammoRound) >= (2*N) then dice max up defense N;
+
+=== outfit/Wall of Brambles
+#? {} | On Clash Start, On Thorns Burst, On Taking HP Attack Damage | {} | {} | c.damage.afterDeltaByPool.hp, -2 | {own:true, burst:{amount:7}, damage:{amount:10,pool:"hp",fromAttack:true}}
+@reduce
+
+[On Thorns Burst]
+require (self.uuid) == (target.uuid) then SHIELD(min(3, burst.amount //f 3));
+
+=== outfit/Vanguard
+#? {} | Clash Win with Defense | {claw:{redirected:1}} | {} | s.binds.Give.Healing_Efficiency, 2
+[EITHER]
+require (self.claw.redirected) == 1 then proc Give on self with (2) as Healing_Efficiency;
+
+=== outfit/Air Filtration
+#? {} | End of Round, pierde 4 Smoke, Start of Round | {statuses:{Smoke:9}} | {} | s.statuses.Poise, 4
+[End of Round]
+set flag "smokeBefore" on item to (self.status.Smoke);
+
+[Start of Round]
+require hasFlag "smokeBefore" item == 1 and (item.flag.smokeBefore) > (self.status.Smoke) then gain (item.flag.smokeBefore - self.status.Smoke) Poise on self;
+clear flag "smokeBefore" on item;
+
+=== outfit/Sentinel
+#? {} | Clash Win with Block | {} | {} | s.statuses.Style, 8 | {clash:{margin:7, bonuses:{attacker:{}, defender:{}}}}
+[Clash Win with Block]
+require (clash.margin) >= 3 then gain (4 * (clash.margin //f 3)) Style on self;
+
+=== outfit/Tracking
+#? {} | End of Round | {claw:{nearest:7}} | {} | s.statuses.Style, 8
+#? {} | End of Round | {claw:{nearest:99}} | {} | s.statuses.Style, undefined
+[End of Round]
+require (self.claw.nearest) >= 3 and (self.claw.nearest) < 99 then gain (4 * (self.claw.nearest //f 3)) Style on self;
+
+=== outfit/Protective Instrumental
+#? {n:2} | On Clash Start, On Clash Start with Block, On Taking ST Attack Damage | {statuses:{Rhythm:3}, claw:{resonance:1}} | {} | c.damage.afterDeltaByPool.st, -6 | {clashStance:"block", damage:{amount:10,pool:"st",fromAttack:true}}
+@reduce
+
+[On Clash Start with Block]
+require (self.claw.resonance) == 1 then SHIELD(N * self.status.Rhythm);
+
+=== outfit/Amoroso
+#? {n:2} | On Clash Start | {claw:{resonance:1}} | {} | s.binds.Area.Protection, 1, s.binds.Area.range, 2, s.binds.Area.nextRound, 1
+[On Clash Start]
+require (self.claw.resonance) == 1 then proc Area on self with (N) as range, (1) as friends, (1) as Protection, (1) as nextRound;
+
+=== outfit/Animato
+#? {n:2} | On Clash Start | {claw:{resonance:1}} | {} | s.binds.Area.Stagger_Protection, 1
+[On Clash Start]
+require (self.claw.resonance) == 1 then proc Area on self with (N) as range, (1) as friends, (1) as Stagger_Protection, (1) as nextRound;
+
+=== outfit/Appassionato
+#? {n:2} | On Clash Start, On Dialog Answer toutfitappassionatoPierce | {claw:{resonance:1}} | {} | s.binds.Area.Pierce_Protection, 1
+@types [On Clash Start] (self.claw.resonance) == 1 => proc Area on self with (N) as range, (1) as friends, (1) as {T}_Protection, (1) as nextRound;
+
+=== outfit/Restrictions and Bindings
+#? {n:2} | Clash Win | {claw:{distance:1}} | {} | t.statuses.Terror, 2
+[Always Active]
+lose N movement;
+lose N dashSquares;
+
+[Clash Win]
+require (self.claw.distance) == 1 then inflict N Terror on target;
+
+=== outfit/Feral Injection
+#? {n:2} | Start of Round | {statuses:{Frenzy:8}} | {} | s.statuses.Boost, 2, s.statuses.Protection, 2, s.statuses.Frenzy, 10
+#? {n:2, mode:"negative"} | Start of Round | {statuses:{Frenzy:7}} | {} | s.statuses.Impair, 2, s.statuses.Fragile, 2
+[Start of Round]
+positive:
+require (self.status.Frenzy) >= (6+N) then gain N Boost on self and gain N Protection on self and gain 2 Frenzy on self;
+negative:
+require (self.status.Frenzy) < (6+N) then gain N Impair on self and gain N Fragile on self;
+
+=== outfit/Mounting Pressure
+#? {n:2} | On Taking Frenzy Damage | {statuses:{Frenzy:5}} | {} | s.binds.Area.hurt_hp, 5, s.binds.Area.me, 1 | {damage:{amount:5,pool:"sp",source:"Frenzy"}}
+[On Taking Frenzy Damage]
+require (damage.pool) == "sp" and (self.status.Frenzy) >= 1 then proc Area on self with (N) as range, (1) as everyone, (1) as me, (self.status.Frenzy) as hurt_hp;
+
+=== outfit/Commander's Badge
+#? {n:2} | Clash Lose | {statuses:{Frenzy:4}} | {} | s.statuses.Frenzy, 0, s.binds.Area.Frenzy, 4, s.binds.Area.Fortune, 1, s.binds.Area.range, 3, s.binds.Area.pick, 1
+#? {n:2, mode:"negative"} | Clash Lose | {statuses:{Frenzy:3}} | {} | s.binds.Area.Paralysis, 2, s.binds.Area.pick, 2
+[Clash Lose]
+positive:
+let $badge = (min(self.status.Frenzy, 3+N));
+require (self.status.Frenzy) >= 4 then proc Area on self with (1+N) as range, (1) as friends, (1) as pick, ($badge) as Frenzy, (1) as Fortune and lose ($badge) Frenzy on self;
+negative:
+require (self.status.Frenzy) < 4 then proc Area on self with (99) as range, (1) as friends, (N) as pick, (N) as Paralysis, (1) as nextRound;
+
+=== outfit/Satisfied Thirst
+#? {n:2} | Clash Win with Defense | {claw:{blood:5}} | {} | s.statuses["Healing Efficiency"], 1
+#? {n:2, mode:"negative"} | Clash Win with Defense | {claw:{blood:7}} | {} | t.statuses["Healing Efficiency"], 2
+[Clash RESULT with CHOICE]
+positive:
+require (self.claw.blood) >= 4 then gain (min(self.claw.blood //f 4, N)) "Healing Efficiency" on self;
+negative:
+require (self.claw.blood) < (4*N) then inflict N "Healing Efficiency" on target;
+
+=== outfit/Longing Thirst
+#? {n:2} | Clash Win with Defense | {claw:{blood:50}} | {} | t.next["Healing Inefficiency"], 2
+#? {n:2, mode:"negative"} | Clash Win with Defense | {claw:{blood:7}} | {} | s.statuses["Healing Inefficiency"], 2
+[Clash RESULT with CHOICE]
+positive:
+require (self.claw.blood) >= 4 then inflict (min(self.claw.blood //f 4, N)) "Healing Inefficiency" next round on target;
+negative:
+require (self.claw.blood) < (4*N) then gain N "Healing Inefficiency" on self;
+
+=== outfit/Layers of Blood
+#? {n:2} | Clash Win with Defense | {claw:{blood:12}} | {} | s.binds.Area.Protection, 2, s.binds.Area.pick, 1
+#? {n:2, mode:"negative"} | Clash Win with Defense | {claw:{blood:3}} | {} | s.binds.Area.Fragile, 2, s.binds.Area.me, 1
+[Clash RESULT with CHOICE]
+positive:
+require (self.claw.blood) >= 4 then proc Area on self with (99) as range, (1) as friends, (max(1, self.claw.blood //f 4 //f N)) as pick, (min(self.claw.blood //f 4, N)) as Protection, (1) as nextRound;
+negative:
+require (self.claw.blood) < (4*N) then proc Area on self with (N) as range, (1) as friends, (1) as me, (N) as Fragile, (1) as nextRound;
+
+=== outfit/Coagulated Thorns
+#? {n:2} | Clash Win with Defense | {claw:{blood:5}} | {} | s.next.Thorns, 1
+[Clash RESULT with CHOICE]
+require (self.claw.blood) >= 4 then gain (min(self.claw.blood //f 4, N)) Thorns next round on self;
+
+=== outfit/Sinking Knowledge
+#? {} | Clash Lose with Block | {claw:{discarded:2}} | {} | t.next.Sinking, 4 | {clashStance:"block"}
+[Clash Lose with Block]
+require (self.claw.discarded) >= 1 then inflict (2 * self.claw.discarded) Sinking next round on target;
+
+=== outfit/Ammo Reserves
+#? {n:2} | On Combat Start | {} | {} | s.statuses.Ammo, 8
+[On Combat Start]
+gain (4*N) Ammo on self;
+
+=== outfit/Defensive Cancel
+#? {} | Clash Win with Defense | {statuses:{Combo:6}, claw:{roll:9}} | {} | v(t,'st'), 24
+#? {} | Clash Win with Defense | {statuses:{Combo:3}, claw:{roll:9}} | {} | v(t,'st'), 30
+[EITHER]
+require (self.status.Combo) >= 4 then deal (min(self.status.Combo, self.claw.roll)) st damage to target;
+
+# ── Augments ─────────────────────────────────────────────────────────────────
+
+=== augment/Quick Ragebait
+#? {n:2} | Clash Win with Attack | {} | {} | t.statuses.Taunted, 2 | {combat:{round:1}}
+#? {n:2, mode:"negative"} | Clash Win with Attack | {} | {} | s.statuses.Taunted, 2 | {combat:{round:1}}
+[Clash Win with Attack]
+positive:
+require (round) == 1 then inflict N Taunted on target;
+negative:
+require (round) == 1 then gain N Taunted on self;
+
+=== augment/Lucky Strikes
+#? {n:2} | Clash Win with Attack | {} | {statuses:{Smoke:5}} | s.statuses.Poise, 2, t.statuses.Smoke, 1
+[Clash Win with Attack]
+require (target.status.Smoke) >= (2*N) then lose (2*N) Smoke on target and gain N Poise on self;
+
+=== augment/Kinetic Tuning
+#? {} | On Clash Start, On Critical, On Tremor Burst | {} | {} | v(t,'hp'), 43 | {burst:{amount:7}, proc:{name:"Critical", binds:{}}}
+#? {} | On Clash Start, On Tremor Burst, On Critical | {} | {} | v(t,'hp'), 30 | {burst:{amount:27}, proc:{name:"Critical", binds:{}}}
+#? {} | On Clash Start, On Tremor Burst | {} | {} | v(t,'hp'), 50 | {burst:{amount:7}}
+[On Clash Start]
+set flag "tuned" on item to 0;
+set flag "crit" on item to 0;
+
+[On Tremor Burst]
+require (self.uuid) != (target.uuid) then set flag "tuned" on item to (min(20, burst.amount));
+require (self.uuid) != (target.uuid) and (item.flag.crit) == 1 then deal (min(20, burst.amount)) hp damage to target;
+
+[On Critical]
+set flag "crit" on item to 1;
+require (item.flag.tuned) >= 1 then deal (item.flag.tuned) hp damage to target;
+
+=== augment/Destructive Thoughts
+#? {} | On Clash Start, On DevastatingHit, On Sinking Burst | {} | {} | v(t,'hp'), 36 | {burst:{amount:7}, proc:{name:"DevastatingHit", binds:{}}}
+[On Clash Start]
+set flag "thoughts" on item to 0;
+set flag "devastated" on item to 0;
+
+[On Sinking Burst]
+require (self.uuid) != (target.uuid) then set flag "thoughts" on item to (min(20, 2 * burst.amount));
+require (self.uuid) != (target.uuid) and (item.flag.devastated) == 1 then deal (min(20, 2 * burst.amount)) hp damage to target;
+
+[On DevastatingHit]
+set flag "devastated" on item to 1;
+require (item.flag.thoughts) >= 1 then deal (item.flag.thoughts) hp damage to target;
+
+=== augment/Repressive Vibrations
+#? {} | On Tremor Burst | {} | {statuses:{Sinking:4}} | v(t,'hp'), 45 | {burst:{amount:6}}
+#? {} | On Tremor Burst | {} | {} | v(t,'hp'), 50 | {burst:{amount:6}}
+[On Tremor Burst]
+require (self.uuid) != (target.uuid) and (target.status.Sinking) >= 1 then deal ((burst.amount + target.status.Sinking) //f 2) hp damage to target;
+
+[On Sinking Burst]
+require (self.uuid) != (target.uuid) and (target.status.Tremor) >= 1 then deal ((burst.amount + target.status.Tremor) //f 2) hp damage to target;
+
+=== augment/Fired Up!
+#? {n:2} | Clash Win with Attack | {statuses:{Poise:1}} | {statuses:{Burn:9}} | s.statuses.Poise, 3
+#? {n:2} | Clash Win with Attack | {statuses:{Poise:9}} | {statuses:{Burn:9}} | s.statuses.Poise, 9, s.statuses.Critical, 2
+[Clash Win with Attack]
+let $fired = (min(N, target.status.Burn //f 3));
+let $held = (self.status.Poise);
+require ($fired) >= 1 and ($held + $fired) <= 10 then gain ($fired) Poise on self;
+require ($fired) >= 1 and ($held + $fired) > 10 then gain N Critical on self;
+
+=== augment/Ravenous Strikes
+#? {n:2} | On Rupture Burst | {} | {} | s.statuses.Poise, 4 | {burst:{amount:13}}
+#? {n:2} | On Rupture Burst | {statuses:{Poise:8}} | {} | s.statuses.Critical, 2 | {burst:{amount:13}}
+[On Rupture Burst]
+let $fed = (min(2*N, burst.amount //f 6 * 2));
+let $held = (self.status.Poise);
+require (self.uuid) != (target.uuid) and ($fed) >= 1 and ($held + $fed) <= 10 then gain ($fed) Poise on self;
+require (self.uuid) != (target.uuid) and ($fed) >= 1 and ($held + $fed) > 10 then gain N Critical on self;
+
+=== augment/Unrelenting (Variant)
+#? {} | On Combat Start, On Taking HP Damage | {hp:8} | {} | c.damage.amount, 0, c.flag('unrelenting'), 1 | {damage:{amount:10,pool:"hp"}}
+#? {} | On Combat Start, On Taking HP Damage | {hp:18} | {} | c.damage.amount, 10 | {damage:{amount:10,pool:"hp"}}
+#? {} | On Combat Start, On Taking HP Damage, Start of Turn, On Taking HP Damage | {hp:8} | {} | c.flag('unrelenting'), 2 | {damage:{amount:10,pool:"hp"}}
+[On Combat Start]
+set flag "unrelenting" on item to 0;
+
+[On Taking HP Damage]
+require hasFlag "unrelenting" item == 1 and (item.flag.unrelenting) == 0 and (damage.amount) >= (self.hp) then set flag "unrelenting" on item to 1;
+require hasFlag "unrelenting" item == 1 and (item.flag.unrelenting) == 1 then reduce damage by (damage.amount);
+
+[Start of Turn]
+require hasFlag "unrelenting" item == 1 and (item.flag.unrelenting) == 1 then set flag "unrelenting" on item to 2;
+
+=== augment/Gather Footing
+#? {} | Clash Win | {claw:{naturalMax:1}} | {} | s.statuses.Critical, 2
+[Clash Win]
+require (self.claw.naturalMax) == 1 then gain 2 Critical on self;
+
+=== augment/Fury of the Fallen
+#? {} | Before Dealing Damage | {hp:1} | {} | c.damage.amount, 14 | {damage:{amount:7,pool:"hp",fromAttack:true}}
+#? {} | Before Dealing Damage | {hp:2} | {} | c.damage.amount, 7 | {damage:{amount:7,pool:"hp",fromAttack:true}}
+[Before Dealing Damage]
+require (damage.attack) == 1 and (self.hp) == 1 then increase damage by (damage.amount);
+
+=== augment/Unyielding
+#? {} | On Dialog Answer keepFrenzy, pierde 4 Frenzy, Start of Round | {statuses:{Frenzy:7}} | {} | s.statuses.Frenzy, 7
+#? {} | End of Round, pierde 4 Frenzy, Start of Round | {statuses:{Frenzy:7}} | {} | s.statuses.Frenzy, 3
+[End of Round]
+set flag "unyielding" on item to 0;
+require (self.status.Frenzy) >= 1 then create dialog "Unyielding: let Frenzy decay?":
+  keepFrenzy as "Do not let it decay",
+  dropFrenzy as "Let it decay"
+  to self;
+
+[On Dialog Answer keepFrenzy]
+set flag "unyielding" on item to (self.status.Frenzy);
+
+[Start of Round]
+require hasFlag "unyielding" item == 1 and (item.flag.unyielding) > (self.status.Frenzy) then gain (item.flag.unyielding - self.status.Frenzy) Frenzy on self;
+clear flag "unyielding" on item;
+
+=== augment/Fervent Heart
+#? {} | End of Round, On Taking Frenzy Damage | {hp:20} | {} | v(s,'hp'), 24 | {damage:{amount:4,pool:"sp",source:"Frenzy"}}
+#? {} | Start of Round, On Taking Frenzy Damage | {hp:20} | {} | v(s,'hp'), 20 | {damage:{amount:4,pool:"sp",source:"Frenzy"}}
+[End of Round]
+set flag "fervent" on item to 1;
+
+[Start of Round]
+set flag "fervent" on item to 0;
+
+[On Taking Frenzy Damage]
+require (damage.pool) == "sp" and hasFlag "fervent" item == 1 and (item.flag.fervent) == 1 then heal (damage.amount) hp damage on self;
+
+=== augment/Preservation || augment/Zealotry || augment/Steam Engine
+#? {} | End of Round | {} | {} | c.flag('roundEnd', s), 1
+#? {} | End of Round, Start of Round | {} | {} | c.flag('roundEnd', s), 0
+[End of Round]
+set flag "roundEnd" on self to 1;
+
+[Start of Round]
+set flag "roundEnd" on self to 0;
+
+=== augment/Losing Grip
+#? {} | On Dialog Answer grip | {statuses:{Frenzy:10}} | {} | s.statuses.Frenzy, 12, s.system.attributes.actions.value, 2
+[Start of Turn]
+require (self.status.Frenzy) >= 10 then create dialog "Losing Grip: one more Attack Action?":
+  grip as "Attack again",
+  gripNo as "Hold back"
+  to self;
+
+[On Dialog Answer grip]
+gain 1 Action on self;
+gain 2 Frenzy on self;
+message "(self.name): the additional attack uses the same weapon, no Skills and -2 Dice Power" on self;
+
+=== augment/Atrocity
+#? {n:2} | On Dealing HP Damage | {} | {} | s.binds.Area.Terror, 8, s.binds.Area.range, 2 | {damage:{pool:"hp",beforeValue:4,afterValue:0,appliedAmount:4}}
+[On Dealing HP Damage]
+require (damage.beforeValue) > 0 and (damage.afterValue) <= 0 then proc Area on self with (N) as range, (1) as everyone, (4*N) as Terror;
+
+=== augment/Erupting Growth
+#? {n:2} | On Clash Start, gano 1 Thorns, Clash Win with Attack | {} | {} | s.next.Thorns, 2
+#? {n:2} | On Clash Start, gano 1 Thorns, Clash Win with Attack | {statuses:{Thorns:1}} | {} | s.next.Thorns, undefined
+[On Clash Start]
+set flag "thornsBefore" on item to (self.status.Thorns);
+
+[Clash RESULT with CHOICE]
+require (item.flag.thornsBefore) == 0 and (self.status.Thorns) >= 1 then gain N Thorns next round on self;
+
+=== augment/Cursed Apple
+#? {} | On Thorns Burst | {} | {statuses:{Ruin:6}} | t.statuses.Ruin, 1, t.statuses.Devastation, 1 | {own:true, burst:{amount:3}}
+[On Thorns Burst]
+require (self.uuid) == (target.uuid) and (attacker.status.Ruin) >= 5 then lose (attacker.status.Ruin - 1) Ruin on attacker and inflict 1 Devastation on attacker;
+
+=== augment/Scattering Sorrow
+#? {} | Clash Lose | {statuses:{Sinking:14}} | {} | s.statuses.Thorns, 12
+[Clash Lose]
+require (self.status.Sinking) >= 1 then gain (min(12, self.status.Sinking)) Thorns on self;
+
+=== augment/Ashes
+#? {} | On Clash Start, gana 9 Burn, Clash Win | {} | {statuses:{Burn:3}} | s.next.Thorns, 2
+#? {} | On Clash Start, gana 1 Burn, Clash Win | {} | {} | s.next.Thorns, 1
+#? {} | On Clash Start, Clash Win | {} | {statuses:{Burn:3}} | s.next.Thorns, undefined
+[On Clash Start]
+set flag "ashes" on item to (target.status.Burn);
+
+[Clash Win]
+let $ash = (target.status.Burn - item.flag.ashes);
+require ($ash) >= 1 then gain (max(1, $ash //f 4)) Thorns next round on self;
+
+[Clash Lose]
+let $ash = (target.status.Burn - item.flag.ashes);
+require ($ash) >= 1 then gain (max(1, $ash //f 4)) Thorns next round on self;
+
+=== augment/Rekindled Embers
+#? {} | On Clash Start, gana 1 Burn, Clash Win | {hp:20} | {} | t.statuses.Burn, 3
+#? {} | On Clash Start, Clash Win | {hp:20} | {statuses:{Burn:1}} | t.statuses.Burn, 1
+[On Clash Start]
+set flag "embers" on item to (target.status.Burn);
+
+[Clash Win]
+let $lost = (min(3, (100 - self.hp%) //f 25));
+require (target.status.Burn) > (item.flag.embers) and ($lost) >= 1 then inflict ($lost) Burn on target;
+
+[Clash Lose]
+let $lost = (min(3, (100 - self.hp%) //f 25));
+require (target.status.Burn) > (item.flag.embers) and ($lost) >= 1 then inflict ($lost) Burn on target;
+
+=== augment/Collect Bounty
+#? {n:2} | On Dealing HP Damage | {hp:20, st:10, claw:{marked:1}} | {} | v(s,'hp'), 30, v(s,'st'), 20, s.next.Strength, 2 | {damage:{pool:"hp",beforeValue:4,afterValue:0,appliedAmount:4}}
+[On Dealing HP Damage]
+require (damage.beforeValue) > 0 and (damage.afterValue) <= 0 and (self.claw.marked) == 1 then heal (5*N) hp and st damage on self and gain N Strength next round on self;
+
+=== augment/Slasher Stance (Variant)
+#? {} | On Critical, On Critical | {statuses:{"Slasher Stance":1, Critical:2}} | {} | v(t,'hp'), 47 | {proc:{name:"Critical", binds:{}}}
+#? {} | On Critical, On Critical | {statuses:{Critical:2}} | {} | v(t,'hp'), 50 | {proc:{name:"Critical", binds:{}}}
+[On Critical]
+require (self.status."Slasher Stance") == 0 then clear flag "slashed" on item;
+require (self.status."Slasher Stance") >= 1 and hasFlag "slashed" item == 1 then deal (item.flag.slashed) hp damage to target;
+require (self.status."Slasher Stance") >= 1 and hasFlag "slashed" item == 1 then set flag "slashed" on item to (min(20, item.flag.slashed + 1 + self.status.Critical));
+require (self.status."Slasher Stance") >= 1 and hasFlag "slashed" item == 0 then set flag "slashed" on item to (min(20, 1 + self.status.Critical));
+
+[On Combat Start]
+clear flag "slashed" on item;
+
+=== augment/Stacking the Deck
+#? {} | Start of Round | {light:2, claw:{discardsLast:3}} | {} | v(s,'light'), 3
+[Start of Round]
+require (self.claw.discardsLast) >= 3 then regen light 1;
+
+=== augment/Bottom Deal
+#? {} | Start of Turn | {claw:{discardsLast:1}} | {} | v(s,'reactions'), 3
+[Start of Turn]
+require (self.claw.discardsLast) >= 1 then gain 1 Reaction on self;
+
+=== augment/Relay
+#? {n:2} | Clash Win with Attack | {claw:{discarded:2}} | {} | t.next.Fragile, 2
+[Clash Win with Attack]
+require (self.claw.discarded) >= 2 then inflict N Fragile next round on target;
+
+=== augment/Weight of Knowledge
+#? {choice:"attack"} | On Clash Start with Attack | {claw:{lastDiscard:3}} | {} | c.bag.attackMax, 4
+[On Clash Start with CHOICE]
+require (self.claw.lastDiscard) >= 1 then dice max up CHOICE (min(4, 2 * self.claw.lastDiscard));
+
+=== augment/Supportive Study
+#? {} | Start of Round | {claw:{discardsLast:2}} | {} | s.binds.Give.hp, 12
+[Start of Round]
+require (self.claw.discardsLast) >= 2 then proc Give on self with (6 * self.claw.discardsLast) as hp;
+
+=== augment/Speed Reader
+#? {} | Start of Turn | {claw:{emptied:0}} | {} | v(s,'squares'), 5
+[Start of Turn]
+require (self.claw.emptied) == 1 then gain (max(0, self.stat.ins)) movement on self;
+
+=== augment/Brushing Up
+#? {} | On Dialog Answer kind2, Start of Round | {claw:{discardsLast:2}} | {} | s.binds.Give.Endurance, 1
+@choose kind "Status": Strength, Endurance
+
+[Start of Round]
+require (self.claw.discardsLast) >= 2 and hasFlag "kind" item == 1 and CHOSEN(kind) == 1 then proc Give on self with (1) as Strength;
+require (self.claw.discardsLast) >= 2 and hasFlag "kind" item == 1 and CHOSEN(kind) == 2 then proc Give on self with (1) as Endurance;
+
+=== augment/Study Hall
+#? {} | On Dialog Answer kind1, Start of Round | {claw:{discardsLast:2}} | {} | s.statuses.Strength, 1
+@choose kind "Status": Strength, Endurance
+
+[Start of Round]
+require (self.claw.discardsLast) >= 2 and hasFlag "kind" item == 1 and CHOSEN(kind) == 1 then gain 1 Strength on self;
+require (self.claw.discardsLast) >= 2 and hasFlag "kind" item == 1 and CHOSEN(kind) == 2 then gain 1 Endurance on self;
+
+=== augment/Unpaid Overtime
+#? {mode:"negative"} | End of Turn | {} | {} | v(s,'hp'), 34
+[End of Turn]
+negative:
+require (self.reactions) >= 1 then deal (8 * self.reactions) hp damage to self;
+
+=== augment/Post Study-Leave
+#? {mode:"negative"} | End of Turn | {} | {} | v(s,'st'), 22
+[End of Turn]
+negative:
+require (self.reactions) >= 1 then deal (4 * self.reactions) st damage to self;
+
+=== augment/Migraine
+#? {n:2, mode:"negative"} | End of Turn | {} | {} | v(s,'sp'), 16
+[End of Turn]
+negative:
+require (self.reactions) >= 1 then deal (N * self.reactions) sp damage to self;
+
+=== augment/Frightful Presence
+#? {n:2} | On Combat Start | {} | {} | s.binds.Area.Taunted, 1, s.binds.Area.pick, 2, s.binds.Area.foes, 1
+[On Combat Start]
+proc Area on self with (99) as range, (1) as foes, (N) as pick, (1) as Taunted;
+
+=== augment/Rejuvenating Blood - HP
+#? {} | End of Round | {hp:20, claw:{bloodMeals:2}} | {} | v(s,'hp'), 28
+#? {mode:"negative"} | End of Round | {claw:{misses:2}} | {} | v(s,'hp'), 42
+[End of Round]
+positive:
+require (self.claw.bloodMeals) >= 1 then heal (4 * self.claw.bloodMeals) hp damage on self;
+negative:
+require (self.claw.misses) >= 1 then deal (4 * self.claw.misses) hp damage to self;
+
+=== augment/Rejuvenating Blood - ST
+#? {} | End of Round | {st:10, claw:{bloodMeals:2}} | {} | v(s,'st'), 14
+#? {mode:"negative"} | End of Round | {claw:{misses:2}} | {} | v(s,'st'), 26
+[End of Round]
+positive:
+require (self.claw.bloodMeals) >= 1 then heal (2 * self.claw.bloodMeals) st damage on self;
+negative:
+require (self.claw.misses) >= 1 then deal (2 * self.claw.misses) st damage to self;
+
+=== augment/Rejuvenating Blood - SP
+#? {} | End of Round | {sp:10, claw:{bloodMeals:2}} | {} | v(s,'sp'), 12
+#? {mode:"negative"} | End of Round | {claw:{misses:2}} | {} | v(s,'sp'), 18
+[End of Round]
+positive:
+require (self.claw.bloodMeals) >= 1 then heal (self.claw.bloodMeals) sp damage on self;
+negative:
+require (self.claw.misses) >= 1 then deal (self.claw.misses) sp damage to self;
+
+=== augment/Rejuvenating Blood - Light
+#? {} | End of Round | {light:1, claw:{bloodFeasts:2}} | {} | v(s,'light'), 3
+[End of Round]
+require (self.claw.bloodFeasts) >= 1 then regen light (self.claw.bloodFeasts);
+
+=== augment/Vampire Killer
+#? {} | On Clash Start with Attack | {} | {claw:{blooded:1}} | c.bag.attackPower, 1
+[On Clash Start with CHOICE]
+require (target.claw.blooded) == 1 then power up CHOICE 1;
+
+=== augment/Blood Skates
+#? {n:2} | Start of Round | {claw:{blood:12}} | {} | s.statuses.Haste, 2
+#? {n:2, mode:"negative"} | Start of Round | {claw:{blood:12}} | {} | s.statuses.Bind, 1
+[Start of Round]
+positive:
+require (self.claw.blood) >= 12 then gain N Haste on self;
+negative:
+require (self.claw.blood //f 12) < N then gain (N - self.claw.blood //f 12) Bind on self;
+
+=== augment/Bustling Fungus
+#? {} | Start of Round | {claw:{movedLast:0}} | {} | s.statuses["Healing Efficiency"], 4 | {combat:{round:2}}
+#? {} | Start of Round | {claw:{movedLast:1}} | {} | s.statuses["Healing Efficiency"], undefined | {combat:{round:2}}
+[Start of Round]
+require (round) >= 2 and (self.claw.movedLast) == 0 then gain 4 "Healing Efficiency" on self;
+
+=== augment/Invigorating Vapours
+#? {} | End of Round, pierde 4 Smoke, Start of Round | {statuses:{Smoke:9}} | {} | s.statuses["Healing Efficiency"], 4
+[End of Round]
+set flag "smokeBefore" on item to (self.status.Smoke);
+
+[Start of Round]
+require hasFlag "smokeBefore" item == 1 and (item.flag.smokeBefore) > (self.status.Smoke) then gain (item.flag.smokeBefore - self.status.Smoke) "Healing Efficiency" on self;
+clear flag "smokeBefore" on item;
+
+=== augment/Sublimation
+#? {} | End of Round, pierde 5 Frostbite, Start of Round | {statuses:{Frostbite:9}} | {} | s.statuses.Smoke, 5
+[End of Round]
+set flag "frostBefore" on item to (self.status.Frostbite);
+
+[Start of Round]
+require hasFlag "frostBefore" item == 1 and (item.flag.frostBefore) > (self.status.Frostbite) then gain (item.flag.frostBefore - self.status.Frostbite) Smoke on self;
+clear flag "frostBefore" on item;
+
+=== augment/Soothing Mist
+#? {} | End of Round | {sp:10, statuses:{Smoke:9}} | {} | v(s,'sp'), 12
+[End of Round]
+require (self.status.Smoke) >= 4 then heal (self.status.Smoke //f 4) sp damage on self;
+
+=== augment/Target for DIssection
+#? {} | Clash Win with Attack | {statuses:{"Healing Efficiency":9}, claw:{marked:1}} | {} | v(t,'hp'), 48
+[Clash Win with Attack]
+require (self.claw.marked) == 1 and (self.status."Healing Efficiency") >= 4 then deal (min(10, self.status."Healing Efficiency" //f 4)) hp damage after resistances to target;
+
+=== augment/Black Death
+#? {} | On Dealing HP Damage | {} | {statuses:{"Healing Inefficiency":9}} | t.binds.Area.Healing_Inefficiency, 4 | {damage:{pool:"hp",beforeValue:4,afterValue:0,appliedAmount:4}}
+[On Dealing HP Damage]
+require (damage.beforeValue) > 0 and (damage.afterValue) <= 0 and (target.status."Healing Inefficiency") >= 2 then proc Area on target with (3) as range, (1) as foes, (1) as pick, (target.status."Healing Inefficiency" //f 2) as Healing_Inefficiency;
+
+=== augment/Rare Meal
+#? {} | On Dealing HP Damage | {hp:20} | {statuses:{Bleed:4}} | v(s,'hp'), 28 | {damage:{pool:"hp",beforeValue:4,afterValue:0,appliedAmount:4}}
+[On Dealing HP Damage]
+require (damage.beforeValue) > 0 and (damage.afterValue) <= 0 and (target.status.Bleed) >= 1 then heal (2 * target.status.Bleed) hp damage on self;
+
+=== augment/Optimist
+#? {} | On Dealing HP Damage | {sp:10} | {} | v(s,'sp'), 10 | {damage:{pool:"hp",beforeValue:4,afterValue:0,appliedAmount:4}}
+[On Dealing HP Damage]
+require (damage.beforeValue) > 0 and (damage.afterValue) <= 0 and (self.stat.cha) >= 2 then heal (self.stat.cha - 1) sp damage on self;
+
+=== augment/Addiction
+#? {n:2, mode:"negative"} | Start of Round | {claw:{efficiencyLast:7}} | {} | s.statuses["Healing Inefficiency"], 8 | {combat:{round:2}}
+[Start of Round]
+negative:
+require (round) >= 2 and (self.claw.efficiencyLast) < (4*N) then gain (4*N) "Healing Inefficiency" on self;
+
+=== augment/Inbuilt Metronome
+#? {} | Start of Round | {} | {} | s.statuses.Rhythm, 1
+#? {} | On Combat Start | {statuses:{Rhythm:3}} | {} | s.statuses.Rhythm, 3
+[On Combat Start]
+require (self.status.Rhythm) == 0 then gain 1 Rhythm on self;
+
+[Start of Round]
+require (self.status.Rhythm) == 0 then gain 1 Rhythm on self;
+
+=== augment/Rhythmic Entrainment - Soul
+#? {n:2} | On Combat Start, Start of Round, Start of Round | {light:0, statuses:{Rhythm:5}} | {} | v(s,'light'), 2
+[On Combat Start]
+set flag "finale" on item to 0;
+
+[Start of Round]
+require (self.status.Rhythm) >= 5 and hasFlag "finale" item == 1 and (item.flag.finale) == 0 then set flag "finale" on item to 1 and regen light N;
+
+=== augment/Character Theme
+#? {n:2} | On Combat Start, Start of Round | {statuses:{Rhythm:5}} | {} | s.binds.Give.light, 2
+[On Combat Start]
+set flag "finale" on item to 0;
+
+[Start of Round]
+require (self.status.Rhythm) >= 5 and hasFlag "finale" item == 1 and (item.flag.finale) == 0 then set flag "finale" on item to 1 and proc Give on self with (N) as light;
+
+=== augment/Accompanying Melody
+#? {n:2} | On Dialog Answer mv2, Start of Round | {statuses:{Rhythm:2}} | {} | s.binds.Area.light, 1, s.binds.Area.pick, 2
+@movement mv
+
+[Start of Round]
+require IN_MOVEMENT(mv) then proc Area on self with (3) as range, (1) as friends, (N) as pick, (1) as light;
+
+=== augment/In-built Resonance Chamber
+#? {n:2} | On Dialog Answer mv2, On Clash Start with Attack | {statuses:{Rhythm:2}} | {} | s.binds.Area.Protection, 2, s.binds.Area.me, 1
+#? {n:2, mode:"negative"} | On Dialog Answer mv2, On Clash Start with Attack | {} | {} | s.next.Fragile, 2
+@movement mv
+
+[On Clash Start with CHOICE]
+positive:
+require IN_MOVEMENT(mv) then proc Area on self with (3) as range, (1) as friends, (1) as me, (1) as pick, (N) as Protection, (1) as nextRound;
+negative:
+require (self.status.Rhythm) == 0 then gain N Fragile next round on self;
+require (self.status.Rhythm) >= 1 and IN_MOVEMENT(mv) then gain N Fragile next round on self;
+
+=== augment/In-built Accordion Flaps
+#? {n:2} | On Dialog Answer mv2, On Clash Start with Attack | {statuses:{Rhythm:2}} | {} | s.binds.Area.Stagger_Protection, 2
+#? {n:2, mode:"negative"} | On Dialog Answer mv2, On Clash Start with Attack | {statuses:{Rhythm:2}} | {} | s.next["Stagger Fragile"], 2
+@movement mv
+
+[On Clash Start with CHOICE]
+positive:
+require IN_MOVEMENT(mv) then proc Area on self with (3) as range, (1) as friends, (1) as me, (1) as pick, (N) as Stagger_Protection, (1) as nextRound;
+negative:
+require (self.status.Rhythm) == 0 then gain N "Stagger Fragile" next round on self;
+require (self.status.Rhythm) >= 1 and IN_MOVEMENT(mv) then gain N "Stagger Fragile" next round on self;
+
+=== augment/In-built Harp strings
+#? {n:2} | On Dialog Answer mv2, On Clash Start with Attack, On Dialog Answer harpSlash | {statuses:{Rhythm:2}} | {} | s.binds.Area.Slash_Protection, 2
+#? {n:2, mode:"negative"} | On Clash Start with Attack | {claw:{damageType:"pierce"}} | {} | s.next["Pierce Fragile"], 2
+@movement mv
+
+[On Clash Start with CHOICE]
+positive:
+require IN_MOVEMENT(mv) then create dialog "In-built Harp strings":
+  harpBlunt as "Blunt",
+  harpSlash as "Slash",
+  harpPierce as "Pierce"
+  to self;
+negative:
+set flag "sound" on item to (1 - min(1, self.status.Rhythm));
+require (self.status.Rhythm) >= 1 and IN_MOVEMENT(mv) then set flag "sound" on item to 1;
+require (item.flag.sound) == 1 and (self.claw.damageType) == "blunt" then gain N "Blunt Fragile" next round on self;
+require (item.flag.sound) == 1 and (self.claw.damageType) == "slash" then gain N "Slash Fragile" next round on self;
+require (item.flag.sound) == 1 and (self.claw.damageType) == "pierce" then gain N "Pierce Fragile" next round on self;
+
+[On Dialog Answer harpBlunt]
+proc Area on self with (3) as range, (1) as friends, (1) as me, (1) as pick, (N) as Blunt_Protection, (1) as nextRound;
+
+[On Dialog Answer harpSlash]
+proc Area on self with (3) as range, (1) as friends, (1) as me, (1) as pick, (N) as Slash_Protection, (1) as nextRound;
+
+[On Dialog Answer harpPierce]
+proc Area on self with (3) as range, (1) as friends, (1) as me, (1) as pick, (N) as Pierce_Protection, (1) as nextRound;
+
+=== augment/Join Us For A Bite!
+#? {} | Clash Win with Attack | {statuses:{Rhythm:4}} | {statuses:{Rhythm:1}, claw:{took:{Terror:2}}} | t.statuses.Rhythm, 4
+[Clash Win with Attack]
+require (target.claw.took.Terror) >= 1 and (self.status.Rhythm) >= 1 then lose (target.status.Rhythm) Rhythm on target and inflict (self.status.Rhythm) Rhythm on target;
+
+[Clash Lose with Attack]
+require (target.claw.took.Terror) >= 1 and (self.status.Rhythm) >= 1 then lose (target.status.Rhythm) Rhythm on target and inflict (self.status.Rhythm) Rhythm on target;
+
+=== augment/Music Box
+#? {} | On Dialog Answer boxSelf | {statuses:{Rhythm:3}} | {statuses:{Terror:9}} | t.statuses.Terror, 1, s.statuses.Rhythm, 1
+#? {} | On Dialog Answer boxTarget | {} | {statuses:{Terror:9}} | t.statuses.Rhythm, 1
+[Clash Win]
+require (target.status.Terror) >= 8 then create dialog "Music Box: remove 8 Terror from the target?":
+  boxSelf as "Gain Rhythm (1st)",
+  boxTarget as "Inflict Rhythm (1st)",
+  boxNo as "No"
+  to self;
+
+[Clash Lose]
+require (target.status.Terror) >= 8 then create dialog "Music Box: remove 8 Terror from the target?":
+  boxSelf as "Gain Rhythm (1st)",
+  boxTarget as "Inflict Rhythm (1st)",
+  boxNo as "No"
+  to self;
+
+[On Dialog Answer boxSelf]
+lose 8 Terror on target;
+lose all Rhythm on self;
+gain 1 Rhythm on self;
+
+[On Dialog Answer boxTarget]
+lose 8 Terror on target;
+lose all Rhythm on target;
+inflict 1 Rhythm on target;
+
+=== augment/Bask in one’s Suffering
+#? {} | On Clash Start with Defense | {statuses:{Lodge:1}} | {} | c.bag.blockPower, 1
+[On Clash Start with CHOICE]
+require (self.status.Lodge) >= 1 then power up CHOICE 1;
+
+=== augment/Suffer for one’s sins
+#? {mode:"negative"} | On Clash Start with Attack | {} | {} | c.bag.disadvantage, 1
+#? {mode:"negative"} | On Clash Start with Attack | {statuses:{Lodge:1}} | {} | c.bag.disadvantage, undefined
+[On Clash Start with Attack]
+negative:
+require (self.status.Lodge) == 0 then disadvantage;
+
+=== augment/Execute Target
+#? {n:1} | Start of Round, On Clash Start, On Clash Start | {} | {claw:{prescript:1}} | c.bag.advantage, 1
+[Start of Round]
+set flag "executed" on item to 0;
+
+[On Clash Start]
+require (target.claw.prescript) == 1 and hasFlag "executed" item == 1 and (item.flag.executed) < N then advantage and increase flag "executed" on item by 1;
+
+=== augment/Compulsory
+#? {} | Start of Round | {sp:10, statuses:{Unlock:3}} | {} | v(s,'sp'), 14
+[Start of Round]
+require (self.sp) > 0 and (self.status.Unlock) >= 2 then heal (2 * (self.status.Unlock - 1)) sp damage on self;
+
+=== augment/Respiration
+#? {} | On Combat Start, Start of Round | {light:0, statuses:{Unlock:3}} | {} | v(s,'light'), 1
+#? {} | On Combat Start, Start of Round | {light:0, statuses:{Unlock:3, "Karmic Consequence":2}} | {} | v(s,'light'), 0
+[On Combat Start]
+set flag "breaths" on item to 0;
+
+[Start of Round]
+require (self.status.Unlock) >= 3 and (self.light) == 0 and hasFlag "breaths" item == 1 and (item.flag.breaths) < (self.attr.rank - self.status."Karmic Consequence") then regen light 1 and increase flag "breaths" on item by 1;
+
+=== augment/High Tension
+#? {} | Clash Win with Attack | {claw:{moved:8}} | {} | s.statuses.Combo, 2
+[Clash Win with Attack]
+require (clash.reaction) == 0 and (self.claw.moved) >= 5 then gain (min(2, (self.claw.moved - 3) //f 2)) Combo on self;
+
+=== augment/Corner Carry
+#? {n:2} | Clash Win with Attack | {statuses:{Combo:4}} | {} | t.binds.Force.squares, 2
+[Clash Win with CHOICE]
+require (self.status.Combo) >= 4 then proc Force on target with (N) as squares, (1) as hurt;
+
+=== augment/LET IT OUT
+#? {} | On Dialog Answer letOut, On Clash Start with Attack, End of Round | {statuses:{Combo:7}} | {} | c.bag.attackPower, 3, s.statuses.Combo, 4
+#? {} | On Dialog Answer letOut, End of Round, End of Round, End of Round, On Clash Start with Attack | {statuses:{Combo:5}} | {} | c.bag.attackPower, undefined
+[Start of Turn]
+require (self.status.Combo) >= 5 and hasFlag "install" item == 0 then create dialog "LET IT OUT: enter this Install?":
+  letOut as "Spend 1 Reaction",
+  letOutNo as "Not now"
+  to self;
+
+[On Dialog Answer letOut]
+spend 1 Reaction to set flag "install" on item to 1;
+
+[On Clash Start with Attack]
+require hasFlag "install" item == 1 then power up attack 3;
+
+[End of Round]
+require hasFlag "install" item == 1 then lose 3 Combo on self;
+require (self.status.Combo) == 0 then clear flag "install" on item;
+
+[On Combat End]
+clear flag "install" on item;
+
+=== augment/Genei Jin
+#? {} | On Dialog Answer genei, End of Round | {light:1, statuses:{Combo:7}} | {} | v(s,'light'), 2, s.statuses.Combo, 2
+[Start of Turn]
+require (self.status.Combo) >= 5 and hasFlag "install" item == 0 then create dialog "Genei Jin: enter this Install?":
+  genei as "Spend 1 Reaction",
+  geneiNo as "Not now"
+  to self;
+
+[On Dialog Answer genei]
+spend 1 Reaction to set flag "install" on item to 1;
+
+[End of Round]
+require hasFlag "install" item == 1 then regen light 1;
+require hasFlag "install" item == 1 then lose 5 Combo on self;
+require (self.status.Combo) == 0 then clear flag "install" on item;
+
+[On Combat End]
+clear flag "install" on item;
+
+=== augment/Prepared Stance
+#? {} | On Dialog Answer prepare | {statuses:{Combo:19}} | {} | s.statuses.Combo, 3, s.statuses.Critical, 16
+[Start of Turn]
+require (self.status.Combo) >= 6 then create dialog "Prepared Stance: turn Combo into Critical?":
+  prepare as "Spend up to 16 Combo",
+  prepareNo as "Not now"
+  to self;
+
+[On Dialog Answer prepare]
+let $spent = (min(16, self.status.Combo) //f 2 * 2);
+lose ($spent) Combo on self;
+gain ($spent) Critical on self;
+
+=== augment/Ammo Bonus
+#? {} | Start of Turn, On Clash Start with Attack | {statuses:{Ammo:4}} | {} | c.bag.attackPower, 1
+#? {} | Start of Turn, On Clash Start with Attack | {statuses:{Ammo:3}} | {} | c.bag.attackPower, undefined
+[Start of Turn]
+set flag "stocked" on item to 0;
+require (self.status.Ammo) >= 4 then set flag "stocked" on item to 1;
+
+[On Clash Start]
+require hasFlag "stocked" item == 1 and (item.flag.stocked) == 1 then PU(1);
+
+=== augment/Ammo Retention
+#? {n:1} | On Dialog Answer retain | {} | {} | s.statuses.Ammo, 1, s.binds.Discard.amount, 1
+[Start of Turn]
+require (self.reactions) >= N then create dialog "Ammo Retention: Discard for Ammo?":
+  retain as "Discard",
+  retainNo as "Not now"
+  to self;
+
+[On Dialog Answer retain]
+require (self.reactions) >= N then lose N Reaction on self and gain N Ammo on self and proc Discard on self with (N) as amount;
+
+=== augment/Concentration
+#? {} | Start of Round | {claw:{ammoLast:0, ranged:1}} | {} | s.statuses.Poise, 4, s.statuses.Critical, 2 | {combat:{round:2}}
+#? {} | Start of Round | {claw:{ammoLast:0, ranged:1}} | {} | s.statuses.Poise, undefined | {combat:{round:1}}
+[Start of Round]
+require (round) >= 2 and (self.claw.ranged) == 1 and (self.claw.ammoLast) == 0 then gain 4 Poise on self and gain 2 Critical on self;
+
+=== augment/First Strike
+#? {} | On Combat Start, On Clash Start with Attack | {statuses:{Ammo:5}, claw:{ranged:1, ammoCombat:3}} | {} | c.bag.attackPower, 1
+#? {} | On Combat Start, End of Round, On Clash Start with Attack | {statuses:{Ammo:5}, claw:{ranged:1, ammoCombat:0, ammoRound:0}} | {} | c.bag.attackPower, undefined
+[On Combat Start]
+set flag "firstStrike" on item to (min(1, self.status.Ammo));
+
+[On Clash Start with Attack]
+require hasFlag "firstStrike" item == 1 and (item.flag.firstStrike) == 1 and (self.claw.ranged) == 1 and (self.claw.ammoCombat) < 4 then power up attack (2 - self.claw.ammoCombat //f 2);
+
+[End of Round]
+require (self.claw.ammoRound) == 0 then set flag "firstStrike" on item to 0;
+
+=== augment/Panicked Shots
+#? {mode:"negative"} | On Clash Start with Attack | {claw:{ranged:1, distance:2}} | {} | c.bag.attackPower, -2
+[On Clash Start with Attack]
+negative:
+require (self.claw.ranged) == 1 and (self.claw.distance) >= 1 and (self.claw.distance) <= 2 then power down attack 2;
+
+=== augment/Astigmatism
+#? {mode:"negative"} | On Clash Start with Attack | {claw:{ranged:1, distance:5}} | {} | c.bag.attackPower, -2
+[On Clash Start with Attack]
+negative:
+require (self.claw.ranged) == 1 and (self.claw.distance) >= 5 then power down attack 2;
+
+=== augment/Self-Centered
+#? {mode:"negative"} | Start of Round | {statuses:{Taunted:1}} | {} | s.statuses.Taunted, 3
+[On Equip]
+negative:
+require (self.status.Taunted) < 3 then gain (3 - self.status.Taunted) Taunted on self;
+
+[On Combat Start]
+negative:
+require (self.status.Taunted) < 3 then gain (3 - self.status.Taunted) Taunted on self;
+
+[Start of Round]
+negative:
+require (self.status.Taunted) < 3 then gain (3 - self.status.Taunted) Taunted on self;
+
+=== augment/Integrated Boosters [Meager]
+#? {} | On Dialog Answer boost2 | {statuses:{Charge:7}} | {} | s.statuses.Charge, 1
+[Start of Turn]
+require (self.status.Charge) >= 3 then create dialog "Integrated Boosters: 3 Charge per SQR":
+  boost0 as "No",
+  boost1 as "1 SQR",
+  boost2 as "2 SQR",
+  boost3 as "3 SQR"
+  to self;
+
+[On Dialog Answer boost1]
+spend 3 Charge to gain 1 movement on self;
+
+[On Dialog Answer boost2]
+spend 6 Charge to gain 2 movement on self;
+
+[On Dialog Answer boost3]
+spend 9 Charge to gain 3 movement on self;
+
+=== augment/Ice Skater [Minor]
+#? {} | On Dialog Answer skate | {statuses:{Frostbite:7}} | {} | s.statuses.Frostbite, 2
+[Start of Turn]
+require (self.status.Frostbite) >= 1 then create dialog "Ice Skater: turn up to 5 Frostbite into movement?":
+  skate as "Yes",
+  skateNo as "No"
+  to self;
+
+[On Dialog Answer skate]
+let $ice = (min(5, self.status.Frostbite));
+lose ($ice) Frostbite on self;
+gain ($ice) movement on self;
+
+=== augment/Deserter [Meager]
+#? {} | Start of Turn | {claw:{nearestAlly:2}} | {} | v(s,'squares'), 5
+[Start of Turn]
+require (self.claw.nearestAlly) > 2 then gain 3 movement on self;
+
+=== augment/Pushing Augment
+#? {} | Clash Win with Attack | {claw:{ranged:0}} | {} | t.binds?.Shove, undefined
+[Clash Win with Attack]
+require (self.claw.ranged) == 0 and (self.stat.for) >= 1 then proc Shove on target with (self.stat.for) as squares;
+
+=== augment/Pushing Augment (Defensive)
+#? {} | Clash Win with Block | {} | {} | t.binds?.Shove, undefined
+[Clash Win with Block]
+require (self.stat.for) >= 1 then proc Shove on target with (self.stat.for) as squares;
+
+=== augment/Pulling Augment
+#? {} | On Dialog Answer pullIn | {} | {} | t.procs[0], "Pull"
+[Clash Win with Attack]
+require (self.claw.ranged) == 1 then create dialog "Pulling Augment: pull the target?":
+  pullIn as "Pull",
+  pullNo as "No"
+  to self;
+
+[On Dialog Answer pullIn]
+proc Pull on target with (max(0, self.stat.jus)) as squares, (0) as hurt;
+
+=== augment/Weakness Exploit
+#? {} | Clash Win with Attack | {hp:20} | {} | t.statuses.Fragile, 2, t.statuses["Stagger Fragile"], 2
+[Clash Win with Attack]
+let $gap = (min(3, (100 - self.hp%) //f 25));
+require ($gap) >= 1 then inflict ($gap) Fragile on target and inflict ($gap) "Stagger Fragile" on target;
+
+=== augment/Keep it comin'!
+#? {} | On Dialog Answer comin | {statuses:{Style:50}} | {} | s.statuses.Style, 26, s.system.attributes.actions.value, 2
+[Start of Turn]
+require (self.status.Style) >= 48 then create dialog "Keep it comin'!: one more Action?":
+  comin as "Spend 24 Style",
+  cominNo as "Not now"
+  to self;
+
+[On Dialog Answer comin]
+spend 24 Style to gain 1 Action on self;
+
+=== augment/Bloody Running Shoes
+#? {n:1} | On Dialog Answer shoes | {claw:{blood:6}} | {} | s.binds.Drink.amount, 6
+[Start of Turn]
+require (self.claw.blood) >= (6*N) then create dialog "Bloody Running Shoes: (6*N) Bloodfeast for N SQR?":
+  shoes as "Consume",
+  shoesNo as "Not now"
+  to self;
+
+[On Dialog Answer shoes]
+proc Drink on self with (6*N) as amount;
+gain N movement on self;
+
+=== augment/Nightmarish Strength
+#? {} | Clash Win with Attack | {statuses:{Terror:9}} | {statuses:{Terror:1}} | t.binds.Force.squares, 4
+[Clash Win]
+require (target.status.Terror) >= 1 and (self.status.Terror) >= 2 then proc Force on target with (min(6, self.status.Terror //f 2)) as squares, (1) as hurt;
+
+=== augment/I Always Come Back
+#? {} | On Combat Start, Start of Round | {hp:0, statuses:{Terror:5}} | {} | v(s,'hp'), 16, s.statuses.Terror, 0
+[On Combat Start]
+set flag "cameBack" on item to 0;
+
+[Start of Round]
+require (self.hp) <= 0 and (self.status.Terror) >= 2 and hasFlag "cameBack" item == 1 and (item.flag.cameBack) == 0 then set flag "cameBack" on item to 2 and set flag "fear" on item to (self.status.Terror //f 2);
+require hasFlag "cameBack" item == 1 and (item.flag.cameBack) == 2 then proc Terror on self and heal (8 * item.flag.fear) hp damage on self and lose all Terror on self and set flag "cameBack" on item to 1;
+
+=== augment/Self-Loathing
+#? {} | On Clash Start with Defense | {statuses:{Sinking:4}} | {} | s.statuses.Protection, 4
+#? {} | On Sinking Burst | {} | {} | s.statuses.Boost, 5 | {own:true, burst:{amount:5}}
+[On Clash Start with Defense]
+require (self.status.Sinking) >= 1 then gain (self.status.Sinking) Protection on self;
+
+[On Sinking Burst]
+require (self.uuid) == (target.uuid) then gain (burst.amount) Boost on self;
+
+=== augment/Critical Attention
+#? {} | On Critical | {statuses:{Critical:3}} | {} | s.binds.Area.Poise, 3, s.binds.Area.range, 2 | {proc:{name:"Critical", binds:{}}}
+[On Critical]
+require (self.status.Critical) >= 1 then proc Area on self with (2) as range, (1) as friends, (self.status.Critical) as Poise;
+
+=== augment/Thermal Generator
+#? {} | Start of Turn | {statuses:{Burn:7}} | {} | s.statuses.Charge, 3
+[Start of Turn]
+require (self.status.Burn) >= 2 then gain (self.status.Burn //f 2) Charge on self;
+
+=== augment/Torment Nexus
+#? {} | Start of Turn | {statuses:{Sinking:7}} | {} | s.statuses.Charge, 7
+[Start of Turn]
+require (self.status.Sinking) >= 1 then gain (self.status.Sinking) Charge on self;
+
+=== augment/Fueled Regeneration
+#? {} | On Combat End | {hp:20, statuses:{Charge:17}} | {} | v(s,'hp'), 30
+[On Combat End]
+require (self.status.Charge) >= 1 then heal (min(10, self.status.Charge)) hp damage on self;
+
+=== augment/Wound Care
+#? {} | On Combat End | {hp:20, statuses:{"Healing Efficiency":17}} | {} | v(s,'hp'), 37
+[On Combat End]
+require (self.status."Healing Efficiency") >= 1 then heal (min(40, self.status."Healing Efficiency")) hp damage on self;
+
+=== augment/Energy Intake
+#? {} | On Clash Start | {statuses:{Paralysis:1}} | {} | s.statuses.Charge, 4
+[On Clash Start]
+require (self.status.Paralysis) >= 1 then gain 4 Charge on self;
+
+=== augment/Velocity Generator 1
+#? {} | End of Turn | {claw:{moved:20}} | {} | s.statuses.Charge, 12
+[End of Turn]
+require (self.claw.moved) > 6 then gain (min(12, self.claw.moved - 6)) Charge on self;
+
+=== augment/Velocity Generator 2
+#? {} | End of Turn | {claw:{moved:20}} | {} | s.statuses.Charge, 14
+[End of Turn]
+require (self.claw.moved) > 6 then gain (min(24, self.claw.moved - 6)) Charge on self;
+
+=== augment/Velocity Generator 3
+#? {} | End of Turn | {claw:{moved:50}} | {} | s.statuses.Charge, 36
+[End of Turn]
+require (self.claw.moved) > 6 then gain (min(36, self.claw.moved - 6)) Charge on self;
+
+=== augment/Momentum Thief
+#? {} | Clash Win with Attack | {} | {statuses:{Bind:1}} | s.next.Haste, 1
+[Clash Win with Attack]
+require (clash.reaction) == 0 and (target.status.Bind) >= 1 then gain (max(1, target.status.Bind //f 2)) Haste next round on self;
+
+=== augment/Polluted Steam Rank 1
+#? {} | On Dialog Answer st2, On Clash Start, gana 6 Frostbite, Clash Win with Attack | {} | {statuses:{Frostbite:5}} | t.statuses.Smoke, 2
+@choose st "Status": Burn, Frostbite
+
+[On Clash Start]
+set flag "steam" on item to 0;
+require hasFlag "st" item == 1 and CHOSEN(st) == 1 then set flag "steam" on item to (target.status.Burn //f 2);
+require hasFlag "st" item == 1 and CHOSEN(st) == 2 then set flag "steam" on item to (target.status.Frostbite //f 2);
+
+[Clash Win with Attack]
+require (item.flag.steam) >= 1 then inflict (item.flag.steam) Smoke on target;
+
+=== augment/Polluted Steam Rank 2
+#? {} | On Clash Start, Clash Win with Attack | {} | {statuses:{Frostbite:5, Burn:4}} | t.statuses.Smoke, 4
+[On Clash Start]
+set flag "steam" on item to (target.status.Burn //f 2 + target.status.Frostbite //f 2);
+
+[Clash Win with Attack]
+require (item.flag.steam) >= 1 then inflict (item.flag.steam) Smoke on target;
+
+=== augment/Sniper's Mark
+#? {} | Clash Win with Attack | {claw:{marked:1, ranged:1, distance:6}} | {} | v(t,'hp'), 44
+#? {} | Clash Win with Attack | {claw:{marked:1, ranged:1, distance:3}} | {} | v(t,'hp'), 50
+[Clash Win with Attack]
+require (self.claw.marked) == 1 and (self.claw.ranged) == 1 and (self.claw.distance) >= 4 then deal (self.claw.distance) hp damage to target;
+
+=== augment/Butchery Mark
+#? {} | Clash Win with Attack | {claw:{marked:1}} | {} | s.binds.Give.hp, 4
+[Clash Win with Attack]
+require (self.claw.marked) == 1 then proc Give on self with (4) as hp;
+
+=== augment/Tether Node
+#? {} | Start of Round | {claw:{nearestAlly:1}} | {} | s.statuses.Protection, 1, s.binds.Area.Stagger_Protection, 1
+#? {} | Start of Round | {claw:{nearestAlly:2}} | {} | s.statuses.Protection, undefined
+[Start of Round]
+require (self.claw.nearestAlly) == 1 then gain 1 Protection on self and gain 1 "Stagger Protection" on self and proc Area on self with (1) as range, (1) as friends, (1) as pick, (1) as Protection, (1) as Stagger_Protection;
+
+=== augment/Insanity
+#? {n:2} | On Combat Start, Clash Win | {} | {} | v(s,'sp'), 3
+#? {n:2} | Clash Lose | {} | {} | v(s,'sp'), 18
+[On Combat Start]
+set sp to 1 on self;
+
+[Clash Win]
+heal N sp damage on self;
+
+[Clash Lose]
+deal N sp damage to self;
+
+# ── Skills ───────────────────────────────────────────────────────────────────
+# claw.took.X: dano de X que recibio alguien en este clash. claw.onesided: el objetivo no reacciono.
+
+=== skill/Delayed Dice Max
+#? {n:2} | Clash Win | {} | {} | c.flag('delayedMax', s), 2
+#? {n:2, mode:"negative"} | Clash Win | {} | {} | c.flag('delayedMax', s), -2
+# scripts/overclaw.js lo suma en el proximo clash.
+[Clash RESULT]
+positive:
+set flag "delayedMax" on self to (self.flag.delayedMax + N);
+negative:
+set flag "delayedMax" on self to (self.flag.delayedMax - N);
+
+=== skill/Boundary of Death
+#? {} | Clash Win with Attack | {claw:{natural:4}} | {} | c.said.length, 1
+[Clash Win with Attack]
+require (self.claw.natural) == 4 then message "(self.name): the die shows 4. The Target cannot Clash and its Resistances count as x4." on self;
+
+=== skill/Activate Strength
+#? {} | On Use | {hp:20} | {} | s.next.Strength, 2
+#? {mode:"negative"} | On Use | {hp:20} | {} | s.next.Feeble, 2
+[On Use]
+let $gapStr = (min(3, (100 - self.hp%) //f 25));
+positive:
+require ($gapStr) >= 1 then gain ($gapStr) Strength next round on self;
+negative:
+require ($gapStr) >= 1 then gain ($gapStr) Feeble next round on self;
+
+=== skill/Activate Endurance
+#? {} | On Use | {hp:1} | {} | s.next.Endurance, 3
+#? {mode:"negative"} | On Use | {hp:20} | {} | s.next.Disarm, 2
+[On Use]
+let $gapEnd = (min(3, (100 - self.hp%) //f 25));
+positive:
+require ($gapEnd) >= 1 then gain ($gapEnd) Endurance next round on self;
+negative:
+require ($gapEnd) >= 1 then gain ($gapEnd) Disarm next round on self;
+
+=== skill/Activate Haste
+#? {} | On Use | {hp:20} | {} | s.next.Haste, 2
+#? {mode:"negative"} | On Use | {hp:20} | {} | s.next.Bind, 2
+[On Use]
+let $gapHaste = (min(3, (100 - self.hp%) //f 25));
+positive:
+require ($gapHaste) >= 1 then gain ($gapHaste) Haste next round on self;
+negative:
+require ($gapHaste) >= 1 then gain ($gapHaste) Bind next round on self;
+
+=== skill/Activate Protection
+#? {} | On Use | {hp:20} | {} | s.next.Protection, 2, s.next["Stagger Protection"], 2
+#? {mode:"negative"} | On Use | {hp:20} | {} | s.next.Fragile, 2, s.next["Stagger Fragile"], 2
+[On Use]
+let $gapProt = (min(3, (100 - self.hp%) //f 25));
+positive:
+require ($gapProt) >= 1 then gain ($gapProt) Protection next round on self and gain ($gapProt) "Stagger Protection" next round on self;
+negative:
+require ($gapProt) >= 1 then gain ($gapProt) Fragile next round on self and gain ($gapProt) "Stagger Fragile" next round on self;
+
+=== skill/Push
+#? {n:2} | Clash Win | {} | {} | t.binds.Force.squares, 2
+[Clash RESULT]
+proc Force on target with (N) as squares;
+
+=== skill/Pull
+#? {n:2} | Clash Win | {} | {} | t.binds.Pull.squares, 2
+[Clash RESULT]
+proc Pull on target with (N) as squares;
+
+=== skill/Attract
+#? {n:2} | Clash Win | {} | {} | s.binds.Pull.squares, 2
+[Clash RESULT]
+proc Pull on self with (N) as squares;
+
+=== skill/Repel
+#? {n:2} | Clash Win | {} | {} | s.binds.Force.squares, 2
+[Clash RESULT]
+proc Force on self with (N) as squares;
+
+=== skill/Healing Aura
+#? {n:2} | Clash Win | {} | {} | s.binds.Area.hp, 12, s.binds.Area.pick, 2
+[Clash Win]
+proc Area on self with (3) as range, (1) as friends, (N) as pick, (6*N) as hp;
+
+=== skill/Got your Back
+#? {n:2} | Clash Win | {claw:{redirected:0}} | {} | s.binds.Area.sp, 4
+#? {n:2} | Clash Win | {claw:{redirected:1}} | {} | s.binds.Area.sp, 6
+[Clash RESULT]
+proc Area on self with (1) as range, (1) as friends, (1) as pick, ((2 + self.claw.redirected) * N) as sp;
+
+=== skill/[M] Increase Range
+#? {} | Always Active | {} | {} | c.mods.rangeBonus, 1
+[Always Active]
+range up 1;
+
+=== skill/[R] Extra Range
+#? {n:2} | Always Active | {} | {} | c.mods.rangeBonus, 4
+#? {n:2, mode:"negative"} | Always Active | {} | {} | c.mods.rangeBonus, -4
+[Always Active]
+positive:
+range up (2*N);
+negative:
+range down (2*N);
+
+=== skill/Singleton
+#? {mode:"negative"} | On Clash, Clash Win, On Clash | {} | {} | c.said.length, 1, c.flag('singletonUsed'), 1
+# scripts/boi.js borra singletonUsed cuando se recupera Light.
+[On Clash]
+negative:
+require hasFlag "singletonUsed" item == 1 then message "(self.name): this Skill is Singleton and was already used. It cannot be used again until Light is recovered." on self;
+
+[Clash Win]
+negative:
+set flag "singletonUsed" on item to 1;
+
+[Clash Lose]
+negative:
+set flag "singletonUsed" on item to 1;
+
+=== skill/Shield Bash
+#? {} | Clash Win with Block | {} | {statuses:{Rupture:3, Sinking:2}} | t.bursts.join(), "Rupture,Sinking"
+[Clash Win with Block]
+require (target.status.Rupture) >= 1 then burst Rupture on target;
+require (target.status.Tremor) >= 1 then burst Tremor on target;
+require (target.status.Sinking) >= 1 then burst Sinking on target;
+
+=== skill/Wildfire
+#? {n:2} | Clash Win | {} | {statuses:{Burn:3}} | c.flag('stagger_Burn', t), 2
+[Clash Win]
+require (target.status.Burn) >= 1 then set flag "stagger_Burn" on target to N;
+
+=== skill/Blaze Surge
+#? {n:2} | Clash Win | {} | {} | t.binds.Area.Burn, 4, t.binds.Area.pick, 2
+#? {n:2, mode:"negative"} | Clash Win | {} | {} | s.binds.Area.Burn, 4, s.binds.Area.friends, 1
+[Clash RESULT]
+positive:
+proc Area on target with (2) as range, (1) as foes, (N) as pick, (2*N) as Burn;
+negative:
+proc Area on self with (2) as range, (1) as friends, (N) as pick, (2*N) as Burn;
+
+=== skill/Deep Chill (Variant)
+#? {} | Clash Win | {} | {} | t.statuses["Frostbite - Deep Chill"], 1
+[Clash Win]
+require (target.status."Frostbite - Deep Chill") == 0 then inflict 1 "Frostbite - Deep Chill" on target;
+
+=== skill/Blizzard
+#? {n:1} | Clash Win | {} | {statuses:{Frostbite:4}} | t.procs[0], "Frostbite", t.binds.Area.trigger_Frostbite, 1, t.binds.Area.range, 2
+[Clash Win]
+proc Frostbite on target;
+proc Area on target with (2*N) as range, (1) as everyone, (1) as me, (1) as trigger_Frostbite;
+
+=== skill/Cackle
+#? {n:2} | Clash Win | {} | {statuses:{Frenzy:4}} | t.procs[0], "Frenzy", t.binds.Area.trigger_Frenzy, 1, t.binds.Area.range, 2
+[Clash Win]
+proc Frenzy on target;
+proc Area on target with (N) as range, (1) as everyone, (1) as me, (1) as trigger_Frenzy;
+
+=== skill/Glaciate
+#? {} | Clash Win | {} | {} | c.flag('spread_Frostbite', t), 1
+[Clash Win]
+set flag "spread_Frostbite" on target to 1;
+
+=== skill/Mass Hysteria
+#? {} | Clash Win | {} | {} | c.flag('spread_Frenzy', t), 1
+[Clash Win]
+set flag "spread_Frenzy" on target to 1;
+
+=== skill/Palpable Agony
+#? {} | Clash Win | {} | {} | c.flag('keepFrenzy', t), 1
+[Clash Win]
+set flag "keepFrenzy" on target to 1;
+
+=== skill/Hellraiser
+#? {n:2} | Clash Win | {statuses:{Frenzy:4}} | {statuses:{Frenzy:4}} | s.binds.Area.Boost, 2
+#? {n:2} | Clash Win | {statuses:{Frenzy:4}} | {statuses:{Frenzy:3}} | s.binds, undefined
+[Clash RESULT]
+require (self.status.Frenzy) >= (2*N) and (target.status.Frenzy) >= (2*N) then proc Area on self with (N) as range, (1) as friends, (N) as Boost;
+
+=== skill/Penance Stare
+#? {n:2} | Clash Win | {} | {statuses:{Frenzy:5}} | t.statuses.Frenzy, 3, t.next.Sinking, 4
+[Clash Win]
+require (target.status.Frenzy) >= (2*N) then lose N Frenzy on target and inflict (2*N) Sinking next round on target;
+
+=== skill/Frenzied Flame
+#? {n:2} | Clash Win | {} | {statuses:{Frenzy:2}} | t.binds.Area.Burn, 4, t.binds.Area.center, 1, t.binds.Area.me, 1
+[Clash Win]
+require (target.status.Frenzy) >= N then proc Area on target with (3) as range, (1) as everyone, (1) as center, (1) as me, (2*N) as Burn;
+
+=== skill/Vampiric Gash (Variant)
+#? {} | Clash Win | {hp:20, claw:{onesided:0}} | {claw:{took:{Bleed:7}}} | v(s,'hp'), 23, t.procs, undefined
+#? {} | Clash Win | {hp:20, claw:{onesided:1}} | {statuses:{Bleed:4}, claw:{took:{Bleed:0}}} | t.procs[0], "Bleed"
+[Clash Win]
+require (self.claw.onesided) == 1 and (target.claw.took.Bleed) == 0 then proc Bleed on target;
+require (target.claw.took.Bleed) >= 2 then heal (target.claw.took.Bleed //f 2) hp damage on self;
+
+=== skill/Trading Wounds (Variant)
+#? {n:2} | Clash Win | {claw:{took:{heal:6}}} | {} | t.statuses.Bleed, 2
+#? {n:2} | Clash Win | {claw:{took:{heal:5}}} | {} | t.statuses.Bleed, undefined
+[Clash Win]
+require (self.claw.took.heal) >= (3*N) then inflict N Bleed on target;
+
+=== skill/Arcing Electricity
+#? {} | Clash Win | {claw:{onesided:0}} | {claw:{took:{Shock:7}}} | t.binds.Area.Shock, 3
+[Clash Win]
+require (self.claw.onesided) == 1 and (target.claw.took.Shock) == 0 then proc Shock on target;
+require (target.claw.took.Shock) >= 2 then proc Area on target with (1) as range, (1) as foes, (1) as center, (target.claw.took.Shock //f 2) as Shock;
+
+=== skill/Lightning Rod
+#? {n:2} | Clash Win | {} | {} | c.flag('rod', t), 2
+#? {n:2, mode:"negative"} | Clash Win | {} | {} | c.flag('rod', s), 2
+# scripts/overclaw.js copia el Shock que reciban quienes esten cerca.
+[Clash Win]
+positive:
+set flag "rod" on target to N;
+set flag "rodRange" on target to N;
+negative:
+set flag "rod" on self to N;
+set flag "rodRange" on self to N;
+
+=== skill/Chain Lightning
+#? {n:2} | Clash Win | {claw:{onesided:0}} | {claw:{took:{Shock:5}}} | t.binds.Area.Shock, 5, t.binds.Area.pick, 2
+[Clash RESULT]
+require (self.claw.onesided) == 1 and (target.claw.took.Shock) == 0 then proc Shock on target;
+require (target.claw.took.Shock) >= 1 then proc Area on target with (2*N) as range, (1) as foes, (N) as pick, (target.claw.took.Shock) as Shock, (1) as trigger_Shock;
+
+=== skill/Static Shock
+#? {n:2} | Clash Win | {} | {claw:{took:{Shock:3}}} | c.flag('static', t), 2, t.next.Shock, 2 | {combat:{round:2}}
+[Clash Win]
+set flag "static" on target to N;
+set flag "staticRound" on target to (round);
+require (target.claw.took.Shock) >= 1 then inflict N Shock next round on target;
+
+=== skill/Power Surge
+#? {n:2} | Clash Win | {} | {claw:{took:{Shock:7}}, statuses:{Shock:3}} | c.flag('keepShock', t), 1, t.statuses.Shock, 7
+#? {n:2} | Clash Win | {} | {claw:{took:{Shock:0}}, statuses:{Shock:3}} | c.flag('keepShock', t), 2, t.statuses.Shock, 3
+[Clash Win]
+set flag "keepShock" on target to (N - min(1, target.claw.took.Shock));
+require (target.claw.took.Shock) >= 1 then inflict (target.claw.took.Shock - target.claw.took.Shock //f 2) Shock on target;
+
+=== skill/Paranoia
+#? {n:2} | Clash Win | {} | {claw:{took:{Terror:0}}, statuses:{Terror:3}} | c.flag('keepTerror', t), 2
+# Terror hace la mitad de los stacks a SP: el resto de lo que perdio se devuelve si ya se activo en este clash.
+[Clash Win]
+set flag "keepTerror" on target to (N - min(1, target.claw.took.Terror));
+require (target.claw.took.Terror) >= 1 then inflict (max(1, target.status.Terror)) Terror on target;
+
+=== skill/Overclock Ally Body
+#? {} | Clash Win | {claw:{onesided:0}} | {claw:{took:{Shock:5}}} | s.binds.Area.nextAction, 1
+#? {} | Clash Win | {claw:{onesided:0}} | {claw:{took:{Shock:4}}} | s.binds, undefined
+[Clash Win]
+require (self.claw.onesided) == 1 and (target.claw.took.Shock) == 0 then proc Shock on target;
+require (target.claw.took.Shock) >= 5 then proc Area on self with (99) as range, (1) as friends, (1) as pick, (1) as nextAction and message "(self.name): an ally gains 1 Action next turn. If it is used to Attack, that Attack has -2 Power." on self;
+
+=== skill/Overclock Ally Perception
+#? {n:2} | Clash Win | {claw:{onesided:0}} | {claw:{took:{Shock:6}}} | s.binds.Area.Reaction, 2
+[Clash Win]
+require (self.claw.onesided) == 1 and (target.claw.took.Shock) == 0 then proc Shock on target;
+require (target.claw.took.Shock) >= (3*N) then proc Area on self with (99) as range, (1) as friends, (1) as pick, (N) as Reaction;
+
+=== skill/Static Body Shutdown
+#? {n:1} | Clash Win | {claw:{onesided:0}} | {claw:{took:{Shock:3}}} | t.binds.Discard.amount, 1
+[Clash RESULT]
+require (self.claw.onesided) == 1 and (target.claw.took.Shock) == 0 then proc Shock on target;
+require (target.claw.took.Shock) >= (3*N) then lose N Reaction on target and proc Discard on target with (N) as amount;
+
+=== skill/Recharging Strike
+#? {} | Clash Win | {st:10, claw:{onesided:0}} | {claw:{took:{Shock:6}}} | v(s,'st'), 16
+[Clash Win]
+require (self.claw.onesided) == 1 and (target.claw.took.Shock) == 0 then proc Shock on target;
+require (target.claw.took.Shock) >= 1 then heal (target.claw.took.Shock) st damage on self;
+
+=== skill/Shock to Life
+#? {} | On Use | {hp:20, claw:{took:{Shock:6}}} | {} | v(s,'hp'), 26
+[On Use]
+require (self.claw.took.Shock) >= 1 then heal (self.claw.took.Shock) hp damage on self;
+
+=== skill/Shock Lock
+#? {n:2} | Clash Win | {claw:{onesided:0}} | {claw:{took:{Shock:6}}} | t.next.Bind, 2
+[Clash RESULT]
+require (self.claw.onesided) == 1 and (target.claw.took.Shock) == 0 then proc Shock on target;
+require (target.claw.took.Shock) >= (3*N) then inflict N Bind next round on target;
+
+=== skill/Overclock Legs
+#? {n:2} | Clash Win | {claw:{onesided:0}} | {claw:{took:{Shock:6}}} | s.next.Haste, 2
+[Clash Win]
+require (self.claw.onesided) == 1 and (target.claw.took.Shock) == 0 then proc Shock on target;
+require (target.claw.took.Shock) >= (3*N) then gain N Haste next round on self;
+
+=== skill/Sadistic
+#? {} | Clash Win | {sp:10, claw:{onesided:0}} | {claw:{took:{Terror:4}}} | v(s,'sp'), 14
+[Clash Win]
+require (self.claw.onesided) == 1 and (target.claw.took.Terror) == 0 then proc Terror on target;
+require (target.claw.took.Terror) >= 1 then heal (target.claw.took.Terror) sp damage on self;
+
+=== skill/Empowered by Fear
+#? {n:2} | Clash Win | {statuses:{Terror:6}} | {} | s.next.Strength, 2, s.next.Disarm, 2
+#? {n:2, mode:"negative"} | Clash Win | {statuses:{Terror:5}} | {} | s.statuses.Feeble, 2, s.statuses.Disarm, 2
+[Clash RESULT]
+positive:
+require (self.status.Terror) >= (3*N) then gain N Strength next round on self and gain N Disarm next round on self;
+negative:
+require (self.status.Terror) < (3*N) then gain N Feeble on self and gain N Disarm on self;
+
+=== skill/Overwhelming Terror
+#? {} | Clash Win | {} | {claw:{debuffs:3}} | t.statuses.Terror, 6
+[Clash RESULT]
+require (target.claw.debuffs) >= 1 then inflict (2 * target.claw.debuffs) Terror on target;
+
+=== skill/Lethal Dose
+#? {} | Clash Win | {} | {} | c.flag('venom', t), 3
+# venom: lo que se suma a los 2 de dano por cada 10 de Poison en la proxima activacion.
+[EITHER]
+set flag "venom" on target to 3;
+
+=== skill/Lowered Dosage
+#? {} | Clash Win | {} | {} | c.flag('venom', t), -1
+[EITHER]
+set flag "venom" on target to (-1);
+
+=== skill/Airborne Toxin
+#? {} | Clash Win | {} | {} | c.flag('taintSpread', t), 1
+[Clash RESULT]
+set flag "taintSpread" on target to 1;
+
+=== skill/Staggering Toxin
+#? {} | Clash Win | {} | {} | c.flag('taintST', t), 1
+[Clash RESULT]
+set flag "taintST" on target to 1;
+
+=== skill/Depressing Bane
+#? {} | Clash Win | {} | {} | c.flag('taintSP', t), 1
+[Clash RESULT]
+set flag "taintSP" on target to 1;
+
+=== skill/Ruinous Flux
+#? {} | Clash Win | {} | {} | c.flag('taintRuin', t), 1
+[Clash RESULT]
+set flag "taintRuin" on target to 1;
+
+=== skill/Poisoned Wound
+#? {} | Clash Win | {} | {} | c.flag('taintHealing', t), 1
+[Clash RESULT]
+set flag "taintHealing" on target to 1;
+
+=== skill/Centipede Venom
+#? {} | Clash Win | {} | {statuses:{Poison:20}, claw:{took:{Poison:6}}} | t.statuses.Disarm, 3
+[Clash RESULT]
+require (target.status.Poison) >= 20 and (target.claw.took.Poison) >= 2 then inflict (min(4, target.claw.took.Poison //f 2)) Disarm on target;
+
+=== skill/Strenghtening Toxicant
+#? {} | Clash Win | {} | {statuses:{Poison:60}, claw:{took:{Poison:12}}} | s.next.Strength, 4
+[Clash RESULT]
+require (target.status.Poison) >= 20 and (target.claw.took.Poison) >= 2 then gain (min(4, target.claw.took.Poison //f 2)) Strength next round on self;
+
+=== skill/Pooling Poison
+#? {n:2} | Clash Win | {} | {statuses:{Poison:6}} | t.statuses.Poison, 2, c.said.length, 1
+[Clash RESULT]
+require (target.status.Poison) >= (2*N) then lose (2*N) Poison on target and message "(self.name): place N Toxic Fume hazards within 2 SQR. They last until the end of the next round." on self;
+
+=== skill/Oil Spill
+#? {n:1} | Clash Win | {} | {statuses:{Poison:6}} | t.statuses.Poison, 2, t.statuses.Burn, 2
+[Clash RESULT]
+require (target.status.Poison) >= (4*N) then lose (4*N) Poison on target and inflict (2*N) Burn on target;
+
+=== skill/Crystalline Hatred
+#? {n:1} | Clash Win | {} | {statuses:{Poison:6}} | t.statuses.Poison, 2, t.statuses.Frostbite, 2
+[Clash RESULT]
+require (target.status.Poison) >= (4*N) then lose (4*N) Poison on target and inflict (2*N) Frostbite on target;
+
+=== skill/Tears Born of Spite
+#? {n:1} | Clash Win | {} | {statuses:{Poison:6}} | t.statuses.Poison, 2, t.next.Sinking, 2
+[Clash RESULT]
+require (target.status.Poison) >= (4*N) then lose (4*N) Poison on target and inflict (2*N) Sinking next round on target;
+
+=== skill/Forceful Entry
+#? {} | Clash Win with Attack | {} | {statuses:{Tremor:9}} | t.statuses.Tremor, 0, s.next["Stagger Boost"], 2
+[Clash Win with Attack]
+require (target.status.Tremor) >= 4 then gain (target.status.Tremor //f 4) "Stagger Boost" next round on self;
+require (target.status.Tremor) >= 1 then lose all Tremor on target;
+
+=== skill/Golden Time I
+#? {} | Clash Lose with Block | {statuses:{Tremor:9}} | {} | c.flag('guard', s), 4, s.bursts[0], "Tremor"
+# guard: scripts/overclaw.js lo resta del dano del ataque.
+[Clash Lose with Block]
+require (self.status.Tremor) >= 1 then set flag "guard" on self to (self.status.Tremor //f 2) and burst Tremor on self;
+
+=== skill/Golden Time II
+#? {} | Clash Lose with Block | {statuses:{Tremor:9}} | {} | c.flag('floorHP', s), 9, c.flag('floorUntil', s), 3 | {combat:{round:2}}
+[Clash Lose with Block]
+require (self.status.Tremor) >= 1 then set flag "floorHP" on self to (self.status.Tremor) and set flag "floorUntil" on self to (round + 1) and burst Tremor on self;
+
+=== skill/Everlasting Suffering
+#? {} | On Tremor Burst | {} | {} | v(t,'st'), 14 | {burst:{amount:8}, die:7}
+#? {} | On Tremor Burst | {} | {} | v(t,'st'), 30 | {burst:{amount:8}, die:5}
+# Se corta a las cuatro repeticiones.
+[On Tremor Burst]
+roll 1d10 as suffer1;
+roll 1d10 as suffer2;
+roll 1d10 as suffer3;
+roll 1d10 as suffer4;
+require (self.uuid) != (target.uuid) and (suffer1) >= 6 then deal (burst.amount //f 2) st damage to target;
+require (self.uuid) != (target.uuid) and (suffer1) >= 6 and (suffer2) >= 6 then deal (burst.amount //f 2) st damage to target;
+require (self.uuid) != (target.uuid) and (suffer1) >= 6 and (suffer2) >= 6 and (suffer3) >= 6 then deal (burst.amount //f 2) st damage to target;
+require (self.uuid) != (target.uuid) and (suffer1) >= 6 and (suffer2) >= 6 and (suffer3) >= 6 and (suffer4) >= 6 then deal (burst.amount //f 2) st damage to target;
+
+=== skill/Chain Down
+#? {n:2} | Clash Win with Attack | {} | {statuses:{Tremor:13}} | t.statuses.Bind, 2, c.said.length, 1
+[Clash Win with Attack]
+let $chain = (min(N, target.status.Tremor //f 4));
+require ($chain) >= 1 then inflict ($chain) Bind on target and message "(target.name): Initiative -($chain) until it loses all Bind." on self;
+
+=== skill/Overclock
+#? {n:2} | Clash Win with Attack | {statuses:{Tremor:5}} | {} | s.statuses.Haste, 1, c.said.length, 1
+[Clash Win with Attack]
+let $clock = (min(N, self.status.Tremor //f 4));
+require ($clock) >= 1 then gain ($clock) Haste on self and message "(self.name): Initiative +($clock) until all Haste is lost." on self;
+
+=== skill/Absorb Tremor
+#? {n:2} | Clash Win with Attack | {} | {statuses:{Tremor:7}} | t.statuses.Tremor, 0, s.bursts[0], "Tremor", s.next.Strength, 2, s.next.Endurance, 2
+[Clash Win with Attack]
+let $taken = (target.status.Tremor);
+require ($taken) >= 1 then lose all Tremor on target and gain ($taken) Tremor on self;
+let $shaken = (self.status.Tremor);
+require ($taken) >= 1 then burst Tremor on self;
+require ($taken) >= 1 and ($shaken) >= 3 then gain (min(N, $shaken //f 3)) Strength next round on self and gain (min(N, $shaken //f 3)) Endurance next round on self;
+
+=== skill/Tremor Hemorrhage
+#? {} | On Tremor Burst | {} | {} | c.flag('bleedOnST', t), 1 | {burst:{amount:8}}
+[On Tremor Burst]
+require (self.uuid) != (target.uuid) then set flag "bleedOnST" on target to 1;
+
+=== skill/Tremor Scorch
+#? {} | On Tremor Burst | {} | {} | c.flag('scorch', t), 1 | {burst:{amount:8}}
+[On Tremor Burst]
+require (self.uuid) != (target.uuid) then set flag "scorch" on target to 1;
+
+=== skill/Oscillation Amplifier
+#? {} | Clash Win with Attack | {statuses:{Tremor:7}} | {} | s.statuses.Critical, 3, s.bursts[0], "Tremor"
+[Clash Win with Attack]
+let $wave = (self.status.Tremor);
+require ($wave) >= 1 then burst Tremor on self;
+require ($wave) >= 2 then gain ($wave //f 2) Critical on self;
+
+=== skill/Rain of Sorrow
+#? {n:2} | On Sinking Burst | {} | {} | t.binds.Area.Sinking, 4, t.binds.Area.pick, 2 | {burst:{amount:8}}
+[On Sinking Burst]
+require (self.uuid) != (target.uuid) and (burst.amount) >= 2 then proc Area on target with (N) as range, (1) as everyone, (N) as pick, (burst.amount //f 2) as Sinking;
+
+=== skill/Sink into Despair
+#? {} | On Dialog Answer oskillsinkintodespairYes | {} | {statuses:{Sinking:5}} | t.statuses.Sinking, 0, t.next.Paralysis, 3
+@offer [Clash Win with Attack] (target.status.Sinking) >= 4 => "3 Paralysis instead of the Sinking Burst?": lose all Sinking on target;
+inflict 3 Paralysis next round on target;
+
+=== skill/Garden of Thorns
+#? {n:2} | Clash Win | {} | {} | s.binds.Area.Thorns, 6, s.binds.Area.nextRound, 1
+[Clash RESULT]
+proc Area on self with (3) as range, (1) as friends, (N) as pick, (6) as Thorns, (1) as nextRound;
+
+=== skill/Thorns Pause
+#? {} | On Use | {statuses:{Thorns:4}} | {} | s.statuses.Thorns, 0, s.next.Thorns, 4
+[On Use]
+require (self.status.Thorns) >= 1 then pause Thorns on self;
+
+=== skill/Scrape By
+#? {} | Clash Win | {statuses:{Thorns:4}} | {} | v(t,'hp'), 46, s.statuses.Thorns, 0
+[Clash Win]
+require (self.status.Thorns) >= 1 then deal (self.status.Thorns) hp damage to target and lose all Thorns on self;
+
+=== skill/Root Eruption
+#? {} | On Thorns Burst | {} | {} | s.binds.Area.hurt_hp, 5, s.binds.Area.notRival, 1 | {own:true, burst:{amount:5}}
+[On Thorns Burst]
+require (self.uuid) == (target.uuid) then proc Area on self with (1) as range, (1) as everyone, (1) as notRival, (burst.amount) as hurt_hp;
+
+=== skill/Critical Conversion (Variant)
+#? {} | On Clash Start | {statuses:{Poise:11}} | {} | s.statuses.Poise, 2, s.statuses.Critical, 1
+[On Clash Start]
+require (self.status.Poise) >= 10 then lose 9 Poise on self and gain 1 Critical on self;
+
+=== skill/Devastation Conversion (Variant)
+#? {} | On Clash Start | {} | {statuses:{Ruin:11}} | t.statuses.Ruin, 2, t.statuses.Devastation, 1
+[On Clash Start]
+require (target.status.Ruin) >= 10 then lose 9 Ruin on target and inflict 1 Devastation on target;
+
+=== skill/Critical DMG+ (Variant)
+#? {n:2} | On Critical | {} | {} | v(t,'hp'), 46 | {proc:{name:"Critical", binds:{}}}
+[On Critical]
+deal (2*N) hp damage to target;
+
+=== skill/Haste Crit (Variant)
+#? {n:2} | On Critical | {} | {} | s.next.Haste, 2 | {proc:{name:"Critical", binds:{}}}
+[On Critical]
+gain N Haste next round on self;
+
+=== skill/Scattering Dance (Variant)
+#? {} | On Critical | {} | {} | t.statuses["Bleed - Hemorrhage"], 1 | {proc:{name:"Critical", binds:{}}}
+# El descuento a la tirada de Critical es a mano: el sistema no deja cambiarla.
+[On Critical]
+inflict 1 "Bleed - Hemorrhage" on target;
+
+=== skill/Tea Time Technique
+#? {n:2} | On Critical | {} | {} | t.next.Rupture, 6 | {proc:{name:"Critical", binds:{}}}
+# El descuento a la tirada de Critical es a mano: el sistema no deja cambiarla.
+[On Critical]
+inflict (3*N) Rupture next round on target;
+
+=== skill/Red Plum Blossom
+#? {n:2} | On Critical | {} | {} | t.statuses.Bleed, 4 | {proc:{name:"Critical", binds:{}}}
+[On Critical]
+inflict (2*N) Bleed on target;
+
+=== skill/Devastating Force (Variation)
+#? {n:2} | On DevastatingHit | {} | {} | t.binds.Force.squares, 2 | {proc:{name:"DevastatingHit", binds:{}}}
+[On DevastatingHit]
+proc Force on target with (N) as squares;
+
+=== skill/Lingering Misfortune
+#? {n:2} | On DevastatingHit | {} | {statuses:{Devastation:3}} | t.statuses.Ruin, 2 | {proc:{name:"DevastatingHit", binds:{}}}
+[On DevastatingHit]
+inflict (min(N, max(1, target.status.Devastation))) Ruin on target;
+
+=== skill/Charge - [Type] Protection (Variant)
+#? {n:2} | On Use, On Dialog Answer tskillchargetypeprotectionvariantSlash | {statuses:{Charge:5}} | {} | s.statuses.Charge, 1, s.binds.Give.Slash_Protection, 2
+@pay (2*N) Charge
+
+@types [Clash RESULT] PAID => proc Give on self with (N) as {T}_Protection, (1) as nextRound, (1) as orSelf;
+
+=== skill/Strike Hard!
+#? {n:2} | Clash Win | {claw:{redirected:1}} | {} | s.binds.Area.Boost, 2, s.binds.Area.Stagger_Boost, 2
+#? {n:2} | Clash Win | {claw:{redirected:0}} | {} | s.binds, undefined
+[EITHER]
+require (self.claw.redirected) == 1 then proc Area on self with (99) as range, (1) as friends, (1) as pick, (N) as Boost, (N) as Stagger_Boost, (1) as nextRound;
+
+=== skill/Dutiful Aid
+#? {n:2} | Clash Lose | {claw:{redirected:1}} | {} | s.binds.Area.hp, 6, s.binds.Area.st, 6
+[EITHER]
+require (self.claw.redirected) == 1 then proc Area on self with (99) as range, (1) as friends, (1) as pick, (3*N) as hp, (3*N) as st;
+
+=== skill/Dragon Punch
+#? {} | On Use, On Clash Start, Clash Lose | {statuses:{Combo:3}} | {} | s.statuses.Combo, 1, t.statuses.Paralysis, 1, c.flag('hurtTimes', s), 2
+#? {} | On Use, On Clash Start, Clash Lose | {statuses:{Combo:1}} | {} | s.statuses.Combo, 1, t.statuses.Paralysis, undefined
+@pay 2 Combo
+
+[On Clash Start]
+require PAID then inflict 1 Paralysis on target;
+
+[Clash Lose]
+require PAID then set flag "hurtTimes" on self to 2;
+
+=== skill/Faultless Defence
+#? {} | On Dialog Answer fault2 | {statuses:{Combo:5}} | {} | s.statuses.Combo, 3, c.bag.blockPower, 2
+#? {} | Clash Win with Block | {statuses:{Combo:3}} | {} | t.binds.Force.squares, 3, t.binds.Force.hurt, 0
+[On Clash Start with Block]
+require (self.status.Combo) >= 1 then create dialog "Faultless Defence: spend Combo for Block Power?":
+  fault0 as "No",
+  fault1 as "1 Combo",
+  fault2 as "2 Combo",
+  fault3 as "3 Combo"
+  to self;
+
+[On Dialog Answer fault1]
+spend 1 Combo to power up defense 1;
+
+[On Dialog Answer fault2]
+spend 2 Combo to power up defense 2;
+
+[On Dialog Answer fault3]
+spend 3 Combo to power up defense 3;
+
+[Clash Win with Block]
+require (self.status.Combo) >= 1 then proc Force on target with (self.status.Combo) as squares, (0) as hurt;
+
+=== skill/Untouchable
+#? {} | On Dialog Answer untouch3 | {statuses:{Combo:5}} | {} | s.statuses.Combo, 2, c.bag.evadePower, 3
+#? {} | Clash Win with Evade | {statuses:{Combo:3}} | {} | v(s,'squares'), 8
+[On Clash Start with Evade]
+require (self.status.Combo) >= 1 then create dialog "Untouchable: spend Combo for Evade Power?":
+  untouch0 as "No",
+  untouch1 as "1 Combo",
+  untouch2 as "2 Combo",
+  untouch3 as "3 Combo"
+  to self;
+
+[On Dialog Answer untouch1]
+spend 1 Combo to power up defense 1;
+
+[On Dialog Answer untouch2]
+spend 2 Combo to power up defense 2;
+
+[On Dialog Answer untouch3]
+spend 3 Combo to power up defense 3;
+
+[Clash Win with Evade]
+require (self.status.Combo) >= 1 then gain (self.status.Combo) movement on self;
+
+=== skill/EX
+#? {n:2} | On Use, On Clash Start with Attack, Clash Win | {statuses:{Combo:5}} | {} | s.statuses.Combo, 1, c.bag.attackPower, 2, t.binds.Force.squares, 4
+#? {n:2} | On Use, On Clash Start with Attack, Clash Win | {statuses:{Combo:3}} | {} | s.statuses.Combo, 3, t.binds, undefined
+@pay (2+N) Combo
+
+[On Clash Start with Attack]
+require PAID then power up attack N;
+
+[Clash Win]
+require PAID then proc Force on target with (2*N) as squares;
+
+=== skill/Burst
+#? {} | On Dialog Answer oskillburstYes | {statuses:{Combo:6}} | {} | s.statuses.Combo, 1, t.binds.Force.squares, 4, c.flag('guard', s), 999
+@offer [Clash Lose] (self.status.Combo) >= 5 => "spend 5 Combo to push the Target and avoid the damage?": spend 5 Combo to set flag "guard" on self to 999 and proc Force on target with (4) as squares, (0) as hurt;
+
+=== skill/Gold Burst
+#? {} | On Use, Clash Win | {statuses:{Combo:4}} | {} | s.statuses.Combo, 6
+#? {} | On Use, Clash Lose | {statuses:{Combo:7}} | {} | s.statuses.Combo, 1
+# El ataque se tira como Block o Evade a mano.
+@pay 3 Combo
+
+[Clash Win]
+require PAID then gain 5 Combo on self;
+
+[Clash Lose]
+require PAID then lose 3 Combo on self;
+
+=== skill/Mappa Charge
+#? {n:3} | Clash Win | {statuses:{Combo:5}} | {} | t.binds.Force.squares, 3, s.binds.Pull.squares, 3
+[Clash RESULT]
+require (self.status.Combo) >= 2 then proc Force on target with (min(N, self.status.Combo)) as squares and proc Pull on self with (min(N, self.status.Combo)) as squares, (0) as hurt;
+
+=== skill/Mappa Launch
+#? {} | On Use, Clash Win | {statuses:{Combo:9}} | {} | s.statuses.Combo, 5, t.binds.Force.squares, 5, s.binds.Pull.squares, 5
+@pay 4 Combo
+
+[Clash RESULT]
+require PAID and (self.status.Combo) >= 1 then proc Force on target with (min(10, self.status.Combo)) as squares and proc Pull on self with (min(10, self.status.Combo)) as squares, (0) as hurt;
+
+=== skill/[M] Ki Blast
+#? {} | Always Active | {statuses:{Combo:3}} | {} | c.mods.rangeBonus, 5
+#? {} | Always Active | {statuses:{Combo:2}} | {} | c.mods.rangeBonus ?? 0, 0
+[Always Active]
+require (self.status.Combo) >= 3 then range up 5;
+
+=== skill/Volley
+#? {} | On Use | {statuses:{Combo:12}} | {} | s.statuses.Combo, 2, c.said.length, 1
+@pay 10 Combo
+
+[On Use]
+require PAID then message "(self.name): Volley Attack. Roll the weapon die twice and add both results. Dice Power counts once." on self;
+
+=== skill/Deep Blow
+#? {} | On Use | {statuses:{Combo:12}} | {} | s.statuses.Combo, 0, c.said.length, 1
+@pay 12 Combo
+
+[On Use]
+require PAID then message "(self.name): Deep Blow. Double every status this Clash inflicts on the Target." on self;
+
+=== skill/Carnage Blow
+#? {} | On Use, Clash Lose | {statuses:{Combo:14}, claw:{roll:11}} | {} | s.statuses.Combo, 1, v(t,'hp'), 45, v(t,'st'), 25
+@pay 13 Combo
+
+[Clash Lose]
+require PAID and (self.claw.roll) >= 2 then deal (self.claw.roll //f 2) hp and st damage to target;
+
+=== skill/Raging Demon [瞬獄殺]
+#? {} | On Use | {statuses:{Combo:17}} | {} | s.statuses.Combo, 1, c.said.length, 1
+@pay 16 Combo
+
+[On Use]
+require PAID then message "(self.name): Raging Demon. Make 3 Attacks without the -2 Dice Power." on self;
+
+=== skill/Blockade
+#? {n:2} | On Use, Clash Win | {statuses:{Combo:3}} | {} | s.statuses.Combo, 1, c.said.length, 1
+@pay N Combo
+
+[Clash RESULT]
+require PAID then message "(self.name): place N walls within 5 SQR. They last 3 rounds." on self;
+
+=== skill/Toughen Up
+#? {} | Clash Lose | {statuses:{Combo:4}} | {} | s.statuses.Protection, 4
+#? {} | Clash Lose | {statuses:{Combo:1}} | {} | s.statuses.Protection, undefined
+[EITHER]
+require (self.status.Combo) >= 2 then gain (self.status.Combo) Protection on self and message "(self.name): benefits from the Protect Action until the start of their next turn." on self;
+
+=== skill/Blowback
+#? {n:1} | Clash Win | {statuses:{Combo:4}} | {} | t.binds.Force.squares, 2
+[EITHER]
+require (self.status.Combo) >= 1 then proc Force on target with (min(2*N, self.status.Combo)) as squares;
+
+=== skill/Punish Counter
+#? {n:2} | On Use, On Clash Start with Attack | {statuses:{Combo:4}} | {} | s.statuses.Combo, 2, c.bag.attackPower, 2
+# El N extra contra el objetivo al que se le gano la defensa se suma a mano.
+@pay 2 Combo
+
+[On Clash Start with Attack]
+require PAID then power up attack N;
+
+=== skill/Assist A
+#? {} | On Use, Clash Win | {statuses:{Combo:4}} | {} | s.statuses.Combo, 2, c.said.length, 1
+@pay 2 Combo
+
+[Clash RESULT]
+require PAID then message "(self.name): an ally next to the Target may Attack it with a Reaction: half damage, no inflicts." on self;
+
+=== skill/Assist B
+#? {} | On Use | {statuses:{Combo:4}} | {} | s.statuses.Combo, 2, c.said.length, 1
+@pay 2 Combo
+
+[On Use]
+require PAID then message "(self.name): add 2 weapon effects from an ally next to the Target to this Attack." on self;
+
+=== skill/Assist C
+#? {} | On Use | {statuses:{Combo:4}} | {} | s.statuses.Combo, 2, c.said.length, 1
+@pay 2 Combo
+
+[On Use]
+require PAID then message "(self.name): may use the defensive dice of an adjacent ally." on self;
+
+=== skill/Launcher [始]
+#? {n:1} | Clash Win with Attack | {statuses:{Combo:3}} | {} | c.said.length, 1
+[Clash Win with Attack]
+require (self.status.Combo) >= 3 then message "(target.name): launched (4*N) SQR upward. On its turn it falls and takes (2*N)d8 Force Damage." on self;
+
+=== skill/Relentless
+#? {} | Clash Win with Attack | {statuses:{Combo:2}} | {} | c.flag('relentless', s), 2 | {combat:{round:2}}
+# scripts/overclaw.js suma 1 a los ataques y Counters de esta ronda.
+[Clash Win with Attack]
+require (self.status.Combo) >= 2 then set flag "relentless" on self to (round);
+
+=== skill/Skillful Footwork
+#? {} | On Use, On Clash Start with Block, Clash Win with Block | {statuses:{Combo:5}} | {} | c.bag.blockPower, 1, v(s,'squares'), 8
+@pay 2 Combo
+
+[On Clash Start with Defense]
+require PAID then power up defense 1;
+
+[Clash Win with Defense]
+require PAID and (self.status.Combo) >= 1 then gain (self.status.Combo) movement on self;
+
+=== skill/Combo Extender
+#? {} | Always Active | {statuses:{Combo:2}} | {} | c.mods.rangeBonus, 1
+[Always Active]
+require (self.status.Combo) >= 2 then range up 1;
+
+=== skill/Slide Head
+#? {n:2} | On Use, Clash Win with Attack | {statuses:{Combo:3}} | {} | t.binds.Area.Bind, 4, t.binds.Area.nextRound, 1
+@pay 3 Combo
+
+[Clash Win with Attack]
+require PAID then proc Area on target with (N) as range, (1) as everyone, (1) as center, (2*N) as Bind, (1) as nextRound and message "(self.name): Difficult Terrain within N SQR of the Target for 2 rounds." on self;
+
+=== skill/Headlock
+#? {} | On Use, Clash Win with Attack | {statuses:{Combo:5}} | {} | s.statuses.Combo, 1, c.said.length, 1
+@pay 4 Combo
+
+[Clash Win with Attack]
+require PAID then message "(self.name): may attempt to Grapple the Target, without Skills." on self;
+
+=== skill/Self Destruct
+#? {} | On Use, On Dialog Answer destruct3 | {statuses:{Combo:5}} | {} | s.statuses.Combo, 1, v(s,'hp'), 20, c.bag.attackPower, 3
+@pay 4 Combo
+
+[On Clash Start]
+require PAID then create dialog "Self Destruct: how much damage?":
+  destruct0 as "None",
+  destruct1 as "10",
+  destruct2 as "20",
+  destruct3 as "30",
+  destruct5 as "50",
+  destruct7 as "70",
+  destruct10 as "100"
+  to self;
+
+[On Dialog Answer destruct1]
+deal 10 hp damage to self;
+PU(1);
+
+[On Dialog Answer destruct2]
+deal 20 hp damage to self;
+PU(2);
+
+[On Dialog Answer destruct3]
+deal 30 hp damage to self;
+PU(3);
+
+[On Dialog Answer destruct5]
+deal 50 hp damage to self;
+PU(5);
+
+[On Dialog Answer destruct7]
+deal 70 hp damage to self;
+PU(7);
+
+[On Dialog Answer destruct10]
+deal 100 hp damage to self;
+PU(10);
+
+=== skill/Guard Break
+#? {} | On Use, On Clash Start | {statuses:{Combo:3}, claw:{guarded:1}} | {} | c.bag.attackPower, 2
+#? {} | On Use, On Clash Start | {statuses:{Combo:3}, claw:{guarded:0}} | {} | c.bag.attackPower, undefined
+@pay 3 Combo
+
+[On Clash Start]
+require PAID and (self.claw.guarded) == 1 then PU(2);
+
+=== skill/Sidestepped
+#? {n:2} | On Dialog Answer oskillsidesteppedYes | {statuses:{Style:8}} | {} | s.statuses.Style, 2, v(s,'squares'), 7
+@offer [Clash Win] (self.status.Style) >= 6 => "spend 6 Style to move N SQR?": spend 6 Style to gain N movement on self;
+
+=== skill/High Time
+#? {n:2} | On Dialog Answer oskillhightimeYes | {statuses:{Style:13}} | {} | s.statuses.Style, 7, c.said.length, 1
+@offer [Clash Win] (self.status.Style) >= 12 => "spend 6 Style to launch the Target?": spend 6 Style to message "(target.name): launched N SQR upward. When it falls it takes N more Force dice per round airborne, max N." on self;
+
+=== skill/Redline
+#? {n:2} | On Dialog Answer oskillredlineYes | {statuses:{Style:13, Burn:4}} | {} | s.statuses.Style, 7, s.procs[0], "Burn", s.binds.Area.hurt_hp, 8
+@offer [Clash Win] (self.status.Style) >= 12 and (self.status.Burn) >= 1 => "spend 6 Style to release your Burn?": let $heat = (self.status.Burn);
+spend 6 Style to set flag "released" on item to ($heat);
+proc Burn on self;
+proc Area on self with (N) as range, (1) as foes, (2 * $heat) as hurt_hp;
+
+=== skill/Liquid Nitrogen
+#? {n:2} | On Dialog Answer oskillliquidnitrogenYes | {statuses:{Style:13, Frostbite:4}} | {} | s.statuses.Style, 7, s.procs[0], "Frostbite", s.binds.Area.hurt_st, 8
+@offer [Clash Win] (self.status.Style) >= 12 and (self.status.Frostbite) >= 1 => "spend 6 Style to release your Frostbite?": let $cold = (self.status.Frostbite);
+spend 6 Style to set flag "released" on item to ($cold);
+proc Frostbite on self;
+proc Area on self with (N) as range, (1) as foes, (2 * $cold) as hurt_st;
+
+=== skill/Spreading Madness
+#? {n:2} | On Dialog Answer oskillspreadingmadnessYes | {statuses:{Style:13, Frenzy:4}} | {} | s.statuses.Style, 7, s.procs[0], "Frenzy", s.binds.Area.hurt_sp, 8
+@offer [Clash Win] (self.status.Style) >= 12 and (self.status.Frenzy) >= 1 => "spend 6 Style to release your Frenzy?": let $rage = (self.status.Frenzy);
+spend 6 Style to set flag "released" on item to ($rage);
+proc Frenzy on self;
+proc Area on self with (N) as range, (1) as foes, (2 * $rage) as hurt_sp;
+
+=== skill/Meteoric Impact
+#? {n:2} | On Dialog Answer oskillmeteoricimpactYes | {statuses:{Style:25}} | {} | s.statuses.Style, 13, t.binds.Area.Bind, 4
+@offer [Clash Win] (self.status.Style) >= 24 => "spend 12 Style?": spend 12 Style to message "(self.name): Difficult Terrain within N SQR of the Target until the end of the next round. Bind doubles if airborne." on self;
+proc Area on target with (N) as range, (1) as everyone, (1) as center, (2*N) as Bind;
+
+=== skill/Curveball
+#? {} | On Dialog Answer oskillcurveballYes | {statuses:{Style:25}} | {} | s.statuses.Style, 13, c.said.length, 1
+@offer [Clash Win] (self.status.Style) >= 24 => "spend 12 Style?": spend 12 Style to message "(self.name): an ally within Rank+1 activates one of your standalone tools or items for free up to 2 hands." on self;
+
+=== skill/Buster [M]
+#? {} | On Dialog Answer oskillbustermYes | {statuses:{Style:48}} | {} | s.statuses.Style, 24, c.said.length, 1
+@offer [Clash Win] (self.status.Style) >= 48 => "spend 24 Style to Grapple?": spend 24 Style to message "(self.name): may attempt to Grapple the Target without spending an Action, without Skills." on self;
+
+=== skill/Icarus Pride
+#? {} | On Dialog Answer oskillicarusprideYes | {statuses:{Style:48}} | {} | s.statuses.Style, 24, c.said.length, 1
+@offer [Clash Win] (self.status.Style) >= 48 => "spend 24 Style?": spend 24 Style to message "(self.name) and (target.name) ignore gravity this turn. They fall at the end of the next round." on self;
+
+=== skill/Absolute Authority
+#? {} | On Dialog Answer oskillabsoluteauthorityYes | {statuses:{Style:60}} | {} | s.statuses.Style, 30, c.said.length, 1
+@offer [Clash Win] (self.status.Style) >= 60 => "spend 30 Style?": spend 30 Style to message "(self.name) controls the next Action or movement of (target.name)." on self;
+
+=== skill/Vendetta
+#? {} | On Dialog Answer oskillvendettaYes | {statuses:{Style:60}} | {} | s.statuses.Style, 30, c.said.length, 1
+@offer [Clash Win] (self.status.Style) >= 60 => "spend 30 Style?": spend 30 Style to message "(self.name) and (target.name): Vendetta until the end of the next round. They only target each other, roll with +2 Dice Power and receive nothing from allies." on self;
+
+=== skill/You take it from here
+#? {} | On Dialog Answer oskillyoutakeitfromhereYes | {statuses:{Style:60}} | {} | s.statuses.Style, 30, c.said.length, 1
+@offer [Clash Win] (self.status.Style) >= 60 => "spend 30 Style?": spend 30 Style to message "(self.name): a Staggered ally recovers and takes a turn now. (self.name) becomes Staggered." on self;
+
+=== skill/Aggro+
+#? {n:2} | Clash Win | {} | {} | s.statuses.Aggro, 2
+#? {n:2} | Clash Lose | {} | {} | s.statuses.Aggro, 2
+[Clash Win]
+gain N Aggro on self;
+
+[Clash Lose]
+gain N Aggro on self;
+
+=== skill/Obsession
+#? {n:2} | On DevastatingHit | {statuses:{Aggro:3}, claw:{taunts:1}} | {} | s.statuses.Aggro, 1, t.statuses.Devastation, 2 | {proc:{name:"DevastatingHit", binds:{}}}
+[On DevastatingHit]
+require (self.claw.taunts) == 1 then spend N Aggro to inflict N Devastation on target;
+
+=== skill/Pwning
+#? {n:2} | On Critical | {statuses:{Aggro:3}, claw:{taunts:1}} | {} | s.statuses.Aggro, 1, s.statuses.Critical, 2 | {proc:{name:"Critical", binds:{}}}
+#? {n:2, mode:"negative"} | On Critical | {statuses:{Aggro:3}} | {} | t.statuses.Critical, 3 | {proc:{name:"Critical", binds:{}}}
+[On Critical]
+positive:
+require (self.claw.taunts) == 1 then spend N Aggro to gain N Critical on self;
+negative:
+inflict (max(N, self.status.Aggro)) Critical on target;
+
+=== skill/Melee Support
+#? {} | Clash Win | {claw:{redirected:1}} | {} | c.said.length, 1
+[Clash Win]
+require (self.claw.redirected) == 1 then message "(self.name): the ally who was the original Target may spend a Reaction to make a Melee Attack." on self;
+
+=== skill/Target Spotted
+#? {} | Clash Win | {claw:{redirected:1}} | {} | c.said.length, 1
+[Clash Win]
+require (self.claw.redirected) == 1 then message "(self.name): the ally who was the original Target may spend a Reaction to make a Ranged Attack." on self;
+
+=== skill/Unmatched Wits
+#? {n:2} | On Dialog Answer tskillunmatchedwitsPierce | {claw:{redirected:1}} | {} | s.next["Pierce Protection"], 4
+@types [On Use] (self.claw.redirected) == 1 => gain (2*N) "{T} Protection" next round on self;
+
+=== skill/Courting Death!
+#? {n:2} | On Use | {claw:{redirected:1}} | {} | s.next.Boost, 2, s.next["Stagger Boost"], 2
+[On Use]
+require (self.claw.redirected) == 1 then gain N Boost next round on self and gain N "Stagger Boost" next round on self;
+
+=== skill/Fatal Fury
+#? {n:2} | On Clash Start | {claw:{provoked:1}} | {} | c.bag.attackPower, 2, c.clash.bonuses.defender.attackPower, 2
+[On Clash Start]
+require (self.claw.provoked) == 1 then PU(N) and tPU(N);
+
+=== skill/Self-Hatred
+#? {n:2} | On Clash Start | {claw:{selfTaunt:1}} | {} | c.bag.attackPower, 3
+[On Clash Start]
+require (self.claw.selfTaunt) == 1 then PU(1+N);
+
+=== skill/Inflict Taunted
+#? {n:2} | Clash Win | {} | {} | t.binds.Taunt.amount, 2
+[Clash RESULT]
+proc Taunt on target with (N) as amount;
+
+=== skill/Commander's Voice
+#? {n:2} | Clash Win | {} | {} | s.binds.Area.Taunted, 2, s.binds.Area.theirs, 1, s.binds.Area.range, 4
+[Clash RESULT]
+proc Area on self with (2*N) as range, (1) as friends, (1) as pick, (N) as Taunted, (1) as theirs;
+
+=== skill/Coward's Conviction
+#? {n:2} | Clash Win | {} | {} | t.binds.Taunt.amount, 2, t.binds.Taunt.reach, 4
+[Clash RESULT]
+proc Taunt on target with (N) as amount, (2*N) as reach;
+
+=== skill/Rat Bum Realization
+#? {} | On Clash Start | {claw:{taunts:1}} | {statuses:{Taunted:2}} | t.statuses.Taunted, 0, t.binds.Taunt.amount, 2, t.binds.Taunt.itself, 1
+[On Clash Start]
+let $provoked = (target.status.Taunted);
+require (self.claw.taunts) == 1 then lose all Taunted on target and proc Taunt on target with ($provoked) as amount, (1) as itself;
+
+=== skill/Monkey Business
+#? {n:2} | Clash Lose | {claw:{taunts:1}} | {} | s.next.Fortune, 2
+[Clash Lose]
+require (self.claw.taunts) == 1 then gain N Fortune next round on self;
+
+=== skill/Horseplay
+#? {n:2, mode:"negative"} | Clash Win | {claw:{provoked:0}} | {} | s.next.Paralysis, 2
+#? {n:2, mode:"negative"} | Clash Win | {claw:{provoked:1}} | {} | s.next.Paralysis, undefined
+[Clash Win]
+negative:
+require (self.claw.provoked) != 1 then gain N Paralysis next round on self;
+
+=== skill/Self-Pity
+#? {n:2, mode:"negative"} | On Use | {claw:{selfTaunt:0}} | {} | s.next.Sinking, 2
+[On Use]
+negative:
+require (self.claw.selfTaunt) == 0 then gain N Sinking next round on self;
+
+=== skill/Consume Bloodfeast
+#? {n:2, mode:"negative"} | On Use | {claw:{blood:9}} | {} | s.binds.Drink.amount, 4
+#? {n:2, mode:"negative"} | On Use | {claw:{blood:3}} | {} | c.said.length, 1
+[On Use]
+negative:
+require (self.claw.blood) < (2*N) then message "(self.name): not enough Bloodfeast in the pool, (2*N) needed. This Skill cannot be used." on self;
+require (self.claw.blood) >= (2*N) then proc Drink on self with (2*N) as amount;
+
+=== skill/Bloodfeast Bonus
+#? {n:2} | On Clash Start | {claw:{blood:60}} | {} | c.bag.attackPower, 2
+#? {n:2} | On Clash Start | {claw:{blood:17}} | {} | c.bag.attackPower, 1
+[On Clash Start]
+require (self.claw.blood) >= 16 then PU(min(N, self.claw.blood //f 16));
+
+=== skill/Bloody Geyser
+#? {n:2} | Clash Win | {claw:{blood:12}} | {} | s.binds.Drink.amount, 12, t.binds.Fall.amount, 2
+[Clash Win]
+require (self.claw.blood) >= (6*N) then proc Drink on self with (6*N) as amount and proc Fall on target with (N) as amount;
+
+=== skill/Bloody Whirlpool
+#? {n:2} | Clash Win | {claw:{blood:16}} | {} | s.binds.Drink.amount, 16, s.binds.Area.Pull, 2, s.binds.Area.range, 3
+[Clash Win]
+require (self.claw.blood) >= (8*N) then proc Drink on self with (8*N) as amount and proc Area on self with (N+1) as range, (1) as everyone, (N) as Pull;
+
+=== skill/Bloodclot
+#? {n:2} | Clash Win | {claw:{blood:4}} | {} | s.next.Protection, 2
+[Clash RESULT]
+require (self.claw.blood) >= (2*N) then proc Drink on self with (2*N) as amount and gain N Protection next round on self;
+
+=== skill/Chains of the Kindreds
+#? {n:2} | Clash Win | {claw:{blood:12}} | {} | t.next.Bind, 2
+#? {n:2, mode:"negative"} | Clash Win | {claw:{blood:12}} | {} | t.next.Haste, 2
+[Clash Win]
+positive:
+require (self.claw.blood) >= (6*N) then proc Drink on self with (6*N) as amount and inflict N Bind next round on target;
+negative:
+require (self.claw.blood) >= (6*N) then proc Drink on self with (6*N) as amount and inflict N Haste next round on target;
+
+=== skill/Blood Regeneration
+#? {n:2} | Clash Win | {hp:20, claw:{blood:4}} | {} | v(s,'hp'), 28
+[Clash RESULT]
+require (self.claw.blood) >= (2*N) then proc Drink on self with (2*N) as amount and heal (4*N) hp damage on self;
+
+=== skill/Strength of the Feast
+#? {} | On Use | {claw:{blood:33}} | {} | s.next.Strength, 2
+[On Use]
+require (self.claw.blood) >= 16 then gain (min(5, self.claw.blood //f 16)) Strength next round on self;
+
+=== skill/Endurance of the Feast
+#? {} | On Use | {claw:{blood:200}} | {} | s.next.Endurance, 5
+[On Use]
+require (self.claw.blood) >= 16 then gain (min(5, self.claw.blood //f 16)) Endurance next round on self;
+
+=== skill/Adagio
+#? {} | Clash Win | {} | {} | c.flag('keepRhythm', s), 1
+[Clash RESULT]
+set flag "keepRhythm" on self to 1;
+
+=== skill/Accelerando
+#? {n:2} | Clash Win | {} | {} | c.flag('rhythmSkip', s), 2
+[Clash RESULT]
+set flag "rhythmSkip" on self to (self.claw.rhythmSkip + N);
+
+=== skill/Crescendo
+#? {} | On Clash Start | {statuses:{Rhythm:5}, claw:{played:4}} | {} | c.bag.attackPower, 4
+[On Clash Start]
+require (self.status.Rhythm) >= 5 and (self.claw.played) >= 1 then PU(min(5, self.claw.played));
+
+=== skill/Tuning
+#? {} | Clash Win | {statuses:{Rhythm:3}} | {} | t.binds.Area.set_Rhythm, 3
+#? {} | Clash Lose | {statuses:{Rhythm:3}} | {} | t.binds.Area.set_Rhythm, 3
+[Clash Win]
+require (self.status.Rhythm) >= 1 then proc Area on target with (0) as range, (1) as center, (self.status.Rhythm) as set_Rhythm;
+
+[Clash Lose]
+require (self.status.Rhythm) >= 1 then proc Area on target with (0) as range, (1) as center, (self.status.Rhythm) as set_Rhythm;
+
+=== skill/Harmonize: Strength
+#? {n:2} | On Use | {} | {} | c.flag('harmonyStrength', s), 2
+#? {n:2, mode:"negative"} | On Use | {} | {} | c.flag('harmonyStrength', s), -2
+# Se resuelve al empezar la ronda siguiente, cuando ya se sabe quien mas la uso.
+[On Use]
+positive:
+set flag "harmonyStrength" on self to N;
+negative:
+set flag "harmonyStrength" on self to (0-N);
+
+=== skill/Harmonize: Endurance
+#? {n:2} | On Use | {} | {} | c.flag('harmonyEndurance', s), 2
+#? {n:2, mode:"negative"} | On Use | {} | {} | c.flag('harmonyEndurance', s), -2
+[On Use]
+positive:
+set flag "harmonyEndurance" on self to N;
+negative:
+set flag "harmonyEndurance" on self to (0-N);
+
+=== skill/Harmonize: Haste
+#? {n:2} | On Use | {} | {} | c.flag('harmonyHaste', s), 4
+#? {n:2, mode:"negative"} | On Use | {} | {} | c.flag('harmonyHaste', s), -4
+[On Use]
+positive:
+set flag "harmonyHaste" on self to (2*N);
+negative:
+set flag "harmonyHaste" on self to (0-2*N);
+
+=== skill/Nightcore
+#? {} | On Clash Start | {claw:{resonance:1, resonances:3}} | {} | s.next.Haste, 3
+#? {} | On Clash Start | {claw:{resonance:0, resonances:3}} | {} | s.next.Haste, undefined
+[On Clash Start]
+require (self.claw.resonance) == 1 then gain (self.claw.resonances) Haste next round on self;
+
+=== skill/Rock & Roll
+#? {} | On Clash Start | {claw:{resonance:1, resonances:3}} | {} | t.next.Tremor, 3
+[On Clash Start]
+require (self.claw.resonance) == 1 then inflict (self.claw.resonances) Tremor next round on target;
+
+=== skill/Perfect Harmony
+#? {} | On Clash Start | {claw:{resonance:1, resonances:3}} | {} | s.statuses.Poise, 3
+[On Clash Start]
+require (self.claw.resonance) == 1 then gain (self.claw.resonances) Poise on self;
+
+=== skill/Jazzy Soul
+#? {} | On Clash Start | {claw:{resonance:1, resonances:3}} | {} | t.statuses.Ruin, 3
+[On Clash Start]
+require (self.claw.resonance) == 1 then inflict (self.claw.resonances) Ruin on target;
+
+=== skill/Building Angst
+#? {} | On Clash Start | {claw:{resonance:1, resonances:3}} | {} | s.next.Thorns, 3
+[On Clash Start]
+require (self.claw.resonance) == 1 then gain (self.claw.resonances) Thorns next round on self;
+
+=== skill/Start the Moshpit
+#? {} | On Clash Start | {claw:{resonance:1, resonances:3}} | {} | s.statuses.Aggro, 3
+[On Clash Start]
+require (self.claw.resonance) == 1 then gain (self.claw.resonances) Aggro on self;
+
+=== skill/Enrapturing Soundscape
+#? {n:2} | On Dialog Answer mv2, On Clash Start | {statuses:{Rhythm:2}, claw:{resonance:1}} | {} | t.next.Bind, 2
+@movement mv
+
+[On Clash Start]
+require (self.claw.resonance) == 1 and IN_MOVEMENT(mv) then inflict N Bind next round on target;
+
+=== skill/Rime Rhyme
+#? {} | On Clash Start | {statuses:{Rhythm:2, Frostbite:6}, claw:{resonance:1}} | {} | s.binds.Area.tempSt, 12, s.binds.Area.share, 1
+[On Clash Start]
+require (self.claw.resonance) == 1 and (self.status.Frostbite) >= 1 then proc Area on self with (99) as range, (1) as friends, (1) as me, (1) as center, (1) as share, (self.status.Frostbite * self.status.Rhythm) as tempSt;
+
+=== skill/Breakcore
+#? {} | On Clash Start | {claw:{resonance:1}} | {statuses:{Frenzy:7}} | t.next.Boost, 3, t.next.Fragile, 3
+[On Clash Start]
+require (self.claw.resonance) == 1 and (target.status.Frenzy) >= 2 then inflict (target.status.Frenzy //f 2) Boost next round on target and inflict (target.status.Frenzy //f 2) Fragile next round on target;
+
+=== skill/Bleeding Eardrums
+#? {n:2} | On Use | {claw:{resonance:1}} | {statuses:{Bleed:7}} | t.statuses.Bleed, 3, t.statuses["Bleed - Hemorrhage"], 2
+[On Use]
+require (self.claw.resonance) == 1 and (target.status.Bleed) >= (2*N) then lose (2*N) Bleed on target and inflict N "Bleed - Hemorrhage" on target;
+
+=== skill/Synced Pulse
+#? {n:2} | On Dialog Answer mv2, Clash Win | {hp:20, statuses:{Rhythm:2}, claw:{took:{heal:1}}} | {statuses:{Bleed:1}} | v(s,'hp'), 24
+@movement mv
+
+[Clash Win]
+require (self.claw.took.heal) >= 1 and (target.status.Bleed) >= 1 and IN_MOVEMENT(mv) then heal (2*N) hp damage on self;
+
+[Clash Lose]
+require (self.claw.took.heal) >= 1 and (target.status.Bleed) >= 1 and IN_MOVEMENT(mv) then heal (2*N) hp damage on self;
+
+=== skill/Entrainment Induced Arythmia
+#? {} | On Clash Start | {statuses:{Rhythm:3}, claw:{resonance:1}} | {statuses:{Poison:4}} | t.procs[0], "Poison", v(t,'hp'), 47, v(t,'st'), 27, v(t,'sp'), 17
+[On Clash Start]
+require (self.claw.resonance) == 1 and (target.status.Poison) >= 1 then proc Poison on target and deal (self.status.Rhythm) hp damage to target and deal (self.status.Rhythm) st damage to target and deal (self.status.Rhythm) sp damage to target;
+
+=== skill/Melodic Freedom
+#? {n:2} | On Clash Start | {claw:{resonance:1}} | {statuses:{Shock:4}} | t.procs[0], "Shock", t.binds.Force.squares, 4
+[On Clash Start]
+let $volts = (target.status.Shock);
+require (self.claw.resonance) == 1 and ($volts) >= 1 then proc Shock on target and proc Force on target with (min(3*N, $volts)) as squares;
+
+=== skill/An Impossible Sound
+#? {n:1} | On Clash Start | {claw:{resonance:1}} | {statuses:{Terror:7}} | t.procs[0], "Terror", s.binds.Area.Impair, 4, s.binds.Area.Stagger_Impair, 4
+[On Clash Start]
+let $dread = (target.status.Terror - target.status.Terror //f 2);
+require (self.claw.resonance) == 1 and ($dread) >= 1 then proc Terror on target and proc Area on self with (N) as range, (1) as everyone, (min(4*N, $dread)) as Impair, (min(4*N, $dread)) as Stagger_Impair;
+
+=== skill/Max Volume
+#? {n:2} | On Rupture Burst | {claw:{resonance:1}} | {} | s.binds.Area.Rupture, 4, s.binds.Area.nextRound, 1 | {burst:{amount:9}}
+[On Rupture Burst]
+require (self.claw.resonance) == 1 and (self.uuid) != (target.uuid) and (burst.amount) >= 2 then proc Area on self with (N) as range, (1) as everyone, (burst.amount //f 2) as Rupture, (1) as nextRound;
+
+=== skill/Guitar Shred
+#? {} | Clash Win | {claw:{resonance:1}} | {statuses:{Rupture:12}} | t.statuses.Rupture, 0, t.next.Rupture, 6, s.next.Rupture, 6, s.next.Boost, 3, s.next["Stagger Boost"], 3
+[Clash Win]
+let $riff = (target.status.Rupture //f 2);
+require (self.claw.resonance) == 1 and ($riff) >= 6 then lose all Rupture on target and inflict ($riff) Rupture next round on target and gain ($riff) Rupture next round on self and gain ($riff //f 2) Boost next round on self and gain ($riff //f 2) "Stagger Boost" next round on self;
+
+=== skill/Thrashing the Stage
+#? {n:2} | On Dialog Answer mv2, On Tremor Burst | {statuses:{Rhythm:2}} | {} | v(t,'st'), 26 | {burst:{amount:11}}
+@movement mv
+
+[On Tremor Burst]
+require (self.uuid) != (target.uuid) and (burst.amount) >= 5 and IN_MOVEMENT(mv) then deal (N * (burst.amount //f 5)) st damage to target;
+
+=== skill/Death Scream
+#? {} | Clash Win | {statuses:{Rhythm:5}} | {statuses:{Tremor:6}} | t.bursts[0], "Tremor", v(t,'hp'), 38
+[Clash Win]
+let $scream = (target.status.Tremor);
+require (self.status.Rhythm) >= 5 and ($scream) >= 1 then burst Tremor on target and deal (2 * $scream) hp damage to target;
+
+=== skill/Azure Resonance
+#? {n:2} | On Dialog Answer mv2, On Clash Start | {statuses:{Rhythm:2}} | {} | t.statuses.Tremor, 2, s.statuses.Tremor, 2, s.next.Tremor, 2
+# "Inflict Tremor" para esta ronda en vez de la siguiente se ajusta a mano.
+@movement mv
+
+[On Clash Start]
+require IN_MOVEMENT(mv) then inflict N Tremor on target and gain N Tremor on self;
+gain N Tremor next round on self;
+
+=== skill/Bloody Valentine
+#? {n:2} | On Dialog Answer mv2, On Clash Start | {statuses:{Rhythm:2}} | {} | t.statuses.Sinking, 2, s.statuses.Sinking, 2, s.next.Sinking, 2
+# "Inflict Sinking" para esta ronda en vez de la siguiente se ajusta a mano.
+@movement mv
+
+[On Clash Start]
+require IN_MOVEMENT(mv) then inflict N Sinking on target and gain N Sinking on self;
+gain N Sinking next round on self;
+
+=== skill/The Strongest Sound
+#? {} | Clash Win | {claw:{resonance:1}} | {statuses:{Tremor:9}} | t.binds.Force.squares, 4, t.statuses.Tremor, 0
+[Clash Win]
+let $boom = (min(10, target.status.Tremor //f 2));
+require (self.claw.resonance) == 1 and (target.status.Tremor) >= 6 then proc Force on target with ($boom) as squares and lose all Tremor on target;
+
+=== skill/Finale to Life
+#? {} | On Critical | {statuses:{Rhythm:5, Critical:2}, claw:{resonance:1}} | {} | v(t,'hp'), 40 | {proc:{name:"Critical", binds:{}}}
+[On Critical]
+require (self.claw.resonance) == 1 and (self.status.Rhythm) >= 5 and (self.status.Critical) >= 1 then deal (5 * self.status.Critical) hp damage to target;
+
+=== skill/Freedom of Interpretation
+#? {} | On DevastatingHit | {hp:20, statuses:{Rhythm:5}, claw:{resonance:1}} | {statuses:{Devastation:2}} | v(s,'hp'), 30 | {proc:{name:"DevastatingHit", binds:{}}}
+[On DevastatingHit]
+require (self.claw.resonance) == 1 and (self.status.Rhythm) >= 5 and (target.status.Devastation) >= 1 then heal (5 * target.status.Devastation) hp damage on self;
+
+=== skill/Tempo Ad Libitum
+#? {} | On Dialog Answer tempo2 | {statuses:{Rhythm:4, Charge:15}} | {} | s.statuses.Charge, 3, s.binds.Area.set_Rhythm, 1
+[On Use]
+require (self.status.Rhythm) >= 1 and (self.status.Charge) >= 6 then create dialog "Tempo Ad Libitum: advance Rhythm, 6 Charge per Movement":
+  tempo0 as "No",
+  tempo1 as "1 Movement",
+  tempo2 as "2 Movements",
+  tempo3 as "3 Movements",
+  tempo4 as "4 Movements"
+  to self;
+
+[On Dialog Answer tempo1]
+spend 6 Charge to proc Area on self with (0) as range, (1) as center, (self.status.Rhythm - self.status.Rhythm //f 5 * 5 + 1) as set_Rhythm;
+
+[On Dialog Answer tempo2]
+spend 12 Charge to proc Area on self with (0) as range, (1) as center, (self.status.Rhythm + 1 - (self.status.Rhythm + 1) //f 5 * 5 + 1) as set_Rhythm;
+
+[On Dialog Answer tempo3]
+spend 18 Charge to proc Area on self with (0) as range, (1) as center, (self.status.Rhythm + 2 - (self.status.Rhythm + 2) //f 5 * 5 + 1) as set_Rhythm;
+
+[On Dialog Answer tempo4]
+spend 24 Charge to proc Area on self with (0) as range, (1) as center, (self.status.Rhythm + 3 - (self.status.Rhythm + 3) //f 5 * 5 + 1) as set_Rhythm;
+
+=== skill/Showoff Solo
+#? {} | On Dialog Answer oskillshowoffsoloYes | {statuses:{Style:60, Rhythm:3}} | {} | s.statuses.Style, 0, s.binds.Area.set_Rhythm, 3, t.binds.Area.Style, 18
+@offer [Clash Win] (self.status.Style) >= 48 and (self.status.Rhythm) >= 1 => "spend 24 Style?": spend 24 Style to proc Area on self with (999) as range, (1) as everyone, (self.status.Rhythm) as set_Rhythm;
+proc Area on target with (999) as range, (1) as foes, (1) as center, (self.status.Style //f 2) as Style;
+lose all Style on self;
+
+=== skill/Diss Track
+#? {n:2} | On Dialog Answer mv2, On Clash Start | {statuses:{Rhythm:2}, claw:{taunts:1}} | {} | t.binds.Taunt.amount, 3, t.binds.Taunt.nextRound, 1, v(s,'squares'), 7
+@movement mv
+
+[On Clash Start]
+require (self.claw.taunts) == 1 and IN_MOVEMENT(mv) then proc Taunt on target with (1+N) as amount, (1) as nextRound and gain N movement on self;
+
+=== skill/Nostalgic Sound
+#? {n:2} | On Dialog Answer clawMovement2 | {} | {} | c.flag('clawMovement'), 2
+# scripts/overclaw.js cura a los aliados cuando la curacion es Effective.
+@movement clawMovement
+
+=== skill/Stage Fright
+#? {} | On Clash Start | {statuses:{Rhythm:3, Paralysis:5}, claw:{resonance:1}} | {} | s.statuses.Rhythm, 0, s.statuses.Paralysis, 2
+[On Clash Start]
+let $fright = (self.status.Rhythm);
+require (self.claw.resonance) == 1 and (self.status.Paralysis) >= 1 then lose all Rhythm on self and lose (min(self.status.Paralysis, $fright)) Paralysis on self;
+
+=== skill/Break a Leg
+#? {} | On Clash Start | {statuses:{Rhythm:3}, claw:{resonance:1}} | {} | s.statuses.Rhythm, 0, s.statuses.Fortune, 3
+[On Clash Start]
+let $legs = (self.status.Rhythm);
+require (self.claw.resonance) == 1 then lose all Rhythm on self and gain ($legs) Fortune on self;
+
+=== skill/Smokin' Hot Mic
+#? {} | On Dialog Answer kind2, On Clash Start | {claw:{resonance:1, enemySmoke:25}} | {} | s.next.Endurance, 2
+@choose kind "Status": Strength, Endurance
+
+[On Clash Start]
+require (self.claw.resonance) == 1 and (self.claw.enemySmoke) >= 10 and hasFlag "kind" item == 1 and CHOSEN(kind) == 1 then gain (self.claw.enemySmoke //f 10) Strength next round on self;
+require (self.claw.resonance) == 1 and (self.claw.enemySmoke) >= 10 and hasFlag "kind" item == 1 and CHOSEN(kind) == 2 then gain (self.claw.enemySmoke //f 10) Endurance next round on self;
+
+=== skill/Smokin' Hot Showoff
+#? {n:2} | On Dialog Answer kindTo1, On Clash Start | {claw:{resonance:1, enemySmoke:25}} | {} | s.binds.Area.Strength, 2, s.binds.Area.pick, 1
+@choose kindTo "Status": Strength, Endurance
+
+[On Clash Start]
+require (self.claw.resonance) == 1 and (self.claw.enemySmoke) >= 10 and hasFlag "kindTo" item == 1 and CHOSEN(kindTo) == 1 then proc Area on self with (N) as range, (1) as friends, (1) as pick, (self.claw.enemySmoke //f 10) as Strength, (1) as nextRound;
+require (self.claw.resonance) == 1 and (self.claw.enemySmoke) >= 10 and hasFlag "kindTo" item == 1 and CHOSEN(kindTo) == 2 then proc Area on self with (N) as range, (1) as friends, (1) as pick, (self.claw.enemySmoke //f 10) as Endurance, (1) as nextRound;
+
+=== skill/Aftershow Cigar
+#? {} | Clash Win | {} | {} | c.flag('cigar', s), 1
+# El estado Rhythm da el Smoke y cura el SP al terminar el Final Movement.
+[Clash RESULT]
+set flag "cigar" on self to 1;
+
+=== skill/Instrumental Mix
+#? {} | Clash Win | {claw:{resonance:1}} | {} | t.binds.Remix.on_hp, 1
+[Clash RESULT]
+require (self.claw.resonance) == 1 then proc Remix on target with (1) as on_hp;
+
+=== skill/Vocal Mix
+#? {} | Clash Win | {claw:{resonance:1}} | {} | t.binds.Remix.on_st, 1
+[Clash RESULT]
+require (self.claw.resonance) == 1 then proc Remix on target with (1) as on_st;
+
+=== skill/Complete Remix
+#? {} | Clash Win | {claw:{resonance:1}} | {} | t.binds.Remix.on_sp, 1
+[Clash RESULT]
+require (self.claw.resonance) == 1 then proc Remix on target with (1) as on_sp;
+
+=== skill/Discard - Reaction Cost
+#? {n:2, mode:"negative"} | On Use | {} | {} | c.flag('discarded'), 2, s.binds.Discard.amount, 2
+#? {n:4, mode:"negative"} | On Use | {} | {} | c.flag('discarded'), 0, c.said.length, 1
+[On Combat Start]
+negative:
+set flag "amnesia" on item to 0;
+set flag "trade" on item to 0;
+
+[On Use]
+negative:
+set flag "discarded" on item to 0;
+require (self.reactions) >= N then lose N Reaction on self and set flag "discarded" on item to N and proc Discard on self with (N) as amount;
+require (item.flag.discarded) == 0 then message "(self.name): not enough Reactions to Discard N. This Skill cannot be used." on self;
+
+=== skill/Discard - Power Up
+#? {} | On Clash Start | {} | {} | c.bag.attackPower, 2 | {itemFlags:{discarded:2}}
+[On Clash Start]
+require THROWN >= 1 then PU(THROWN);
+
+=== skill/Discard - Max Up
+#? {} | On Clash Start | {} | {} | c.bag.attackMax, 4 | {itemFlags:{discarded:2}}
+[On Clash Start]
+require THROWN >= 1 then MU(2 * THROWN);
+
+=== skill/Discard - Shield HP
+#? {} | On Clash Start | {} | {} | temp(s,'hp'), 16 | {itemFlags:{discarded:2}}
+[On Clash Start]
+require THROWN >= 1 then gain (8 * min(3, THROWN)) tempHp;
+
+=== skill/Discard - Shield ST
+#? {} | On Clash Start | {} | {} | temp(s,'st'), 8 | {itemFlags:{discarded:2}}
+[On Clash Start]
+require THROWN >= 1 then gain (4 * min(3, THROWN)) tempSt;
+
+=== skill/Discard - Erudition HP
+#? {} | Clash Win | {} | {} | s.binds.Give.hp, 24 | {itemFlags:{discarded:2}}
+[Clash Win]
+require THROWN >= 1 then proc Give on self with (12 * min(3, THROWN)) as hp;
+
+=== skill/Discard - Erudition ST
+#? {} | Clash Win | {} | {} | s.binds.Give.st, 12 | {itemFlags:{discarded:2}}
+[Clash Win]
+require THROWN >= 1 then proc Give on self with (6 * min(3, THROWN)) as st;
+
+=== skill/Discard - Cast Off
+#? {} | Clash Win | {} | {} | c.said.length, 1 | {itemFlags:{discarded:2}}
+[Clash Win]
+require THROWN >= 1 then message "(self.name): may Reduce Status on themselves without spending an Action." on self;
+
+=== skill/Discard - Removal
+#? {n:1} | Clash Lose | {} | {} | t.binds.Discard.amount, 1 | {itemFlags:{discarded:2}}
+[EITHER]
+require THROWN >= 1 then lose N Reaction on target and proc Discard on target with (N) as amount;
+
+=== skill/Discard - Gain Smoke
+#? {n:2} | Clash Win | {} | {} | s.statuses.Smoke, 8 | {itemFlags:{discarded:2}}
+[Clash RESULT]
+require THROWN >= 1 then gain (2*N * THROWN) Smoke on self;
+
+=== skill/Discard - Critical
+#? {} | Clash Win | {} | {} | s.statuses.Critical, 2 | {itemFlags:{discarded:2}}
+[Clash RESULT]
+require THROWN >= 1 then gain (THROWN) Critical on self;
+
+=== skill/Discard - Devastation
+#? {} | Clash Win | {} | {} | t.statuses.Devastation, 3 | {itemFlags:{discarded:2, amnesia:1}}
+[Clash RESULT]
+require THROWN >= 1 then inflict (THROWN) Devastation on target;
+
+=== skill/Discard - Flaunt
+#? {} | Clash Win | {} | {} | s.statuses.Aggro, 4 | {itemFlags:{discarded:3}}
+[Clash Win]
+require THROWN >= 1 then gain (2 * min(2, THROWN)) Aggro on self;
+
+=== skill/Discard - Alacricity
+#? {} | Clash Win | {} | {} | s.next.Haste, 4 | {itemFlags:{discarded:2}}
+#? {mode:"negative"} | Clash Win | {} | {} | c.said.length, 1 | {itemFlags:{discarded:0}}
+[Clash RESULT]
+positive:
+require THROWN >= 1 then gain (2 * min(3, THROWN)) Haste next round on self;
+negative:
+require THROWN == 0 and (self.reactions) >= 1 then message "(self.name): loses (self.reactions) SQR of Movement next Round." on self;
+
+=== skill/Discard - Trade Off
+#? {} | On Use, Clash Win | {} | {} | c.flag('trade'), 1, v(t,'reactions'), 3 | {itemFlags:{discarded:1}}
+[On Use]
+set flag "trade" on item to 1;
+
+[Clash RESULT]
+require (item.flag.discarded) >= 1 then gain 1 Reaction on target;
+
+=== skill/Discard - Drunkard
+#? {} | Clash Win | {} | {} | s.binds.Area.Reaction, 1 | {itemFlags:{discarded:1}}
+[Clash RESULT]
+require THROWN >= 1 then proc Area on self with (99) as range, (1) as friends, (1) as pick, (1) as Reaction;
+
+=== skill/Discard - Gambit
+#? {mode:"negative"} | On Clash Start | {} | {} | c.said.length, 1
+[On Clash Start]
+negative:
+require (self.reactions) >= 1 then message "(self.name): this Skill needs every Reaction to be Discarded, (self.reactions) left." on self;
+
+=== skill/Discard - Wager
+#? {} | On Clash Start | {claw:{discards:2}} | {} | c.bag.attackPower, undefined
+[On Clash Start]
+require (self.reactions) <= 0 and (self.claw.discards) >= 1 then PU(3);
+
+=== skill/Discard - All In
+#? {} | On Dealing HP Damage | {} | {} | s.next.Strength, 2, s.next.Endurance, 2 | {itemFlags:{discarded:2}, damage:{fromAttack:true,pool:"hp",beforeValue:4,afterValue:0,appliedAmount:4}}
+#? {} | On Dealing ST Damage | {} | {} | s.next.Strength, 2 | {itemFlags:{discarded:2}, damage:{fromAttack:true,pool:"st",beforeValue:4,afterValue:0,appliedAmount:4}}
+[On Dealing HP Damage]
+require (damage.attack) == 1 and THROWN >= 1 and (damage.beforeValue) > 0 and (damage.afterValue) <= 0 then gain (THROWN) Strength next round on self and gain (THROWN) Endurance next round on self and set flag "discarded" on item to 0;
+
+[On Dealing ST Damage]
+require (damage.attack) == 1 and THROWN >= 1 and (damage.beforeValue) > 0 and (damage.afterValue) <= 0 then gain (THROWN) Strength next round on self and gain (THROWN) Endurance next round on self and set flag "discarded" on item to 0;
+
+=== skill/Discard - Amnesia
+#? {mode:"negative"} | On Use, Clash Win, On Clash | {} | {} | c.flag('amnesia'), 1, c.said.length, 1, c.flag('singletonUsed'), 1
+[On Use]
+negative:
+set flag "amnesia" on item to 1;
+
+[On Clash]
+negative:
+require hasFlag "singletonUsed" item == 1 then message "(self.name): this Skill was already used. It cannot be used again until Light is recovered." on self;
+
+[Clash Win]
+negative:
+set flag "singletonUsed" on item to 1;
+
+[Clash Lose]
+negative:
+set flag "singletonUsed" on item to 1;
+
+=== skill/Discard - Expend Knowledge
+#? {n:2, mode:"negative"} | On Clash Start | {} | {} | v(s,'sp'), 16 | {itemFlags:{discarded:2}}
+[On Clash Start]
+negative:
+require THROWN >= 1 then deal (N * THROWN) sp damage to self;
+
+=== skill/Discard - Expend Knowledge (Variant)
+#? {n:2, mode:"negative"} | On Clash Start | {} | {} | v(s,'sp'), 12 | {itemFlags:{discarded:2}}
+[On Clash Start]
+negative:
+require THROWN >= 1 then deal (2*N * THROWN) sp damage to self;
+
+=== skill/Drive Deeper
+#? {n:2} | Clash Win | {} | {statuses:{Lodge:1}} | t.binds.DriveIn.amount, 2
+[Clash Win]
+require (target.status.Lodge) >= 1 then proc DriveIn on target with (N) as amount;
+
+=== skill/Lodge - Bind
+#? {n:2} | Clash Win | {} | {} | c.flag('lodgeBind', t), 2
+[Clash Win]
+set flag "lodgeBind" on target to N;
+
+=== skill/Wedged
+#? {n:2} | Clash Win | {} | {statuses:{Lodge:1}} | c.flag('wedged', t), 2
+[Clash Win]
+require (target.status.Lodge) >= 1 then set flag "wedged" on target to N;
+
+=== skill/Kinetic Projection
+#? {n:2} | Clash Win with Attack | {} | {statuses:{Lodge:1}} | t.binds.Relodge.amount, 2
+[Clash Win with Attack]
+require (target.status.Lodge) >= 1 then proc Relodge on target with (N) as amount;
+
+=== skill/Return Policy
+#? {} | Clash Win with Evade | {statuses:{Lodge:1}} | {} | s.procs[0], "Relodge"
+[Clash Win with Defense]
+positive:
+require (self.status.Lodge) >= 1 then proc Relodge on self;
+
+[Clash Lose with Defense]
+negative:
+message "(self.name): a Lodge Tool used in this Attack is still Lodged into them." on self;
+
+=== skill/Tuning Fork
+#? {} | Clash Win | {statuses:{Rhythm:2}} | {statuses:{Lodge:1}} | t.binds.Area.set_Rhythm, 2
+[Clash Win]
+require (target.status.Lodge) >= 1 and (self.status.Rhythm) >= 1 then proc Area on target with (0) as range, (1) as center, (self.status.Rhythm) as set_Rhythm;
+
+=== skill/Corruskivi
+#? {n:2} | On Critical | {} | {} | s.binds.Give.Healing_Efficiency, 2 | {proc:{name:"Critical", binds:{}}}
+[On Critical]
+proc Give on self with (N) as Healing_Efficiency;
+
+=== skill/Transfer Healing Efficiency
+#? {} | Clash Win | {statuses:{"Healing Efficiency":5}} | {} | s.binds.Area.Healing_Efficiency, 5, s.binds.Area.spendOwn, 1
+[Clash RESULT]
+require (self.status."Healing Efficiency") >= 1 then proc Area on self with (99) as range, (1) as friends, (1) as pick, (1) as spendOwn, (self.status."Healing Efficiency") as Healing_Efficiency;
+
+=== skill/Healing Nova
+#? {} | Clash Win | {} | {} | s.binds.Area.take_Healing_Efficiency, 1
+[Clash RESULT]
+proc Area on self with (5) as range, (1) as friends, (1) as take_Healing_Efficiency;
+
+=== skill/Lethal Injection
+#? {} | Clash Win | {} | {hp:20} | v(t,'hp'), 21
+[Clash Win]
+heal 1 hp damage on target;
+
+=== skill/Will of the City
+#? {n:2, mode:"negative"} | On Use | {statuses:{Unlock:1}} | {} | c.said.length, 1
+#? {n:2, mode:"negative"} | On Use | {statuses:{Unlock:2}} | {} | c.said.length, 0
+[On Use]
+negative:
+require (self.status.Unlock) < N then message "(self.name): this Skill needs N+ Unlock." on self;
+
+=== skill/Grace of Damage
+#? {n:2} | Clash Win with Attack | {statuses:{Unlock:1}} | {} | v(t,'hp'), 46
+[Clash Win with Attack]
+require (self.status.Unlock) >= 1 then deal (2*N) hp damage after resistances to target;
+
+=== skill/Solid Faith
+#? {n:2} | Clash Win with Block | {statuses:{Unlock:2}} | {} | temp(s,'hp'), 8
+#? {n:4, mode:"negative"} | Clash Win with Block | {statuses:{Unlock:2}} | {} | v(s,'hp'), 44
+[Clash RESULT with Block]
+positive:
+require (self.status.Unlock) >= N then gain (4*N) tempHp;
+negative:
+require (self.status.Unlock) >= ((N + 1) //f 2) then deal (min(6, 2*N)) hp damage to self;
+
+=== skill/Procuration
+#? {} | Clash Win | {} | {} | s.binds.Area.prescript, 1, s.binds.Area.pick, 1
+[Clash Win]
+proc Area on self with (999) as range, (1) as everyone, (1) as me, (1) as center, (1) as pick, (1) as prescript;
+
+=== skill/Oracle's Support
+#? {} | Clash Win | {} | {} | c.flag('oracle', s), 3 | {combat:{round:2}}
+[Clash RESULT]
+set flag "oracle" on self to (round + 1);
+
+=== skill/Hack Through
+#? {n:2} | Clash Win | {statuses:{Unlock:2}, claw:{damageType:"slash"}} | {} | v(t,'hp'), 46
+[Clash Win]
+require (self.status.Unlock) >= 2 and (self.claw.damageType) == "slash" then deal (2*N) hp damage after resistances to target;
+
+=== skill/Stab Through
+#? {n:2} | Clash Win | {statuses:{Unlock:2}, claw:{damageType:"pierce"}} | {} | v(t,'st'), 28
+[Clash Win]
+require (self.status.Unlock) >= 2 and (self.claw.damageType) == "pierce" then deal N st damage after resistances to target;
+
+=== skill/Crush Through
+#? {n:2} | Clash Win | {statuses:{Unlock:2}, claw:{damageType:"blunt"}} | {} | v(t,'sp'), 18
+[Clash Win]
+require (self.status.Unlock) >= 2 and (self.claw.damageType) == "blunt" then deal N sp damage to target;
+
+=== skill/[Ammo] Ammo Bonus
+#? {n:1} | On Clash Start | {statuses:{Ammo:9}} | {} | c.bag.attackPower, 2
+[On Clash Start]
+require (self.status.Ammo) >= (4*N) then PU(N * (self.status.Ammo //f (4*N)));
+
+=== skill/[Ammo] R Corp Roulette
+#? {} | On Dialog Answer roulette3 | {claw:{ammoRound:2}} | {} | v(t,'hp'), 44 | {die:3}
+#? {} | On Dialog Answer roulette3 | {claw:{ammoRound:2}} | {} | v(t,'hp'), 50 | {die:4}
+# Cuenta el Ammo gastado en la ronda: el sistema no guarda cuando se recargo.
+[Clash Win]
+require (self.claw.ammoRound) >= 1 then create dialog "R Corp Roulette: call a number":
+  roulette1 as "1",
+  roulette2 as "2",
+  roulette3 as "3",
+  roulette4 as "4",
+  roulette5 as "5",
+  roulette6 as "6"
+  to self;
+
+[On Dialog Answer roulette1]
+roll 1d6 as spin;
+require (spin) == 1 then deal (3 * min(5, self.claw.ammoRound)) hp damage after resistances to target;
+
+[On Dialog Answer roulette2]
+roll 1d6 as spin;
+require (spin) == 2 then deal (3 * min(5, self.claw.ammoRound)) hp damage after resistances to target;
+
+[On Dialog Answer roulette3]
+roll 1d6 as spin;
+require (spin) == 3 then deal (3 * min(5, self.claw.ammoRound)) hp damage after resistances to target;
+
+[On Dialog Answer roulette4]
+roll 1d6 as spin;
+require (spin) == 4 then deal (3 * min(5, self.claw.ammoRound)) hp damage after resistances to target;
+
+[On Dialog Answer roulette5]
+roll 1d6 as spin;
+require (spin) == 5 then deal (3 * min(5, self.claw.ammoRound)) hp damage after resistances to target;
+
+[On Dialog Answer roulette6]
+roll 1d6 as spin;
+require (spin) == 6 then deal (3 * min(5, self.claw.ammoRound)) hp damage after resistances to target;
+
+=== skill/[Ammo] Ricochet
+#? {n:2} | Clash Win | {claw:{ammo:1, roll:9}} | {} | t.binds.Area.hurt_hp, 4, t.binds.Area.pick, 2
+[Clash Win]
+require (self.claw.ammo) >= 1 and (self.claw.roll) >= 2 then proc Area on target with (3) as range, (1) as foes, (N) as pick, (self.claw.roll //f 2) as hurt_hp;
+
+=== skill/[R] Fanning the Hammer
+#? {n:1} | Clash Win | {claw:{ammo:3}} | {} | v(t,'hp'), 41, v(t,'st'), 21
+[Clash Win]
+require (self.claw.ammo) >= N then deal (3 * (self.claw.ammo //f N)) hp and st damage after resistances to target;
+
+=== skill/[R] Point Blank Shot
+#? {n:2} | On Clash Start | {claw:{range:8}} | {} | c.bag.attackMax, 2
+#? {n:2} | Always Active | {claw:{range:8}} | {} | c.mods.rangeBonus, -4
+[Always Active]
+range down (2*N);
+
+[On Clash Start]
+require (self.claw.range) > 2 then MU(N);
+
+=== skill/[R] Focus Fire
+#? {n:2} | On Use, On Critical, Clash Win with Attack | {statuses:{Critical:0}, claw:{ammo:1}} | {} | s.statuses.Critical, 2 | {proc:{name:"Critical", binds:{}}}
+#? {n:2} | On Use, Clash Win with Attack | {claw:{ammo:1}} | {} | s.statuses.Critical, undefined
+[On Use]
+set flag "focused" on item to 0;
+
+[On Critical]
+set flag "focused" on item to 1;
+
+[Clash Win with Attack]
+require (item.flag.focused) == 1 and (self.claw.ammo) >= 1 then gain N Critical on self;
+
+=== skill/[R] Fire for Effect
+#? {n:2} | On Use, On DevastatingHit, Clash Win with Attack | {claw:{ammo:1}} | {} | t.statuses.Devastation, 2 | {proc:{name:"DevastatingHit", binds:{}}}
+[On Use]
+set flag "forEffect" on item to 0;
+
+[On DevastatingHit]
+set flag "forEffect" on item to 1;
+
+[Clash Win with Attack]
+require (item.flag.forEffect) == 1 and (self.claw.ammo) >= 1 then inflict N Devastation on target;
+
+=== skill/[R] Falling Back
+#? {} | Clash Win | {claw:{ammo:1}} | {} | c.said.length, 1
+[Clash RESULT]
+require (self.claw.ammo) >= 1 then message "(self.name): may Disengage." on self;
+
+=== skill/[R] Staggering Shot
+#? {} | On Tremor Burst | {claw:{ammo:1}} | {} | s.statuses.Critical, 2 | {burst:{amount:12}}
+[On Tremor Burst]
+require (self.uuid) != (target.uuid) and (self.claw.ammo) >= 1 and (burst.amount) >= 5 then gain (min(5, burst.amount //f 5)) Critical on self;
+
+=== skill/[R] Back to the Front!
+#? {} | On Sinking Burst | {claw:{ammo:1}} | {} | t.statuses.Paralysis, 1, t.statuses.Terror, 6 | {burst:{amount:3}}
+[On Sinking Burst]
+require (self.uuid) != (target.uuid) and (self.claw.ammo) >= 1 then inflict 1 Paralysis on target and inflict 6 Terror on target;
+
+=== skill/Full-Stop to Life
+#? {n:2} | Clash Win with Attack | {claw:{marked:1}} | {} | t.next.Feeble, 2, c.said.length, 1
+[Clash Win with Attack]
+require (self.claw.marked) == 1 then inflict N Feeble next round on target and message "(self.name): N ally with a Ranged Weapon may spend a Reaction to Attack the Target, without Skills. Once per Round." on self;
+
+=== skill/[M] Beyond the Shadow
+#? {} | Clash Win with Counter | {} | {} | s.statuses.Poise, 2, s.statuses.Critical, 2 | {clashStance:'counter'}
+[Clash Win with Counter]
+gain 2 Poise on self;
+gain 2 Critical on self;
+message "(self.name): Tactical Reload the weapon with the lowest Ammo." on self;
+
+# ── Action Skills ────────────────────────────────────────────────────────────
+
+=== skill/[AS] Regen HP
+#? {n:4} | On Use | {hp:20} | {} | v(s,'hp'), 24
+#? {n:4, mode:"negative"} | On Use | {hp:20} | {} | v(s,'hp'), 16
+[On Use]
+positive:
+heal N hp damage on self;
+negative:
+deal N hp damage after resistances to self;
+
+=== skill/[AS] Regen ST
+#? {n:4} | On Use | {st:20} | {} | v(s,'st'), 24
+#? {n:4, mode:"negative"} | On Use | {st:20} | {} | v(s,'st'), 16
+[On Use]
+positive:
+heal N st damage on self;
+negative:
+deal N st damage after resistances to self;
+
+=== skill/[AS] Charge
+#? {n:2} | On Use | {} | {} | s.statuses.Charge, 2
+#? {n:2, mode:"negative"} | On Use | {statuses:{Charge:5}} | {} | s.statuses.Charge, 3
+#? {n:2, mode:"negative"} | On Use | {statuses:{Charge:1}} | {} | s.statuses.Charge, 1, c.said.length, 1
+[On Use]
+positive:
+gain N Charge on self;
+negative:
+require (self.status.Charge) < N then message "(self.name): not enough Charge, N needed." on self;
+require (self.status.Charge) >= N then lose N Charge on self;
+
+=== skill/[AS] [Type] Protection
+#? {n:2} | On Dialog Answer tskillastypeprotectionBlunt | {} | {} | s.next["Blunt Protection"], 2
+@types [On Use] => gain N "{T} Protection" next round on self;
+
+=== skill/[AS] Give Strength
+#? {n:2} | On Use | {} | {} | s.binds.Give.Strength, 2, s.binds.Give.nextRound, 1
+[On Use]
+proc Give on self with (N) as Strength, (1) as nextRound;
+
+=== skill/[AS] Give Endurance
+#? {n:2} | On Use | {} | {} | s.binds.Give.Endurance, 2, s.binds.Give.nextRound, 1
+[On Use]
+proc Give on self with (N) as Endurance, (1) as nextRound;
+
+=== skill/[AS] Give Haste
+#? {n:2} | On Use | {} | {} | s.binds.Give.Haste, 2, s.binds.Give.nextRound, 1
+[On Use]
+proc Give on self with (N) as Haste, (1) as nextRound;
+
+=== skill/[AS] Give Boost
+#? {n:2} | On Use | {} | {} | s.binds.Give.Boost, 2, s.binds.Give.nextRound, 1
+[On Use]
+proc Give on self with (N) as Boost, (1) as nextRound;
+
+=== skill/[AS] Give Stagger Boost
+#? {n:2} | On Use | {} | {} | s.binds.Give.Stagger_Boost, 2, s.binds.Give.nextRound, 1
+[On Use]
+proc Give on self with (N) as Stagger_Boost, (1) as nextRound;
+
+=== skill/[AS] Give Protection
+#? {n:2} | On Use | {} | {} | s.binds.Give.Protection, 2, s.binds.Give.nextRound, 1
+[On Use]
+proc Give on self with (N) as Protection, (1) as nextRound;
+
+=== skill/[AS] Give Stagger Protection
+#? {n:2} | On Use | {} | {} | s.binds.Give.Stagger_Protection, 2, s.binds.Give.nextRound, 1
+[On Use]
+proc Give on self with (N) as Stagger_Protection, (1) as nextRound;
+
+=== skill/[AS] Give [Type] Protection
+#? {n:2} | On Dialog Answer tskillasgivetypeprotectionSlash | {} | {} | s.binds.Give.Slash_Protection, 2
+@types [On Use] => proc Give on self with (N) as {T}_Protection, (1) as nextRound;
+
+=== skill/[AS] Inhale Incense
+#? {} | On Use | {sp:10, statuses:{Smoke:6}} | {} | v(s,'sp'), 16, s.statuses.Smoke, 0
+[On Use]
+require (self.status.Smoke) >= 1 then heal (self.status.Smoke) sp damage on self and lose all Smoke on self;
+
+=== skill/[AS] Join the Ensemble!
+#? {n:2} | On Use | {} | {} | s.binds.Area.Rhythm, 1, s.binds.Area.pick, 2, s.binds.Area.without, 1
+[On Use]
+proc Area on self with (999) as range, (1) as friends, (N) as pick, (1) as without, (1) as Rhythm;
+
+=== skill/[AS] Energy Transfer
+#? {n:2} | On Use | {statuses:{Charge:3}} | {} | s.binds.Area.Charge, 3, s.binds.Area.spendOwn, 1
+[On Use]
+require (self.status.Charge) >= 1 then proc Area on self with (2) as range, (1) as friends, (1) as pick, (1) as spendOwn, (min(6, 2*N, self.status.Charge)) as Charge;
+
+=== skill/[AS] Energy Snatch
+#? {n:2} | On Use | {} | {statuses:{Charge:3}} | t.statuses.Charge, 1, s.statuses.Charge, 2
+[On Use]
+let $snatched = (min(6, N, target.status.Charge));
+require ($snatched) >= 1 then lose ($snatched) Charge on target and gain ($snatched) Charge on self;
+
+=== skill/[AS] Shoulder to Cry On
+#? {n:2} | On Use | {} | {} | s.binds.Area.sp, 2, s.binds.Area.range, 1
+[On Use]
+proc Area on self with (1) as range, (1) as friends, (1) as pick, (N) as sp;
+
+=== skill/[AS] Conquest Command
+#? {n:2} | On Use | {} | {} | c.said.length, 1
+[On Use]
+message "(self.name): up to N allies within 5 SQR may spend a Reaction to Attack your marked Target." on self;
+
+=== skill/[AS] Transfer Healing Efficiency
+#? {} | On Use | {statuses:{"Healing Efficiency":5}} | {} | s.binds.Area.Healing_Efficiency, 5, s.binds.Area.spendOwn, 1
+[On Use]
+require (self.status."Healing Efficiency") >= 1 then proc Area on self with (999) as range, (1) as friends, (1) as pick, (1) as spendOwn, (self.status."Healing Efficiency") as Healing_Efficiency;
+
+=== skill/[AS] Heroes Never Die
+#? {} | On Use | {} | {} | s.binds.Pool.Healing_Efficiency, 1
+[On Use]
+proc Pool on self with (1) as Healing_Efficiency;
+
+=== skill/[AS] Spread Truth
+#? {n:1} | On Use | {statuses:{Frenzy:5}} | {} | s.procs[0], "SpreadTruth", s.binds.SpreadTruth.amount, 1
+[On Use]
+require (self.status.Frenzy) >= 1 then proc SpreadTruth on self with (N) as amount;
+
+=== skill/[AS] You Can't Hide
+#? {} | On Dialog Answer hidden | {} | {statuses:{Terror:8}} | t.statuses.Terror, 5, c.said.length, 1 | {die:3}
+[On Use]
+require (target.status.Terror) >= 4 then message "(self.name): may move next to (target.name). They cannot move again this Round." on self;
+require (target.status.Terror) >= 4 then create dialog "You Can't Hide: remove 1d6 Terror to deny Disengage?":
+  hidden as "Yes",
+  hiddenNo as "No"
+  to self;
+
+[On Dialog Answer hidden]
+roll 1d6 as found;
+lose (found) Terror on target;
+message "(target.name): cannot Disengage this Round." on self;
+
+# ── Augments, segunda tanda ──────────────────────────────────────────────────
+
+=== augment/Uncontrollable Monster
+#? {n:2} | Start of Round | {claw:{panicking:1}} | {} | s.statuses.Strength, 2, s.statuses.Disarm, 2
+#? {n:2, mode:"negative"} | Start of Round | {claw:{panicking:0}} | {} | s.statuses.Feeble, 2
+# Cuenta cualquier Panic: el sistema no guarda que lo causo.
+[Start of Round]
+positive:
+require (self.claw.panicking) == 1 then gain N Strength on self and gain N Disarm on self;
+negative:
+require (self.claw.panicking) == 0 then gain N Feeble on self;
+
+=== augment/Unclean Living
+#? {n:2} | On Taking HP Attack Damage | {statuses:{Smoke:6}} | {} | after(c.damage), -2 | {damage:{amount:9,pool:"hp",fromAttack:true}}
+[On Taking HP Attack Damage]
+require (self.status.Smoke) >= 2 then reduce damage by (min(N, self.status.Smoke //f 2)) after resistances;
+
+=== augment/Black Lung
+#? {mode:"negative"} | On Taking HP Attack Damage | {statuses:{Smoke:7}} | {} | after(c.damage), 4 | {damage:{amount:9,pool:"hp",fromAttack:true}}
+[On Taking HP Attack Damage]
+negative:
+require (self.status.Smoke) >= 1 then increase damage by (self.status.Smoke - self.status.Smoke //f 2) after resistances;
+
+=== augment/Prickles
+#? {} | On Thorns Burst | {} | {hp:20} | v(t,'hp'), 23, t.next.Rupture, 3 | {own:true, burst:{amount:7}}
+[On Thorns Burst]
+require (self.uuid) == (target.uuid) and (burst.amount) >= 2 then heal (burst.amount //f 2) hp damage on attacker and inflict (burst.amount //f 2) Rupture next round on attacker;
+
+=== augment/Focus
+#? {} | On Dialog Answer focusYes | {} | {} | s.statuses.Combo, 1
+[Start of Turn]
+create dialog "Focus: require (self.actions) >= 1 then lose 1 Action on self and gain 1 Combo?":
+  focusNo as "No",
+  focusYes as "Gain 1 Combo"
+  to self;
+
+[On Dialog Answer focusYes]
+require (self.actions) >= 1 then lose 1 Action on self and gain 1 Combo on self;
+
+=== augment/Unshakeable
+#? {} | On Dialog Answer shakeYes, End of Round | {statuses:{Combo:8}} | {} | c.said.length, 1, s.statuses.Combo, 2
+[Start of Turn]
+require (self.status.Combo) >= 6 and hasFlag "install" item == 0 then create dialog "Unshakeable: enter this Install?":
+  shakeYes as "Spend 1 Action",
+  shakeNo as "Not now"
+  to self;
+
+[On Dialog Answer shakeYes]
+require (self.actions) >= 1 then lose 1 Action on self and set flag "install" on item to 1;
+message "(self.name): HP and ST Resistances become Endured unless they are already better." on self;
+
+[End of Round]
+require hasFlag "install" item == 1 then lose 6 Combo on self;
+require (self.status.Combo) == 0 then clear flag "install" on item;
+
+[On Combat End]
+clear flag "install" on item;
+
+=== augment/Swift Footwork
+#? {} | Clash Win with Evade | {} | {} | c.mods !== null, true
+[Clash Win with Evade]
+require (self.stat.jus) >= 1 then gain (self.stat.jus) movement on self;
+
+=== augment/Swift Footwork (Counter)
+#? {} | Clash Win with Counter | {} | {} | c.mods !== null, true
+[Clash Win with Counter]
+require (self.stat.jus) >= 1 then gain (self.stat.jus) movement on self;
+
+=== augment/Blood Rush Rank 1
+#? {} | On Dealing HP Damage | {} | {} | v(s,'squares'), 7 | {damage:{fromAttack:true,pool:"hp",beforeValue:4,afterValue:0,appliedAmount:4}}
+[On Dealing HP Damage]
+require (damage.beforeValue) > 0 and (damage.afterValue) <= 0 then gain 2 movement on self;
+
+[On Dealing ST Damage]
+require (damage.beforeValue) > 0 and (damage.afterValue) <= 0 then gain 2 movement on self;
+
+=== augment/Blood Rush Rank 2
+#? {} | On Dealing ST Damage | {} | {} | v(s,'squares'), 9 | {damage:{fromAttack:true,pool:"st",beforeValue:4,afterValue:0,appliedAmount:4}}
+[On Dealing HP Damage]
+require (damage.beforeValue) > 0 and (damage.afterValue) <= 0 then gain 4 movement on self;
+
+[On Dealing ST Damage]
+require (damage.beforeValue) > 0 and (damage.afterValue) <= 0 then gain 4 movement on self;
+
+=== augment/Blood Rush Rank 3
+#? {} | On Dealing HP Damage | {} | {} | v(s,'squares'), 11 | {damage:{fromAttack:true,pool:"hp",beforeValue:4,afterValue:0,appliedAmount:4}}
+[On Dealing HP Damage]
+require (damage.beforeValue) > 0 and (damage.afterValue) <= 0 then gain 6 movement on self;
+
+[On Dealing ST Damage]
+require (damage.beforeValue) > 0 and (damage.afterValue) <= 0 then gain 6 movement on self;
+
+=== augment/Defensive Preparations
+#? {} | On Combat Start | {} | {} | c.said.length, 1
+[On Combat Start]
+message "(self.name): counts as using the Protect Action." on self;
+
+=== augment/Shaving Seconds
+#? {} | On Dialog Answer shaveYes, Start of Turn | {} | {} | s.statuses.Haste, 4, c.said.length, 1
+[Start of Turn]
+require hasFlag "shaving" item == 0 then create dialog "Shaving Seconds: activate?":
+  shaveNo as "Not now",
+  shaveYes as "Activate"
+  to self;
+require hasFlag "shaving" item == 1 then gain 2 Haste on self;
+require hasFlag "shaving" item == 1 and (self.movement) < 8 then message "(self.name): less than 8 SQR of movement, becomes Staggered." on self;
+
+[On Dialog Answer shaveYes]
+set flag "shaving" on item to 1;
+gain 2 Haste on self;
+
+[On Combat End]
+clear flag "shaving" on item;
+
+=== augment/Borrowed Time
+#? {} | On Combat Start, On Dialog Answer borrowYes, Start of Round | {} | {} | s.statuses.Haste, 3, s.statuses.Strength, 3, s.statuses.Fragile, 3, c.flag('borrowed'), 2
+[On Combat Start]
+set flag "borrowUsed" on item to 0;
+set flag "borrowed" on item to 0;
+
+[Clash Lose]
+require hasFlag "borrowUsed" item == 1 and (item.flag.borrowUsed) == 0 then create dialog "Borrowed Time: gain 3 turns next Round?":
+  borrowNo as "Not now",
+  borrowYes as "Yes (once per Combat)"
+  to self;
+
+[On Dialog Answer borrowYes]
+set flag "borrowUsed" on item to 1;
+set flag "borrowed" on item to 3;
+
+[Start of Round]
+let $borrowed = (item.flag.borrowed);
+require hasFlag "borrowed" item == 1 and ($borrowed) >= 1 then gain ($borrowed) Haste on self and gain ($borrowed) Strength on self and gain ($borrowed) Fragile on self and set flag "borrowed" on item to ($borrowed - 1) and message "(self.name): loses 1 SQR of base movement. Below 8 SQR they become Staggered." on self;
+
+=== augment/Broken Limiter
+#? {} | On Dialog Answer limitYes | {} | {} | s.statuses.Haste, 1, s.statuses.Strength, 1, c.flag('limiter'), 1
+#? {} | On Dialog Answer limitYes, On Dialog Answer limitKeep | {light:3} | {} | c.flag('limiter'), 2, v(s,'light'), 2, s.statuses.Haste, 3
+#? {} | On Dialog Answer limitYes, On Dialog Answer limitEnd | {light:3} | {} | c.flag('limiter'), 0, s.statuses.Bind, 1, s.statuses.Feeble, 1
+[On Combat Start]
+set flag "limiter" on item to 0;
+
+[Start of Turn]
+require hasFlag "limiter" item == 0 then set flag "limiter" on item to 0;
+let $limit = (item.flag.limiter);
+require ($limit) == 0 then create dialog "Broken Limiter: activate?":
+  limitNo as "Not now",
+  limitYes as "Spend 1 Action"
+  to self;
+require ($limit) >= 1 then create dialog "Broken Limiter: keep it active?":
+  limitKeep as "Spend 1 Light",
+  limitEnd as "End it"
+  to self;
+
+[On Dialog Answer limitYes]
+require (self.actions) >= 1 then lose 1 Action on self and set flag "limiter" on item to 1 and gain 1 Haste on self and gain 1 Strength on self;
+
+[On Dialog Answer limitKeep]
+require (self.light) >= 1 then set light to (self.light - 1) on self and increase flag "limiter" on item by 1 and gain (item.flag.limiter) Haste on self and gain (item.flag.limiter) Strength on self;
+
+[On Dialog Answer limitEnd]
+gain (item.flag.limiter) Bind on self;
+gain (item.flag.limiter) Feeble on self;
+set flag "limiter" on item to 0;
+
+=== augment/Retreat
+#? {} | On Dialog Answer retreatYes | {light:3} | {} | v(s,'light'), 2, c.said.length, 1
+[Start of Turn]
+require (self.light) >= 1 then create dialog "Retreat: spend 1 Light to become untargetable?":
+  retreatNo as "No",
+  retreatYes as "Spend 1 Light"
+  to self;
+
+[On Dialog Answer retreatYes]
+require (self.light) >= 1 then set light to (self.light - 1) on self and message "(self.name): cannot be targeted this turn and cannot take combat Actions or Reactions." on self;
+
+=== augment/Zenkai Boost
+#? {} | On Combat End | {hp:7, st:7} | {} | c.said.length, 1
+#? {} | On Combat End | {hp:7, st:8} | {} | c.said.length, 0
+[On Combat End]
+require (self.hp) == 7 and (self.st) == 7 then message "(self.name): Zenkai Boost. Gain +1 to a stat of your choosing." on self;
+
+=== augment/Fallback Identity
+#? {} | On Combat Start, On Taking SP Damage, Start of Round | {sp:6} | {} | v(s,'sp'), 10, c.damage.amount, 0, s.statuses.Strength, 2, s.statuses.Endurance, 2 | {damage:{amount:9,pool:"sp"}}
+[On Combat Start]
+set flag "fallback" on item to 0;
+
+[On Taking SP Damage]
+require hasFlag "fallback" item == 1 and (item.flag.fallback) == 0 and (damage.amount) >= (self.sp) then reduce damage by (damage.amount) and set sp to 10 on self and gain 1 Strength on self and gain 1 Endurance on self and set flag "fallback" on item to 1;
+
+[Start of Round]
+require hasFlag "fallback" item == 1 and (item.flag.fallback) == 1 and (self.claw.panicking) == 0 then gain 1 Strength on self and gain 1 Endurance on self;
+
+=== augment/Blazing Burn
+#? {} | Clash Win | {} | {statuses:{Burn:1}} | t.binds.Area.range, 1, t.binds.Area.foes, 1
+[Clash Win]
+require (target.status.Burn) >= 1 then proc Area on target with (1) as range, (1) as foes, (min(3, max(1, item.rank))) as Burn;
+
+=== augment/Blackout
+#? {} | Clash Win | {} | {statuses:{Charge:9}} | t.statuses.Charge < 9, true, s.statuses.Charge >= 4, true
+#? {} | Clash Win | {} | {} | s.statuses.Charge >= 1, true
+[Clash Win]
+let $stolen = (min(target.status.Charge, 2 + 2 * min(3, max(1, item.rank))));
+require ($stolen) >= 1 then lose ($stolen) Charge on target and gain ($stolen) Charge on self;
+require ($stolen) == 0 then gain (min(3, max(1, item.rank))) Charge on self;
+
+=== augment/Flight Response
+#? {n:2} | Start of Round | {statuses:{Terror:2}} | {} | s.statuses.Haste, 2
+#? {n:2} | Start of Round | {statuses:{Terror:1}} | {} | s.statuses.Haste, undefined
+[Start of Round]
+require (self.status.Terror) >= N then gain N Haste on self;
+
+=== augment/Rupture Overdose
+#? {} | On Rupture Burst | {} | {hp:0} | t.binds.Area.Rupture, 4 | {burst:{amount:9}}
+[On Rupture Burst]
+require (self.uuid) != (target.uuid) and (target.hp) <= 0 and (burst.amount) >= 2 then proc Area on target with (1) as range, (1) as foes, (burst.amount //f 2) as Rupture;
+
+=== augment/Grow Roots Rank 1
+#? {} | On Dialog Answer rootsYes | {statuses:{Thorns:7}} | {} | s.statuses.Thorns, 1, c.said.length, 1
+[Start of Turn]
+require (self.status.Thorns) >= 6 then create dialog "Grow Roots: 6 Thorns and 1 Action for a wall?":
+  rootsNo as "No",
+  rootsYes as "Create it"
+  to self;
+
+[On Dialog Answer rootsYes]
+require (self.status.Thorns) >= 6 and (self.actions) >= 1 then lose 6 Thorns on self and lose 1 Action on self and message "(self.name): creates a deployable wall with 20 HP/ST on an adjacent Square." on self;
+
+=== augment/Grow Roots Rank 2
+#? {} | On Dialog Answer rootsYes | {statuses:{Thorns:13}} | {} | s.statuses.Thorns, 1, c.said.length, 1
+[Start of Turn]
+require (self.status.Thorns) >= 12 then create dialog "Grow Roots: 12 Thorns and 1 Action for a wall?":
+  rootsNo as "No",
+  rootsYes as "Create it"
+  to self;
+
+[On Dialog Answer rootsYes]
+require (self.status.Thorns) >= 12 and (self.actions) >= 1 then lose 12 Thorns on self and lose 1 Action on self and message "(self.name): creates a deployable wall with 40 HP/ST on an adjacent Square." on self;
+
+=== augment/Reaper of Chance
+#? {} | On Clash Start, On Critical | {} | {statuses:{Ruin:2, Devastation:1}} | t.procs[0], "Devastation" | {proc:{name:"Critical", binds:{}}}
+#? {} | On Clash Start, On DevastatingHit | {statuses:{Poise:2, Critical:1}} | {} | s.procs[0], "Critical" | {proc:{name:"DevastatingHit", binds:{}}}
+[On Clash Start]
+set flag "reaped" on item to 0;
+
+[On Critical]
+require (target.status.Ruin) >= 1 and hasFlag "reaped" item == 1 and (item.flag.reaped) == 0 then set flag "reaped" on item to 1 and proc Devastation on target and lose all Ruin on target;
+
+[On DevastatingHit]
+require (self.status.Poise) >= 1 and hasFlag "reaped" item == 1 and (item.flag.reaped) == 0 then set flag "reaped" on item to 1 and proc Critical on self and lose all Poise on self;
+
+=== augment/Relieving Technique
+#? {} | On Critical | {hp:20, statuses:{Critical:2}, claw:{reactingWith:"evade"}} | {} | v(s,'hp'), 28 | {die:4, proc:{name:"Critical", binds:{}}}
+#? {} | On Critical | {hp:20, statuses:{Critical:2}, claw:{reactingWith:"block"}} | {} | v(s,'hp'), 20 | {proc:{name:"Critical", binds:{}}}
+[On Critical]
+require (self.claw.reactingWith) == "evade" and (self.status.Critical) >= 1 then heal 1d10 hp damage on self;
+require (self.claw.reactingWith) == "evade" and (self.status.Critical) >= 2 then heal 1d10 hp damage on self;
+require (self.claw.reactingWith) == "evade" and (self.status.Critical) >= 3 then heal 1d10 hp damage on self;
+require (self.claw.reactingWith) == "evade" and (self.status.Critical) >= 4 then heal 1d10 hp damage on self;
+require (self.claw.reactingWith) == "evade" and (self.status.Critical) >= 5 then heal 1d10 hp damage on self;
+require (self.claw.reactingWith) == "evade" and (self.status.Critical) >= 6 then heal 1d10 hp damage on self;
+
+=== augment/Perfect Protection
+#? {} | On Critical | {statuses:{Critical:2}, claw:{reactingWith:"block"}} | {} | v(t,'st'), 26 | {proc:{name:"Critical", binds:{}}}
+[On Critical]
+require (self.claw.reactingWith) == "block" and (self.status.Critical) >= 1 then deal (2 * self.status.Critical) st damage to target;
+
+=== augment/Galvanized Critical
+#? {n:2} | On Dialog Answer galvanYes | {statuses:{Charge:9}} | {} | s.statuses.Charge, 1, s.statuses.Critical, 2
+#? {n:2} | On Dialog Answer galvanYes | {statuses:{Charge:5}} | {} | s.statuses.Charge, 0, v(s,'hp'), 44, s.statuses.Critical, 2
+[On Critical]
+create dialog "Galvanized Critical: (4*N) Charge for N Critical?":
+  galvanNo as "No",
+  galvanYes as "Yes"
+  to self;
+
+[On Dialog Answer galvanYes]
+let $short = (max(0, 4*N - self.status.Charge));
+require (self.status.Charge) >= 1 then lose (min(4*N, self.status.Charge)) Charge on self;
+require ($short) >= 1 then deal (2 * $short) hp damage to self;
+gain N Critical on self;
+
+=== augment/Smoke Veil
+#? {} | On Taking ST Attack Damage, On Dialog Answer veilYes | {statuses:{Smoke:6}} | {} | s.statuses.Smoke, 0, c.damage.amount, 3 | {damage:{amount:9,pool:"st",fromAttack:true}}
+[On Taking ST Attack Damage]
+require (self.status.Smoke) >= 1 then create dialog "Smoke Veil: spend all Smoke to reduce this ST damage?":
+  veilYes as "Spend all Smoke",
+  veilNo as "No"
+  to self;
+
+[On Dialog Answer veilYes]
+reduce damage by (self.status.Smoke);
+lose all Smoke on self;
+
+=== augment/Persistence
+#? {} | On Taking HP Damage | {hp:5} | {} | c.damage.amount, 0, v(s,'hp'), 10, c.flag('persisted'), 1 | {die:10, damage:{amount:9,pool:"hp"}}
+#? {} | On Taking HP Damage | {hp:5} | {} | c.damage.amount, 9, v(s,'hp'), 5 | {die:9, itemFlags:{persisted:1}, damage:{amount:9,pool:"hp"}}
+#? {} | On Taking HP Damage | {hp:15} | {} | c.damage.amount, 9, c.flag('persisted'), undefined | {die:1, damage:{amount:9,pool:"hp"}}
+# Cuenta las tiradas de siempre: para volver a 10 hay que sacar y poner el augment.
+[On Equip]
+set flag "persisted" on item to 0;
+
+[On Taking HP Damage]
+require (self.hp) >= 1 and (damage.amount) >= (self.hp) then set flag "goal" on item to (10 - 2 * item.flag.persisted) and set flag "persisted" on item to (item.flag.persisted + 1);
+require (self.hp) >= 1 and (damage.amount) >= (self.hp) then roll 1d10 as persist;
+require (self.hp) >= 1 and (damage.amount) >= (self.hp) and (persist) <= (item.flag.goal) then reduce damage by (damage.amount) and set hp to (max(1, self.hp.max //f 5)) on self;
+
+=== augment/Feeding Frenzy
+#? {} | On Combat Start, On Dealing HP Damage, Start of Round | {} | {statuses:{Frenzy:5}} | c.flag('fed'), 1, s.statuses.Strength, 1, s.statuses.Frenzy, 1 | {damage:{pool:"hp",beforeValue:4,afterValue:0,appliedAmount:4}}
+[On Combat Start]
+set flag "fed" on item to 0;
+
+[On Dealing HP Damage]
+require (damage.beforeValue) > 0 and (damage.afterValue) <= 0 and (target.status.Frenzy) >= 5 then set flag "fed" on item to (item.flag.fed + 1);
+
+[Start of Round]
+require hasFlag "fed" item == 1 and (item.flag.fed) >= 1 then gain (item.flag.fed) Strength on self and gain (item.flag.fed) Frenzy on self;
+
+[On Taking Frenzy Damage]
+require hasFlag "fed" item == 1 and (item.flag.fed) >= 1 then increase damage by (item.flag.fed);
+
+=== augment/Arms Like Windmills
+#? {} | On Dialog Answer millsYes | {claw:{blood:12}} | {} | s.binds.Drink.amount, 12, c.said.length, 1
+[Start of Round]
+require (self.claw.blood) >= 12 then create dialog "Arms Like Windmills: consume 12 Bloodfeast for an extra hand?":
+  millsNo as "No",
+  millsYes as "Consume 12"
+  to self;
+
+[On Dialog Answer millsYes]
+proc Drink on self with (12) as amount;
+message "(self.name): has an extra hand until the start of the next round." on self;
+
+=== augment/Sharing Light
+#? {} | On Dialog Answer lightYes | {light:3} | {} | s.binds.Give.light, 1, v(s,'light'), 2
+[Start of Turn]
+require (self.light) >= 1 then create dialog "Sharing Light: require (self.actions) >= 1 then lose 1 Action on self and give 1 Light?":
+  lightNo as "No",
+  lightYes as "Give 1 Light"
+  to self;
+
+[On Dialog Answer lightYes]
+require (self.actions) >= 1 and (self.light) >= 1 then lose 1 Action on self and set light to (self.light - 1) on self and proc Give on self with (1) as light;
+
+=== augment/Sharing Light (Fast)
+#? {} | On Dialog Answer fastYes | {light:3} | {} | s.binds.Give.light, 1, v(s,'light'), 2, v(s,'hp'), 42
+[Start of Turn]
+require (self.light) >= 1 then create dialog "Sharing Light (Fast): take 8 HP damage to give 1 Light?":
+  fastNo as "No",
+  fastYes as "Give 1 Light"
+  to self;
+
+[On Dialog Answer fastYes]
+require (self.light) >= 1 then set light to (self.light - 1) on self and deal 8 hp damage to self and proc Give on self with (1) as light;

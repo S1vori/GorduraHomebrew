@@ -1,0 +1,15 @@
+// Qué hace el JavaScript del módulo con cada efecto o estado. El build lo pone como comentario en su celda de EasyEffects.
+// Formato: "tipo/Nombre = texto". N son los stacks del efecto. Los efectos de esta lista cuentan como automatizados.
+augment/Reaction Cost = Al prender este augment en combate se manifiesta el Mystery: gasta N Reactions. Si no alcanzan, avisa y no se prende. Solo cobra en el momento de prenderlo: si ya estaba prendido al empezar el combate, no cobra.
+augment/Action Cost = Al prender este augment en combate se manifiesta el Mystery: gasta N Actions. Si no alcanzan, avisa y no se prende. Solo cobra en el momento de prenderlo: si ya estaba prendido al empezar el combate, no cobra.
+augment/Sanity Cost = Al prender este augment en combate se manifiesta el Mystery: gasta 5 SP por nivel. Si no alcanzan, avisa y no se prende. Solo cobra en el momento de prenderlo: si ya estaba prendido al empezar el combate, no cobra.
+augment/Health Threshold = En combate, este augment solo se puede prender si el HP está en el límite o por debajo: 80% en nivel 1, y 20% menos por cada nivel más.
+augment/Reverse Threshold = En combate, este augment solo se puede prender si el HP está por encima del límite: 20% por nivel. Si después baja de ahí, se apaga solo.
+augment/Delay Activation = Al prender este augment en combate pierde todas las Reactions y queda apagado. Se prende solo al empezar su próximo turno. Si ya usó una Reaction, avisa y no se prende.
+
+// Con script propio: el JavaScript hace el resto.
+augment/Potency+ = Al equiparlo se elige el estado. Al terminar cada clash, el módulo mira si se aplicó y suma N stacks más. Si no se aplicó, no hace nada.
+augment/Intensity+ = Al equiparlo se elige el recurso. Al terminar cada clash, el módulo mira si se ganó y suma N stacks más. Si no se ganó, no hace nada.
+augment/Sanity Drain = El script quita el SP al terminar la ronda. El módulo no deja prender el augment en combate si el SP no alcanza: 2 por nivel.
+status/Partial Manifestation = Si se elige el Awakened, el módulo pregunta el tipo, lo crea en la ficha y lo borra al usarlo o al terminar el combate. No cobra SP ni Light.
+status/Partial Distortion = Mientras dura, el módulo quita cualquier Panic apenas aparece.

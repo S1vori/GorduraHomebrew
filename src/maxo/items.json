@@ -1,0 +1,23 @@
+[
+ {"mystery": "awakened", "uid": "awakened/melee", "name": "Awakened Mystery: Melee Attack", "type": "weapon", "folder": ["Awakened Mysteries"],
+  "description": "<p>Choose the Damage Type of this skill on creation. 2 SQR Range. 1d16 + [Mystery Rank]. Then your Attack modifier.</p><p>Base cost: 10 SP.</p>",
+  "system": {"weaponType": "melee", "formProperty": "innate", "handProperty": "def2h", "bonusEP": 2, "easyEffects": "[Always Active]\nset dice formula to 1d16;\npower up attack (self.rank);\nrange up 1;"}},
+ {"mystery": "awakened", "uid": "awakened/ranged", "name": "Awakened Mystery: Ranged Attack", "type": "weapon", "folder": ["Awakened Mysteries"],
+  "description": "<p>Choose the Damage Type of this skill on creation. 10 SQR Range. 1d14 + [Mystery Rank]. Then your Attack modifier.</p><p>Base cost: 10 SP.</p>",
+  "system": {"weaponType": "ranged", "formProperty": "innate", "handProperty": "off2h", "bonusEP": 2, "easyEffects": "# El -2 compensa el bono de arma a dos manos del sistema.\n[Always Active]\nset dice formula to 1d14-2;\npower up attack (self.rank);"}},
+ {"mystery": "awakened", "uid": "awakened/mass", "name": "Awakened Mystery: Mass Attack", "type": "weapon", "folder": ["Awakened Mysteries"],
+  "description": "<p>Choose the Damage Type of this skill on creation. 4 SQR Range. 1d12 + [Mystery Rank]. Then your Attack modifier.</p><p>Hits 1 “Original Target” and up to [Rank] Extra targets. Extra Targets do not need to spend a reaction to respond to this attack. Clash [Result] effects like status application activate only once for each Target, including the User. On Use effects only activate one time.</p><p>Base cost: 10 SP.</p>",
+  "system": {"weaponType": "melee", "formProperty": "innate", "handProperty": "def2h", "bonusEP": 2, "easyEffects": "[Always Active]\nset dice formula to 1d12;\npower up attack (self.rank);\nrange up 3;"}},
+ {"mystery": "awakened", "uid": "awakened/block", "name": "Awakened Mystery: Block", "type": "skill", "folder": ["Awakened Mysteries"],
+  "description": "<p>Deals Stagger Damage on Clash Win like an Armored Outfit. 1d8 + [2 + Mystery Rank]. Then your Block modifier.</p><p>Base cost: 10 SP.</p>",
+  "system": {"skillType": "block", "easyEffects": "[Always Active]\nset block dice formula to 1d8+2;\npower up block (self.rank);"}},
+ {"mystery": "awakened", "uid": "awakened/evade", "name": "Awakened Mystery: Evade", "type": "skill", "folder": ["Awakened Mysteries"],
+  "description": "<p>Can be recycled with regular penalties until a Clash Lose or Round Ends. 1d12 + [Mystery Rank]. Then your Evade modifier.</p><p>Base cost: 10 SP.</p>",
+  "system": {"skillType": "evade", "easyEffects": "[Always Active]\nset evade dice formula to 1d12;\npower up evade (self.rank);"}},
+ {"mystery": "manifested", "uid": "manifested/manifested", "name": "Manifested Mystery", "type": "augment", "folder": ["Manifested Mysteries"],
+  "description": "<p>EP: (Rank*2)+4. Los efectos están en la carpeta Mystery. Activar este augment al manifestar el Mystery y desactivarlo al terminar.</p>",
+  "system": {"active": false}},
+ {"mystery": "manifested", "uid": "manifested/fathom", "name": "Fathom Mystery", "type": "augment", "folder": ["Manifested Mysteries"],
+  "description": "<p>EP: (Rank*2)+4. Usa los efectos de las carpetas Mystery y Fathom. Activar este augment al establecer el Fathom y desactivarlo al terminar.</p>",
+  "system": {"active": false}}
+]

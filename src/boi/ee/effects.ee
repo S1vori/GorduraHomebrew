@@ -1,0 +1,722 @@
+# Mismo formato que src/overclaw/ee/effects.ee.
+# "#? " es un caso de prueba: variante | pasos | personaje | objetivo | dato, esperado, ... | contexto extra.
+
+=== augment/Rupture Shattering
+[On Rupture Burst]
+require (self.uuid) != (target.uuid) then inflict (burst.amount //f 2) Tremor next round on target;
+
+=== augment/Tremor Shattering
+[On Tremor Burst]
+require (self.uuid) != (target.uuid) then inflict (burst.amount) Rupture next round on target;
+
+=== skill/Break-Up
+[Clash Win with CHOICE]
+require (target.status."Vengeance's Mark") >= 1 and (target.status.Bind) >= 1 then gain (target.status.Bind) Haste next round on self;
+
+=== augment/Vengeance Tattoo
+[On Clash Start with Attack]
+require (target.status."Vengeance's Mark") >= 1 then power up attack N;
+
+=== augment/One Family
+[On Clash Start with Defense]
+require (target.status."Vengeance's Mark") >= 1 then power up defense N;
+
+=== augment/Old Bones
+[On Critical]
+let $marks = (target.status."Vengeance's Mark" + target.status."Mark [Assassination]" + target.status."Mark [Subjugation]" + target.status."Mark [Analysis]" + target.status."Mark [Fanaticism]" + target.status."Mark [Exploitation]" + target.status."Mark [Encirclement]" + target.status."Mark [Aid]" + target.status."Mark [Tending]");
+require (proc.IgnoreDamage) == 0 and ($marks) >= 1 and ("Slasher Stance") >= 1 then deal 1d6[critical] hp critical damage per (self.rank) to target;
+require (proc.IgnoreDamage) == 0 and ($marks) >= 1 and ("Slayer Stance") >= 1 then deal 2d10kh[critical] hp critical damage per (self.rank) to target;
+require (proc.IgnoreDamage) == 0 and ($marks) >= 1 and ("Slasher Stance" + "Slayer Stance") == 0 then deal 1d10[critical] hp critical damage per (self.rank) to target;
+
+=== augment/Engraving Tattoo
+[Clash Win with Attack]
+require (target.status."Vengeance's Mark") >= 1 and (self.reaction) >= 1 then create dialog "Engraving Tattoo: spend 1 Reaction to apply one of your Marks?":
+  assassination as "Mark [Assassination]",
+  subjugation as "Mark [Subjugation]",
+  analysis as "Mark [Analysis]",
+  fanaticism as "Mark [Fanaticism]",
+  exploitation as "Mark [Exploitation]",
+  encirclement as "Mark [Encirclement]",
+  skip as "Do not"
+  to self;
+
+[On Dialog Answer assassination]
+spend 1 Reaction to inflict 1 "Mark [Assassination]" on target;
+
+[On Dialog Answer subjugation]
+spend 1 Reaction to inflict 1 "Mark [Subjugation]" on target;
+
+[On Dialog Answer analysis]
+spend 1 Reaction to inflict 1 "Mark [Analysis]" on target;
+
+[On Dialog Answer fanaticism]
+spend 1 Reaction to inflict 1 "Mark [Fanaticism]" on target;
+
+[On Dialog Answer exploitation]
+spend 1 Reaction to inflict 1 "Mark [Exploitation]" on target;
+
+[On Dialog Answer encirclement]
+spend 1 Reaction to inflict 1 "Mark [Encirclement]" on target;
+
+=== weapon/Inflict Mark
+#? {} | On Dialog Answer imanalysis | {} | {} | t.statuses['Mark [Analysis]'], 1
+[Clash Win]
+create dialog "Inflict Mark: apply one of your Marks?":
+  imassassination as "Mark [Assassination]",
+  imsubjugation as "Mark [Subjugation]",
+  imanalysis as "Mark [Analysis]",
+  imfanaticism as "Mark [Fanaticism]",
+  imexploitation as "Mark [Exploitation]",
+  imencirclement as "Mark [Encirclement]",
+  imskip as "Do not"
+  to self;
+
+[On Dialog Answer imassassination]
+inflict 1 "Mark [Assassination]" on target;
+
+[On Dialog Answer imsubjugation]
+inflict 1 "Mark [Subjugation]" on target;
+
+[On Dialog Answer imanalysis]
+inflict 1 "Mark [Analysis]" on target;
+
+[On Dialog Answer imfanaticism]
+inflict 1 "Mark [Fanaticism]" on target;
+
+[On Dialog Answer imexploitation]
+inflict 1 "Mark [Exploitation]" on target;
+
+[On Dialog Answer imencirclement]
+inflict 1 "Mark [Encirclement]" on target;
+
+=== weapon/Force
+#? {n:3,result:'win'} | Clash Win | {} | {} | t.binds.Force.squares, 3
+#? {n:3,mode:'negative',result:'lose'} | Clash Lose | {} | {} | s.binds.Force.squares, 3
+[Clash RESULT with CHOICE]
+positive:
+proc Force on target with (N) as squares;
+negative:
+proc Force on self with (N) as squares;
+
+=== skill/Force
+#? {n:3} | Clash Win | {} | {} | t.binds.Force.squares, 3
+#? {n:3,mode:'negative'} | Clash Win | {} | {} | s.binds.Force.squares, 3
+[Clash Win]
+positive:
+proc Force on target with (N) as squares;
+negative:
+proc Force on self with (N) as squares;
+
+=== weapon/Inverse Force
+#? {n:2} | Clash Win | {} | {} | t.binds.Pull.squares, 2, t.binds.Pull.hurt, 0
+#? {n:2,mode:'negative'} | Clash Win | {} | {} | s.binds.Pull.squares, 2, s.binds.Pull.hurt, undefined
+[Clash RESULT with CHOICE]
+positive:
+proc Pull on target with (N) as squares, (0) as hurt;
+negative:
+proc Pull on self with (N) as squares;
+
+=== weapon/Reroll-Hit
+#? {n:2} | Clash Win | {} | {} | c.said.length, 2 | {die:8}
+#? {n:2} | Clash Win | {} | {} | c.said.length, 1 | {die:7}
+#? {n:1} | Clash Win | {} | {} | c.said.length, 1 | {die:3}
+# El ataque repetido se hace a mano: el sistema no deja volver a atacar desde un script.
+[Clash Win with Attack]
+roll 1d10 as reroll;
+require (reroll) >= 6 then message "(self.name): Reroll-Hit ((reroll)). Repite el ataque con -2 Dice Power." on self;
+require (reroll) < 6 then message "(self.name): Reroll-Hit ((reroll)). No repite el ataque." on self;
+require (reroll) >= 6 and (N) >= 2 then roll 1d10 as second;
+require (reroll) >= 6 and (N) >= 2 and (second) >= 8 then message "(self.name): segundo Reroll-Hit ((second)). Repite otra vez el ataque." on self;
+
+=== skill/Reroll-Hit
+#? {n:2} | Clash Win | {} | {} | c.said.length, 2 | {die:8}
+#? {n:2} | Clash Win | {} | {} | c.said.length, 1 | {die:7}
+#? {n:1} | Clash Win | {} | {} | c.said.length, 1 | {die:3}
+# El ataque repetido se hace a mano: el sistema no deja volver a atacar desde un script.
+[Clash Win with Attack]
+roll 1d10 as reroll;
+require (reroll) >= 6 then message "(self.name): Reroll-Hit ((reroll)). Repite el ataque con -2 Dice Power." on self;
+require (reroll) < 6 then message "(self.name): Reroll-Hit ((reroll)). No repite el ataque." on self;
+require (reroll) >= 6 and (N) >= 2 then roll 1d10 as second;
+require (reroll) >= 6 and (N) >= 2 and (second) >= 8 then message "(self.name): segundo Reroll-Hit ((second)). Repite otra vez el ataque." on self;
+
+=== weapon/[M] Chained Potential
+#? {} | On Clash Start | {flags:{skillCount:4,skillsUsed:6}} | {} | POWER(c.bag), '2,0,0'
+#? {} | On Clash Start | {flags:{skillCount:2,skillsUsed:9}} | {} | POWER(c.bag), '2,0,0'
+#? {} | On Clash Start | {} | {} | POWER(c.bag), '0,0,0'
+# skillCount y skillsUsed los lleva scripts/boi.js.
+[On Clash Start with Attack]
+require hasFlag "skillCount" self == 1 then power down attack (self.flag.skillCount);
+require hasFlag "skillsUsed" self == 1 then power up attack (min(self.flag.skillsUsed, self.flag.skillCount * 2));
+
+=== weapon/[M] Blue Pedals
+#? {mode:'negative'} | On Use | {} | {} | c.said.length, 1
+#? {mode:'negative'} | On Use | {flags:{bladeUnlockAt:4,uniqueSkills:4}} | {} | c.said.length, 0
+#? {mode:'negative'} | On Use | {flags:{bladeUnlockAt:4,uniqueSkills:3}} | {} | c.said.length, 1
+[On Use]
+negative:
+require hasFlag "bladeUnlockAt" self == 0 then message "(self.name): Blue Pedals solo se puede usar en Blade Unlocked." on self;
+require hasFlag "bladeUnlockAt" self == 1 and hasFlag "uniqueSkills" self == 0 then message "(self.name): Blue Pedals solo se puede usar en Blade Unlocked." on self;
+require hasFlag "bladeUnlockAt" self == 1 and hasFlag "uniqueSkills" self == 1 and (self.flag.uniqueSkills) < (self.flag.bladeUnlockAt) then message "(self.name): Blue Pedals solo se puede usar en Blade Unlocked." on self;
+
+=== weapon/[R] Gun-Fu
+#? {} | On Use | {statuses:{Combo:4}} | {} | s.statuses.Combo, 1
+#? {} | On Use | {statuses:{Combo:2}} | {} | s.statuses.Combo, 2, c.said.length, 1
+[On Use]
+require (self.status.Combo) < 3 then message "(self.name): no tiene 3 Combo para disparar." on self;
+require (self.status.Combo) >= 3 then lose 3 Combo on self;
+
+=== weapon/[R] Gold Coins
+#? {} | On Use | {statuses:{Style:4}} | {} | s.statuses.Style, 0, c.said.length, 0
+[On Use]
+require (self.status.Style) < 4 then message "(self.name): no tiene 4 Style para disparar." on self;
+require (self.status.Style) >= 4 then lose 4 Style on self;
+
+=== weapon/[R] Tunnel Scope
+#? {n:2} | Always Active | {} | {} | c.mods.rangeBonus, 2
+# El rango minimo no existe en el sistema.
+[Always Active]
+range up N;
+
+=== outfit/Vengeance Resistance
+#? {n:2} | On Taking Damage | {} | {statuses:{"Vengeance's Mark":1}} | c.damage.amount, 8 | {own:true,damage:{amount:10,pool:'hp',fromAttack:true}}
+#? {n:2} | On Taking Damage | {} | {} | c.damage.amount, 10 | {own:true,damage:{amount:10,pool:'hp',fromAttack:true}}
+[On Taking HP Attack Damage]
+require (attacker.status."Vengeance's Mark") >= 1 then reduce damage by N;
+
+[On Taking ST Attack Damage]
+require (attacker.status."Vengeance's Mark") >= 1 then reduce damage by N;
+
+=== augment/Knockback Force
+#? {n:2,choice:'attack'} | Clash Win | {} | {} | t.binds.Force.squares, 2, t.binds.Force.hurt, 0
+[Clash Win with CHOICE]
+positive:
+proc Force on target with (N) as squares, (0) as hurt;
+negative:
+proc Force on self with (N) as squares, (0) as hurt;
+
+=== augment/Threefold Tenacity
+#? {} | On Clash Start | {} | {} | POWER(c.bag), '1,0,0' | {combat:{round:4}}
+#? {} | On Clash Start | {} | {} | POWER(c.bag), '0,0,0' | {combat:{round:3}}
+[On Clash Start with Attack]
+require (round) >= 4 then power up attack 1;
+
+=== augment/Locked Potential
+#? {n:2} | On Clash Start | {flags:{uniqueSkills:4}} | {} | POWER(c.bag), '2,2,2'
+#? {n:2} | On Clash Start | {flags:{uniqueSkills:3}} | {} | POWER(c.bag), '0,0,0'
+# uniqueSkills (skills distintas usadas en el combate) lo cuenta scripts/boi.js.
+[On Equip]
+set flag "bladeUnlockAt" on self to (N*2);
+
+[On Combat Start]
+set flag "bladeUnlockAt" on self to (N*2);
+
+[On Unequip]
+clear flag "bladeUnlockAt" on self;
+
+[On Clash Start]
+require hasFlag "uniqueSkills" self == 1 and (self.flag.uniqueSkills) >= (N*2) then power up attack N and power up defense N;
+
+=== augment/Fatigue
+#? {n:2,mode:'negative'} | On Combat Start | {} | {} | v(s,'hp'), 25
+#? {n:2,mode:'negative'} | On Combat Start | {hp:9} | {} | v(s,'hp'), 9
+[On Combat Start]
+negative:
+require (self.hp) > (self.hp.max * (100 - N*25) //f 100) then set hp to (self.hp.max * (100 - N*25) //f 100) on self;
+
+=== augment/Exhaustion
+#? {n:1,mode:'negative'} | On Combat Start | {} | {} | v(s,'st'), 22
+[On Combat Start]
+negative:
+require (self.st) > (self.st.max * (100 - N*25) //f 100) then set st to (self.st.max * (100 - N*25) //f 100) on self;
+
+=== augment/Anxiety
+#? {n:3,mode:'negative'} | On Combat Start | {} | {} | v(s,'sp'), 5
+[On Combat Start]
+negative:
+require (self.sp) > (self.sp.max * (100 - N*25) //f 100) then set sp to (self.sp.max * (100 - N*25) //f 100) on self;
+
+=== augment/Dull
+#? {n:3,mode:'negative'} | On Combat Start | {} | {} | v(s,'light'), 2
+[On Combat Start]
+negative:
+require (self.light) > (5 - N) then set light to (5 - N) on self;
+
+=== augment/One-Legged
+#? {mode:'negative'} | Start of Turn | {} | {} | v(s,'squares'), 2
+[Start of Turn]
+negative:
+set movement to (self.movement //f 2) on self;
+
+=== augment/Legless
+#? {mode:'negative'} | Start of Turn | {} | {} | v(s,'squares'), 1
+[Start of Turn]
+negative:
+set movement to 1 on self;
+
+=== skill/Instant Tilted
+#? {} | Always Active | {} | {} | c.mods !== undefined, true
+[Always Active]
+instant Tilted;
+
+=== skill/Tilted Pause
+#? {} | Clash Win | {} | {statuses:{Tilted:3}} | t.statuses.Tilted, 0, t.next.Tilted, 3
+[Clash Win]
+pause Tilted on target;
+
+=== skill/Singleton
+#? {mode:'negative'} | On Clash, Clash Win, On Clash | {} | {} | c.said.length, 1, c.flag('singletonUsed'), 1
+# singletonUsed lo borra scripts/boi.js cuando se recupera Light.
+[On Clash]
+negative:
+set flag "singleton" on item to 1;
+require hasFlag "singletonUsed" item == 1 then message "(self.name): esta skill es Singleton y ya la uso. No puede repetirla hasta recuperar Light." on self;
+
+[Clash Win]
+negative:
+set flag "singletonUsed" on item to 1;
+
+[Clash Lose]
+negative:
+set flag "singletonUsed" on item to 1;
+
+=== skill/Singleton - Dice Power Up
+#? {n:2} | On Clash Start | {} | {} | POWER(c.bag), '2,2,2' | {itemFlags:{singleton:1}}
+#? {n:2} | On Clash Start | {} | {} | POWER(c.bag), '0,0,0', MAX(c.bag), '0,0,0', POWER(c.clash.bonuses.defender), '0,0,0'
+[On Clash Start]
+require hasFlag "singleton" item == 1 then power up attack N and power up defense N;
+
+=== skill/Singleton - Dice Max Up
+#? {n:2} | On Clash Start | {} | {} | MAX(c.bag), '2,2,2' | {itemFlags:{singleton:1}}
+#? {n:2} | On Clash Start | {} | {} | POWER(c.bag), '0,0,0', MAX(c.bag), '0,0,0', POWER(c.clash.bonuses.defender), '0,0,0'
+[On Clash Start]
+require hasFlag "singleton" item == 1 then dice max up attack N and dice max up defense N;
+
+=== skill/Singleton - Enemy Power Down
+#? {n:2} | On Clash Start | {} | {} | POWER(c.clash.bonuses.defender), '-2,-2,-2' | {itemFlags:{singleton:1}}
+#? {n:2} | On Clash Start | {} | {} | POWER(c.bag), '0,0,0', MAX(c.bag), '0,0,0', POWER(c.clash.bonuses.defender), '0,0,0'
+[On Clash Start]
+require hasFlag "singleton" item == 1 then power down attack N on target and power down defense N on target;
+
+=== skill/Singleton - Enemy Max Down
+#? {n:2} | On Clash Start | {} | {} | MAX(c.clash.bonuses.defender), '-2,-2,-2' | {itemFlags:{singleton:1}}
+#? {n:2} | On Clash Start | {} | {} | POWER(c.bag), '0,0,0', MAX(c.bag), '0,0,0', POWER(c.clash.bonuses.defender), '0,0,0'
+[On Clash Start]
+require hasFlag "singleton" item == 1 then dice max down attack N on target and dice max down defense N on target;
+
+=== skill/Singleton - Binding Chains
+#? {} | Clash Win | {} | {} | c.flag('bindingChains', t), 4 | {itemFlags:{singleton:1},combat:{round:3}}
+# La ronda + 1 en que se aplico; scripts/boi.js baja el proximo dado del objetivo.
+[Clash Win with Attack]
+require hasFlag "singleton" item == 1 then set flag "bindingChains" on target to (round + 1);
+
+=== skill/Singleton - Will Of The Prescript
+#? {} | Clash Win | {} | {} | c.flag('nextSkillDiscount', s), 1 | {itemFlags:{singleton:1},clashStance:'block'}
+#? {} | Clash Win, Clash Win | {} | {} | c.flag('nextSkillDiscount', s), 2 | {itemFlags:{singleton:1},clashStance:'block'}
+# scripts/boi.js devuelve ese Light al usar la proxima skill.
+[On Combat Start]
+set flag "prescriptUses" on item to 0;
+
+[Clash Win with Defense]
+require hasFlag "singleton" item == 1 and hasFlag "prescriptUses" item == 0 then set flag "prescriptUses" on item to 0;
+require hasFlag "singleton" item == 1 then increase flag "prescriptUses" on item by 1;
+require hasFlag "singleton" item == 1 then set flag "nextSkillDiscount" on self to (min(item.flag.prescriptUses, 2));
+
+=== skill/Unlock I-II-III
+#? {} | On Use, On Use | {light:1} | {} | c.flag('unlockLevel'), 2 | {itemFlags:{singleton:1}}
+[On Combat Start]
+set flag "unlockLevel" on item to 0;
+
+[On Use]
+require hasFlag "unlockLevel" item == 0 then set flag "unlockLevel" on item to 0;
+require hasFlag "singleton" item == 1 and (item.flag.unlockLevel) >= 1 then regen light (min(item.flag.unlockLevel, item.lightCost)) on self;
+require hasFlag "singleton" item == 1 and (item.flag.unlockLevel) < 3 then increase flag "unlockLevel" on item by 1;
+
+=== skill/Unlocked - Castigation
+#? {} | On Clash Start | {flags:{bladeUnlockAt:4,uniqueSkills:4}} | {} | POWER(c.clash.bonuses.defender), '-12,-12,-12', MAX(c.bag), '-6,-6,-6'
+#? {} | On Clash Start | {} | {} | MAX(c.bag), '0,0,0'
+[On Clash Start]
+require hasFlag "bladeUnlockAt" self == 1 and hasFlag "uniqueSkills" self == 1 and (self.flag.uniqueSkills) >= (self.flag.bladeUnlockAt) then power down attack 12 on target and power down defense 12 on target and dice max down attack 6 on self and dice max down defense 6 on self;
+
+=== skill/Unlocked - Decapitation
+#? {} | Clash Win | {flags:{bladeUnlockAt:4,uniqueSkills:4}} | {} | t.next.Feeble, 3, s.next.Disarm, 3
+[Clash Win with CHOICE]
+require hasFlag "bladeUnlockAt" self == 1 and hasFlag "uniqueSkills" self == 1 and (self.flag.uniqueSkills) >= (self.flag.bladeUnlockAt) then inflict 3 Feeble next round on target and inflict 3 Disarm next round on target and gain 3 Feeble next round on self and gain 3 Disarm next round on self;
+
+=== skill/Unlocked - Eradication
+#? {} | Clash Win | {flags:{bladeUnlockAt:4,uniqueSkills:4}} | {} | t.next.Bind, 6, s.next.Paralysis, 3
+[Clash Win with CHOICE]
+require hasFlag "bladeUnlockAt" self == 1 and hasFlag "uniqueSkills" self == 1 and (self.flag.uniqueSkills) >= (self.flag.bladeUnlockAt) then inflict 6 Bind next round on target and inflict 3 Paralysis next round on target and gain 6 Bind next round on self and gain 3 Paralysis next round on self;
+
+=== skill/Unlocked - Purification
+#? {} | Clash Win | {flags:{bladeUnlockAt:4,uniqueSkills:4}} | {} | t.statuses.Burn, 6, s.statuses.Frostbite, 6
+[Clash Win with CHOICE]
+require hasFlag "bladeUnlockAt" self == 1 and hasFlag "uniqueSkills" self == 1 and (self.flag.uniqueSkills) >= (self.flag.bladeUnlockAt) then inflict 6 Burn on target and inflict 6 Frostbite on target and gain 6 Burn on self and gain 6 Frostbite on self;
+
+=== skill/Unlocked - Obliteration
+#? {} | Clash Win | {flags:{bladeUnlockAt:4,uniqueSkills:4}} | {} | t.next.Rupture, 12, s.next.Tremor, 6
+[Clash Win with CHOICE]
+require hasFlag "bladeUnlockAt" self == 1 and hasFlag "uniqueSkills" self == 1 and (self.flag.uniqueSkills) >= (self.flag.bladeUnlockAt) then inflict 12 Rupture next round on target and inflict 6 Tremor next round on target and gain 12 Rupture next round on self and gain 6 Tremor next round on self;
+
+=== skill/Unlocked - Coagulation
+#? {} | Clash Win | {flags:{bladeUnlockAt:4,uniqueSkills:4}} | {} | t.statuses.Bleed, 12, s.statuses.Bleed, 12
+#? {} | Clash Win | {} | {} | t.statuses.Bleed, undefined
+[Clash Win with CHOICE]
+require hasFlag "bladeUnlockAt" self == 1 and hasFlag "uniqueSkills" self == 1 and (self.flag.uniqueSkills) >= (self.flag.bladeUnlockAt) then inflict 12 Bleed on target and gain 12 Bleed on self;
+
+=== skill/Vengeance Only
+#? {mode:'negative'} | On Clash | {} | {} | c.said.length, 1
+#? {mode:'negative'} | On Clash | {} | {statuses:{"Vengeance's Mark":1}} | c.said.length, 0
+[On Clash]
+negative:
+require (target.status."Vengeance's Mark") == 0 then message "(self.name): esta skill solo se puede usar contra quien tiene Vengeance's Mark." on self;
+
+=== skill/Engraved Hatred
+#? {} | Clash Lose | {} | {statuses:{"Vengeance's Mark":1}} | c.flag('engravedHatred', s), 1
+# scripts/boi.js da el Poise cuando se aplica el dano del clash.
+[Clash Lose]
+require (target.status."Vengeance's Mark") >= 1 then set flag "engravedHatred" on self to 1;
+
+=== skill/Chains Of Loyalty
+#? {n:2} | Clash Win | {} | {statuses:{"Vengeance's Mark":1}} | s.binds.Give.Strength, 2, s.binds.Give.Endurance, 2, s.binds.Give.nextRound, 1
+[Clash RESULT with CHOICE]
+require (target.status."Vengeance's Mark") >= 1 then proc Give on self with (N) as Strength, (N) as Endurance, (1) as nextRound;
+
+=== skill/Multifold Retribution
+#? {n:2} | Clash Win | {} | {statuses:{"Vengeance's Mark":1}} | s.binds.Give.Stagger_Protection, 4
+#? {n:2} | Clash Win | {} | {} | s.binds, undefined
+[Clash RESULT with CHOICE]
+require (target.status."Vengeance's Mark") >= 1 then proc Give on self with (2*N) as Protection, (2*N) as Stagger_Protection, (1) as nextRound;
+
+=== skill/Flowering Buds
+#? {n:2} | Clash Win | {} | {} | s.binds.Give.Protection, 4 | {die:5}
+#? {n:2} | Clash Win | {} | {} | s.binds.Give.Stagger_Protection, 4 | {die:6}
+[Clash RESULT with CHOICE]
+roll 1d10 as random;
+require (random) <= 5 then proc Give on self with (2*N) as Protection, (1) as nextRound;
+require (random) >= 6 then proc Give on self with (2*N) as Stagger_Protection, (1) as nextRound;
+
+=== skill/Burning Hatred
+#? {} | Clash Win | {} | {statuses:{"Vengeance's Mark":1,Burn:6}} | t.procs[0], 'Burn', t.next.Burn, 3, t.statuses.Burn, 0
+# El proc ya la activa y la parte a la mitad; la pausa evita que vuelva a activarse este round.
+[Clash RESULT with CHOICE]
+require (target.status."Vengeance's Mark") >= 1 and (target.status.Burn) >= 4 then proc Burn on target and pause Burn on target;
+
+=== skill/Cold Revenge
+#? {} | Clash Win | {} | {statuses:{"Vengeance's Mark":1,Frostbite:3}} | t.statuses.Frostbite, 3
+# El proc ya la activa y la parte a la mitad; la pausa evita que vuelva a activarse este round.
+[Clash RESULT with CHOICE]
+require (target.status."Vengeance's Mark") >= 1 and (target.status.Frostbite) >= 4 then proc Frostbite on target and pause Frostbite on target;
+
+=== skill/Electric Justice
+#? {} | On Use | {} | {statuses:{"Vengeance's Mark":1}} | s.procs[0], 'Electric Justice'
+# scripts/boi.js busca el estado mas alto del objetivo.
+[On Use]
+require (target.status."Vengeance's Mark") >= 1 then proc "Electric Justice" on self;
+
+=== skill/Freelancer Assignment(Modded)
+#? {n:2} | Clash Win | {} | {} | t.next.Rupture, 4 | {die:7}
+#? {n:2,mode:'negative'} | Clash Win | {} | {} | s.next.Shock, 2 | {die:3}
+[Clash RESULT with CHOICE]
+positive:
+roll 1d10 as random;
+require (random) >= 1 and (random) <= 2 then inflict (2*N) Bleed next round on target;
+require (random) >= 3 and (random) <= 4 then inflict (N) Shock next round on target;
+require (random) >= 5 and (random) <= 7 then inflict (2*N) Rupture next round on target;
+require (random) >= 8 and (random) <= 10 then inflict (N) Tremor next round on target;
+negative:
+roll 1d10 as random;
+require (random) >= 1 and (random) <= 2 then gain (2*N) Bleed next round on self;
+require (random) >= 3 and (random) <= 4 then gain (N) Shock next round on self;
+require (random) >= 5 and (random) <= 7 then gain (2*N) Rupture next round on self;
+require (random) >= 8 and (random) <= 10 then gain (N) Tremor next round on self;
+
+=== skill/Gain Blade's Art
+#? {n:2} | On Use | {} | {} | s.statuses["Blade's Art"], 2
+#? {n:2,mode:'negative'} | On Use | {statuses:{"Blade's Art":3}} | {} | s.statuses["Blade's Art"], 1
+#? {n:2,mode:'negative'} | On Use | {statuses:{"Blade's Art":1}} | {} | s.statuses["Blade's Art"], 1, c.said.length, 1
+[On Use]
+positive:
+gain N "Blade's Art" on self;
+negative:
+require (self.status."Blade's Art") < N then message "(self.name): no tiene N Blade's Art para usar esta skill." on self;
+require (self.status."Blade's Art") >= N then lose N "Blade's Art" on self;
+
+=== skill/Blade's Art - Damage Up
+#? {n:2} | On Use, Clash Win | {statuses:{"Blade's Art":3}} | {} | v(t,'hp'), 46, v(t,'st'), 26, s.statuses["Blade's Art"], 1
+#? {n:2} | On Use, Clash Win | {statuses:{"Blade's Art":1}} | {} | v(t,'hp'), 50
+[On Use]
+set flag "bladePaid" on item to 0;
+spend N "Blade's Art" to set flag "bladePaid" on item to 1;
+
+[Clash Win]
+require (item.flag.bladePaid) == 1 then deal (2*N) hp and st damage after resistances to target;
+
+=== skill/Mang (望)
+#? {n:2} | On Clash | {} | {} | s.statuses.Mang, 2
+# Lo que hace cada stack (dado, dano y SP) lo resuelve scripts/boi.js.
+[On Clash]
+gain N Mang on self;
+
+=== skill/Pre-Mang (望)
+#? {n:2} | Clash Lose | {} | {} | c.flag('mangNext', s), 2
+# scripts/boi.js da el Mang cuando termina esta skill.
+[Clash Win]
+set flag "mangNext" on self to N;
+
+[Clash Lose]
+set flag "mangNext" on self to N;
+
+=== skill/Mang - Conditional
+#? {n:2} | On Clash | {} | {} | s.statuses.Mang, 2
+#? {n:2} | On Clash | {sp:19} | {} | s.statuses.Mang, undefined
+[On Clash]
+require (self.sp%) >= 100 then gain N Mang on self;
+
+=== skill/Mang - Shin Bonus
+#? {n:2} | On Clash | {statuses:{Shin:1}} | {} | s.statuses.Mang, 2
+[On Clash]
+require (self.status.Shin) >= 1 then gain N Mang on self;
+
+=== skill/Pre-Mang - Conditional
+#? {n:2} | On Clash Start, Clash Win | {} | {} | c.flag('mangNext', s), 2
+#? {n:2} | On Clash Start, Clash Win | {sp:3} | {} | c.flag('mangNext', s), undefined
+# scripts/boi.js da el Mang cuando termina esta skill.
+[On Clash Start]
+set flag "mangReady" on item to 0;
+require (self.sp%) >= 100 then set flag "mangReady" on item to 1;
+
+[Clash Win]
+require (item.flag.mangReady) == 1 then set flag "mangNext" on self to N;
+
+[Clash Lose]
+require (item.flag.mangReady) == 1 then set flag "mangNext" on self to N;
+
+=== skill/Pre-Mang - Shin Bonus
+#? {n:2} | On Clash Start, Clash Win | {statuses:{Shin:1}} | {} | c.flag('mangNext', s), 2
+# scripts/boi.js da el Mang cuando termina esta skill.
+[On Clash Start]
+set flag "mangReady" on item to 0;
+require (self.status.Shin) >= 1 then set flag "mangReady" on item to 1;
+
+[Clash Win]
+require (item.flag.mangReady) == 1 then set flag "mangNext" on self to N;
+
+[Clash Lose]
+require (item.flag.mangReady) == 1 then set flag "mangNext" on self to N;
+
+=== skill/Mang - Bonus Power
+#? {n:2} | On Clash Start | {statuses:{Mang:2}} | {} | POWER(c.bag), '2,2,2'
+[On Clash Start]
+require (self.status.Mang) >= N then power up attack N and power up defense N;
+
+=== skill/Mang - Bonus Max
+#? {n:2} | On Clash Start | {statuses:{Mang:1}} | {} | MAX(c.bag), '0,0,0'
+[On Clash Start]
+require (self.status.Mang) >= N then dice max up attack N and dice max up defense N;
+
+=== augment/Half-Assed
+#? {mode:'negative'} | On Equip | {} | {} | c.flag('shinHalf', s), 1
+#? {mode:'negative'} | On Equip, On Unequip | {} | {} | c.flag('shinHalf', s), undefined
+# Lo leen shin.ee y scripts/boi.js.
+[On Equip]
+negative:
+set flag "shinCareless" on self to 1;
+set flag "shinHalf" on self to 1;
+
+[On Combat Start]
+negative:
+set flag "shinCareless" on self to 1;
+set flag "shinHalf" on self to 1;
+
+[On Unequip]
+negative:
+clear flag "shinCareless" on self;
+clear flag "shinHalf" on self;
+
+=== augment/Careless
+#? {mode:'negative'} | On Equip | {} | {} | c.flag('shinCareless', s), 1
+#? {mode:'negative'} | On Equip, On Unequip | {} | {} | c.flag('shinCareless', s), undefined
+# Lo leen shin.ee y scripts/boi.js.
+[On Equip]
+negative:
+set flag "shinCareless" on self to 1;
+
+[On Combat Start]
+negative:
+set flag "shinCareless" on self to 1;
+
+[On Unequip]
+negative:
+clear flag "shinCareless" on self;
+
+=== augment/Vulnerable
+#? {mode:'negative'} | On Equip | {} | {} | c.flag('shinNoGuard', s), 1
+#? {mode:'negative'} | On Equip, On Unequip | {} | {} | c.flag('shinNoGuard', s), undefined
+# Lo leen shin.ee y scripts/boi.js.
+[On Equip]
+negative:
+set flag "shinNoGuard" on self to 1;
+
+[On Combat Start]
+negative:
+set flag "shinNoGuard" on self to 1;
+
+[On Unequip]
+negative:
+clear flag "shinNoGuard" on self;
+
+=== augment/Draining Memories
+#? {mode:'negative'} | End of Round | {statuses:{Shin:2}} | {} | v(s,'sp'), 10
+# Lo leen shin.ee y scripts/boi.js.
+[On Equip]
+negative:
+set flag "shinNoRegen" on self to 1;
+
+[On Combat Start]
+negative:
+set flag "shinNoRegen" on self to 1;
+
+[On Unequip]
+negative:
+clear flag "shinNoRegen" on self;
+
+[End of Round]
+negative:
+require (self.status.Shin) >= 1 then deal (5 * self.status.Shin) sp damage after resistances to self;
+
+=== augment/A Certain Future
+#? {} | Always Active | {statuses:{Shin:2}} | {} | c.mods.speed, 6, c.mods.squaresMaxMisc, 6
+#? {} | Always Active | {} | {} | c.mods.speed ?? 0, 0
+# Lo leen shin.ee y scripts/boi.js.
+[On Equip]
+set flag "shinNoGuard" on self to 1;
+
+[On Combat Start]
+set flag "shinNoGuard" on self to 1;
+
+[On Unequip]
+clear flag "shinNoGuard" on self;
+
+[Always Active]
+require (self.status.Shin) >= 1 then gain (3 * self.status.Shin) speed and gain (3 * self.status.Shin) movement;
+
+=== augment/A Bloody Past
+#? {} | Before Dealing Damage | {statuses:{Shin:2}} | {} | c.damage.amount, 12 | {damage:{amount:10,pool:'hp',fromAttack:true}}
+# Lo leen shin.ee y scripts/boi.js.
+[On Equip]
+set flag "shinNoGuard" on self to 1;
+
+[On Combat Start]
+set flag "shinNoGuard" on self to 1;
+
+[On Unequip]
+clear flag "shinNoGuard" on self;
+
+[Before Dealing HP Attack Damage]
+require (self.status.Shin) >= 1 then increase damage by (self.status.Shin) before resistances;
+
+[Before Dealing ST Attack Damage]
+require (self.status.Shin) >= 1 then increase damage by (self.status.Shin) before resistances;
+
+=== augment/A Specific Present
+#? {choice:'attack'} | On Clash Start | {statuses:{Shin:2}} | {} | POWER(c.bag), '2,0,0'
+# Lo leen shin.ee y scripts/boi.js.
+[On Equip]
+set flag "shinNoGuard" on self to 1;
+
+[On Combat Start]
+set flag "shinNoGuard" on self to 1;
+
+[On Unequip]
+clear flag "shinNoGuard" on self;
+
+[On Clash Start with CHOICE]
+require (self.status.Shin) >= 1 then power up CHOICE (self.status.Shin);
+
+=== augment/Passionate Heart
+#? {} | On Dialog Answer frostbiteHeart | {} | {} | c.flag('shinType'), 2
+# Guarda el tipo elegido; scripts/boi.js da y saca el Shin.
+[On Equip]
+create dialog "Passionate Heart: Type":
+  burnHeart as "Burn",
+  frostbiteHeart as "Frostbite"
+  to self;
+
+[On Dialog Answer burnHeart]
+set flag "shinType" on item to 1;
+
+[On Dialog Answer frostbiteHeart]
+set flag "shinType" on item to 2;
+
+=== augment/Shaken Heart
+#? {} | On Dialog Answer ruptureHeart | {} | {} | c.flag('shinType'), 1
+# Guarda el tipo elegido; scripts/boi.js da y saca el Shin.
+[On Equip]
+create dialog "Shaken Heart: Type":
+  ruptureHeart as "Rupture",
+  tremorHeart as "Tremor"
+  to self;
+
+[On Dialog Answer ruptureHeart]
+set flag "shinType" on item to 1;
+
+[On Dialog Answer tremorHeart]
+set flag "shinType" on item to 2;
+
+=== augment/Gentle Breeze
+#? {n:2} | On Clash Start | {statuses:{Shin:1}} | {} | POWER(c.bag), '2,0,0'
+#? {n:2} | On Clash Start | {} | {} | POWER(c.bag), '0,0,0'
+[On Clash Start with Attack]
+require (self.status.Shin) >= 1 then power up attack N;
+
+=== augment/Gentle Flow
+#? {n:2} | On Clash Start | {statuses:{Shin:1}} | {} | MAX(c.bag), '2,0,0'
+[On Clash Start with Attack]
+require (self.status.Shin) >= 1 then dice max up attack N;
+
+=== augment/Relaxed Body
+#? {n:2} | On Clash Start | {statuses:{Shin:1}} | {} | POWER(c.bag), '0,2,2' | {clashStance:'block'}
+[On Clash Start with Defense]
+require (self.status.Shin) >= 1 then power up defense N;
+
+=== augment/Relaxed Step
+#? {n:2} | On Clash Start | {statuses:{Shin:1}} | {} | MAX(c.bag), '0,2,2' | {clashStance:'evade'}
+[On Clash Start with Defense]
+require (self.status.Shin) >= 1 then dice max up defense N;
+
+=== augment/Mending Heart
+#? {n:3} | End of Round | {hp:10,statuses:{Shin:1}} | {} | v(s,'hp'), 13
+[End of Round]
+require (self.status.Shin) >= 1 then heal N hp damage on self;
+
+=== augment/Breathing Deep
+#? {n:3} | End of Round | {st:10,statuses:{Shin:1}} | {} | v(s,'st'), 13
+[End of Round]
+require (self.status.Shin) >= 1 then heal N st damage on self;
+
+=== augment/Longing Past
+#? {n:3} | End of Round | {sp:10} | {} | v(s,'sp'), 10
+#? {n:3} | End of Round | {sp:10,statuses:{Shin:1}} | {} | v(s,'sp'), 13
+[End of Round]
+require (self.status.Shin) >= 1 then heal N sp damage on self;
+
+=== augment/Hopeful Future
+#? {n:2} | End of Round | {light:1,statuses:{Shin:1}} | {} | v(s,'light'), 3
+[End of Round]
+require (self.status.Shin) >= 1 then regen light N on self;
+
+=== augment/Tranquil Strike
+#? {} | Before Dealing Damage | {hp:24,statuses:{Shin:1}} | {} | c.damage.amount, 12 | {damage:{amount:10,pool:'hp',fromAttack:true}}
+[Before Dealing HP Attack Damage]
+require (self.status.Shin) >= 1 then increase damage by (min((100 - self.hp%) //f 25, 3)) before resistances;
+
+=== augment/Tranquil Breath
+#? {} | Before Dealing Damage | {hp:1,statuses:{Shin:1}} | {} | c.damage.amount, 13 | {damage:{amount:10,pool:'st',fromAttack:true}}
+[Before Dealing ST Attack Damage]
+require (self.status.Shin) >= 1 then increase damage by (min((100 - self.hp%) //f 25, 3)) before resistances;
+
+=== augment/Tranquil Mind
+#? {} | Clash Win | {hp:24,statuses:{Shin:1}} | {} | v(t,'sp'), 18
+[Clash Win with Attack]
+require (self.status.Shin) >= 1 then deal (min((100 - self.hp%) //f 25, 3)) sp damage after resistances to target;

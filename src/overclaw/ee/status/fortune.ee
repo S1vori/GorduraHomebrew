@@ -1,0 +1,6 @@
+[On Action]
+advantage;
+lose 1 Fortune;
+
+[End of Round]
+lose all Fortune;

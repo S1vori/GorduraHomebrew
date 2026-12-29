@@ -1,0 +1,13 @@
+{
+ "boi/estados/blades-art": "systems/projectmoonttrpg/assets/icons/limbus_assets/Ally%20Unit/Superthermogenesis.webp",
+ "boi/estados/immobilized": "systems/projectmoonttrpg/assets/icons/limbus_assets/Panic/Compulsion%20(Low%20Morale).webp",
+ "boi/estados/mang": "systems/projectmoonttrpg/assets/icons/limbus_assets/Misc%20ID%20EGO%20Specific/Man%20in%20Scabbard.webp",
+ "boi/estados/shin": "systems/projectmoonttrpg/assets/icons/limbus_assets/Basic%20Effects/Shin%20(%E5%BF%83).webp",
+ "boi/estados/stunned": "systems/projectmoonttrpg/assets/icons/limbus_assets/Panic/AaCePbBc.webp",
+ "boi/estados/tilted": "systems/projectmoonttrpg/assets/icons/limbus_assets/Basic%20Effects/Tremor/Tremor%20Sync.webp",
+ "boi/estados/vengeances-mark": "systems/projectmoonttrpg/assets/icons/limbus_assets/Basic%20Effects/Factions/Middle/The%20Middle_s%20Vendetta%20Mark.webp",
+ "maxo/estados/partial-distortion": "systems/projectmoonttrpg/assets/icons/Statuses/Remembrance%20Feeble.webp",
+ "maxo/estados/partial-manifestation": "systems/projectmoonttrpg/assets/icons/limbus_assets/Misc%20ID%20EGO%20Specific/Volatile%20Passion.webp",
+ "overclaw/estados/ammo": "systems/projectmoonttrpg/assets/icons/limbus_assets/Basic%20Effects/Ammo/Ammo.webp",
+ "overclaw/estados/lodge": "systems/projectmoonttrpg/assets/icons/limbus_assets/Basic%20Effects/Bleed/Nails.webp"
+}

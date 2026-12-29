@@ -1,0 +1,2930 @@
+[
+ {
+  "uid": "transportation/bicycle",
+  "name": "Bicycle",
+  "folder": [
+   "Transportation"
+  ],
+  "type": "tool",
+  "description": "<p>T1 Seats: 1<br>gains 1 tier &amp; 1 seat for every 250k Ahn spent</p><p><strong>Costo</strong></p><p>T1: 750k ahn<br>T2: 1000k ahn<br>TN: 750k + 250*N Ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "transportation/motorcycle",
+  "name": "Motorcycle",
+  "folder": [
+   "Transportation"
+  ],
+  "type": "tool",
+  "description": "<p>Seats:1</p><p><strong>Costo</strong></p><p>4,000k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "transportation/car",
+  "name": "Car",
+  "folder": [
+   "Transportation"
+  ],
+  "type": "tool",
+  "description": "<p>Seats:4</p><p><strong>Costo</strong></p><p>20,000k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "transportation/boat",
+  "name": "Boat",
+  "folder": [
+   "Transportation"
+  ],
+  "type": "tool",
+  "description": "<p>Seats:4</p><p><strong>Costo</strong></p><p>20,000k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "transportation/van",
+  "name": "Van",
+  "folder": [
+   "Transportation"
+  ],
+  "type": "tool",
+  "description": "<p>Seats:6</p><p><strong>Costo</strong></p><p>40,000k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "transportation/truck",
+  "name": "Truck",
+  "folder": [
+   "Transportation"
+  ],
+  "type": "tool",
+  "description": "<p>Seats:2</p><p><strong>Costo</strong></p><p>50,000k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "accessories/backpack",
+  "name": "Backpack",
+  "folder": [
+   "Accessories"
+  ],
+  "type": "tool",
+  "description": "<p>A bag with twin shoulder straps meant to be carried on the back.</p><p><strong>Efecto</strong></p><p>Increase the regular Tool Slots of the character by X. <br>This item is considered Compact.</p><p><strong>Costo</strong></p><p>250k ahn per tool slot<br>(max 4)</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "accessories/bandolierst1t2",
+  "name": "Bandoliers T1 / T2",
+  "folder": [
+   "Accessories"
+  ],
+  "type": "tool",
+  "description": "<p>A belt with loops and pockets for cartridges and canisters.</p><p><strong>Efecto</strong></p><p>T1 : Allows the user to carry 2 Grenades in the same Tool slot as this item.</p><p>T2 : Allows the user to carry 3 Grenades in the same Tool slot as this item. Grenades can be thrown in your turn with a Universal Reaction instead of an Action.</p><p>This item is considered Stock.</p><p><strong>Costo</strong></p><p>T1 : 600k ahn<br>T2 : 2500k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "accessories/hempensatchelt1t2",
+  "name": "Hempen Satchel T1 / T2",
+  "folder": [
+   "Accessories"
+  ],
+  "type": "tool",
+  "description": "<p>A satchel with multiple pockets</p><p><strong>Efecto</strong></p><p>T1 : Allows the user to carry 2 Lodge Tools in the same Tool slot as this item.</p><p>T2 : Allows the user to carry 3 Lodge Tools in the same Tool slot as this item. Grenades can be thrown in your turn with a Universal Reaction instead of an Action.</p><p>This item is considered Stock.</p><p><strong>Costo</strong></p><p>T1 : 600k ahn<br>T2 : 2500k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "accessories/commlink",
+  "name": "Commlink™",
+  "folder": [
+   "Accessories"
+  ],
+  "type": "tool",
+  "description": "<p>A small device that enables long distance audio and video communication.</p><p><strong>Efecto</strong></p><p>Allows for a character to communicate with another that also has a Commlink™. This item is considered Compact.</p><p><strong>Costo</strong></p><p>500k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "accessories/networkeddevice",
+  "name": "Networked Device",
+  "folder": [
+   "Accessories"
+  ],
+  "type": "tool",
+  "description": "<p>An encyclopedic device that assists with fast lookup and recall of open-access information.</p><p><strong>Efecto</strong></p><p>Allows the user to automatically succeed on Prudence rolls related to recalling knowledge. This is limited to information that is readily available, and cannot be used for recollection of anything that is kept totally secret from the wider public.</p><p>This item is considered Narrative.</p><p><strong>Costo</strong></p><p>1000k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "accessories/rebreather",
+  "name": "Rebreather",
+  "folder": [
+   "Accessories"
+  ],
+  "type": "tool",
+  "description": "<p>A breathing apparatus that cycles unused oxygen for longer periods of sustained underwater activity.</p><p><strong>Efecto</strong></p><p>Allows the user to breathe while in water and other non-corrosive liquids for an indefinite amount of time. The user does not have to make any Challenge Rolls for sustained periods of time without breathing while using a Rebreather.</p><p>This item is considered Narrative.</p><p><strong>Costo</strong></p><p>1000k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "accessories/heavydutybootst1t2",
+  "name": "Heavy Duty Boots T1/T2",
+  "folder": [
+   "Accessories"
+  ],
+  "type": "tool",
+  "description": "<p>T1: Tough leather utility boots, flexible for all terrains <br>T2: Military grade combat boots with thick soles.</p><p><strong>Efecto</strong></p><p>T1: Reduces all instances of Hazard [[/status Bleed]] to 1 per infliction. While equipped, gives -2 SQR to movement.</p><p>T2: Nullifies all instances of Hazard [[/status Bleed]]. <br>While equipped, gives -1 SQR to movement.</p><p><strong>Costo</strong></p><p>T1 : 500k ahn<br>T2 : 1500k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "accessories/magcarrier",
+  "name": "Mag Carrier",
+  "folder": [
+   "Accessories"
+  ],
+  "type": "tool",
+  "description": "<p>Designed to hold your bullets better than your pockets.</p><p><strong>Efecto</strong></p><p>T1 : Allows the user to carry 15 Bullets in the same Tool slot as this item.</p><p>T2 : Allows the user to carry 25 Bullets in the same Tool slot as this item.</p><p>This item is considered Stock.</p><p><strong>Costo</strong></p><p>T1 : 500k ahn<br>T2 : 1500k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "accessories/dimensionalbag",
+  "name": "Dimensional Bag",
+  "folder": [
+   "Accessories"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>You can store X amount of weapons/tools in the bag. <br>Once on your turn, you may sheathe a weapon/tool and change it for another in the bag for free.</p><p><strong>Costo</strong></p><p>2000k ahn per slot</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "accessories/brutalistsexpense",
+  "name": "Brutalist’s Expense",
+  "folder": [
+   "Accessories"
+  ],
+  "type": "tool",
+  "description": "<p>A set of needles and tubes attached to a small box that leads to another tube &amp; needle.</p><p><strong>Efecto</strong></p><p>As an Action, roll a d8+2. <br>Apply that result of [[/status Bleed]] to yourself and heal one ally 1 SQR away from you that same amount.<br>Can only be used in combat. Reusable.</p><p><strong>Costo</strong></p><p>400k ahn</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "accessories/nightvisiongoggles",
+  "name": "Night-Vision Goggles",
+  "folder": [
+   "Accessories"
+  ],
+  "type": "tool",
+  "description": "<p>A robust piece of equipment that is placed on the head, over the eyes.</p><p><strong>Efecto</strong></p><p>Grants the user enhanced vision in dark spaces.</p><p>This item is considered Narrative.</p><p><strong>Costo</strong></p><p>500k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "accessories/eagleeyecontacts",
+  "name": "Eagle-Eye Contacts",
+  "folder": [
+   "Accessories"
+  ],
+  "type": "tool",
+  "description": "<p>Contact lenses that sharpen image definition.</p><p><strong>Efecto</strong></p><p>Allows the user to see at further distances at clearer definition, effectively double that of normal vision range.</p><p>This item is considered Narrative.</p><p><strong>Costo</strong></p><p>500k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "accessories/lifesensedetector",
+  "name": "Lifesense Detector",
+  "folder": [
+   "Accessories"
+  ],
+  "type": "tool",
+  "description": "<p>A device that tracks heat signals. Somewhat inaccurate on location.</p><p><strong>Efecto</strong></p><p>Allows the user to, as a free action, faintly feel any lifeform within 8 SQR of them. They will only know the number, not where they are or what they are.</p><p>This item is considered Narrative.</p><p><strong>Costo</strong></p><p>1000k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "accessories/pitchperfectvoicemodulator",
+  "name": "Pitch-Perfect Voice Modulator",
+  "folder": [
+   "Accessories"
+  ],
+  "type": "tool",
+  "description": "<p>A small device finely tuned for processing audio/vocals.</p><p><strong>Efecto</strong></p><p>Allows the user to mimic the voice of anyone they have heard speak, provided they know the language already.</p><p>This item is considered Narrative.</p><p><strong>Costo</strong></p><p>1000k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "accessories/pheromonalsensor",
+  "name": "Pheromonal Sensor",
+  "folder": [
+   "Accessories"
+  ],
+  "type": "tool",
+  "description": "<p>A sensor that detects slight chemical changes in the air.</p><p><strong>Efecto</strong></p><p>Allows the user to get an estimated impression of what the Target is experiencing emotionally.</p><p>This item is considered Narrative.</p><p><strong>Costo</strong></p><p>500k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "accessories/tremorsensor",
+  "name": "Tremor Sensor",
+  "folder": [
+   "Accessories"
+  ],
+  "type": "tool",
+  "description": "<p>A set of small pressure feedback sensors.</p><p><strong>Efecto</strong></p><p>Allows the user to, as a free action, faintly feel movement within 8 SQR of them. They will know the number of sources and from where this movement is originating.</p><p>This item is considered Narrative.</p><p><strong>Costo</strong></p><p>1000k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "accessories/hiddencompartment",
+  "name": "Hidden Compartment",
+  "folder": [
+   "Accessories"
+  ],
+  "type": "tool",
+  "description": "<p>A compartment that keeps its contents well hidden.</p><p><strong>Efecto</strong></p><p>Allows the user to hide X items in a secret compartment somewhere on their gear/body. The items within cannot be discovered unless they are actively being searched for, and any actions to find these items suffer a -5 difficulty.</p><p>This item is considered Narrative.</p><p><strong>Costo</strong></p><p>250k ahn per item slot</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "accessories/memoryrecorder",
+  "name": "Memory Recorder",
+  "folder": [
+   "Accessories"
+  ],
+  "type": "tool",
+  "description": "<p>An interface that captures and preserves the bearer’s memories.</p><p><strong>Efecto</strong></p><p>Allows the character to remember everything they experience, limits subject only to their own interpretation of the item. Any action which predominantly concerns memory is an automatic success.</p><p><strong>Costo</strong></p><p>500k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "accessories/xenhancement",
+  "name": "[X] Enhancement",
+  "folder": [
+   "Accessories"
+  ],
+  "type": "tool",
+  "description": "<p>A suite of enhancements that give the user an edge in the fields of their choice.</p><p><strong>Efecto</strong></p><p>You may only have one of these Enhancements equipped at the same time, but may purchase multiple variations. At GM's discretion, the user may change their equipped Enhancement. <br>[X] and [Y] are Stats chosen upon acquisition/creation.<br>When equipped, all [Y] checks are rolled with a -2.<br>On Use, [X] checks are rolled with Advantage.<br>Reusable.</p><p>This item is considered Compact.</p><p><strong>Costo</strong></p><p>1500k ahn</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "accessories/equipmentlicense",
+  "name": "Equipment License",
+  "folder": [
+   "Accessories"
+  ],
+  "type": "tool",
+  "description": "<p>A license to carry or utilize equipment in situations where it would otherwise be impermissible.</p><p><strong>Efecto</strong></p><p>Being licensed with a piece of equipment ensures that the bearer will be allowed to (at minimum) carry it in any place which respects the Head's laws.</p><p>The type of equipment is designated on purchase. This item is considered Compact.</p><p><strong>Costo</strong></p><p>250k per license</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "accessories/perceptionblockingmask",
+  "name": "Perception Blocking Mask",
+  "folder": [
+   "Accessories"
+  ],
+  "type": "tool",
+  "description": "<p>An unorthodox implement that confers greater anonymity.</p><p><strong>Efecto</strong></p><p>Remembering anything about the wearer requires a Prudence check, even when normally one would not be required. Initially, these checks are made at Disadvantage. <br>After an amount of time elapsed determined by the GM, such checks are no longer possible.</p><p>This item is considered Narrative.</p><p><strong>Costo</strong></p><p>2000k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "accessories/multimeter",
+  "name": "Multimeter",
+  "folder": [
+   "Accessories"
+  ],
+  "type": "tool",
+  "description": "<p>An attachment meant to measure resistance, power and voltage of a current.</p><p><strong>Efecto</strong></p><p>Provides the Character with a tracker for their Current [[/status Charge]] Stack, [[/status Charge]] Spent and [[/status Overcharge]] Stack.</p><p>This item is considered Narrative.</p><p><strong>Costo</strong></p><p>25k Ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "accessories/thermometer",
+  "name": "Thermometer",
+  "folder": [
+   "Accessories"
+  ],
+  "type": "tool",
+  "description": "<p>A stick-and-use gauge that measures temperature.</p><p><strong>Efecto</strong></p><p>Provides the Charater with a tracker for their Current [[/status Burn]] and [[/status Frostbite]] Stack.</p><p>This item is considered Narrative.</p><p><strong>Costo</strong></p><p>10k Ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "accessories/dialysismachine",
+  "name": "Dialysis Machine",
+  "folder": [
+   "Accessories"
+  ],
+  "type": "tool",
+  "description": "<p>A medical machine that extracts blood from the user, displaying various information, and separating plasma and white blood cells.</p><p><strong>Efecto</strong></p><p>Provides the Character with a tracker for their Current [[/status Bleed]], [[/status Healing Efficiency]] and [[/status Healing Inefficiency]] stacks.<br>If this item is broken, the Character may gain 1 [[/status Bleed]] every turn.</p><p>This item is considered Narrative.</p><p><strong>Costo</strong></p><p>100k Ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "utilities/lockpickingkit",
+  "name": "Lockpicking Kit",
+  "folder": [
+   "Utilities"
+  ],
+  "type": "tool",
+  "description": "<p>A collection of oddly shaped pins.</p><p><strong>Efecto</strong></p><p>Gives advantage to a Prudence check when trying to pick a mechanical lock. <br>On a Partial Success, you fail to open the door but may attempt again.<br>On a Failure, you jam the lock. You cannot make more attempts, and the door cannot be unlocked normally.<br>This item is considered Narrative.</p><p><strong>Costo</strong></p><p>250k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "utilities/rope",
+  "name": "Rope",
+  "folder": [
+   "Utilities"
+  ],
+  "type": "tool",
+  "description": "<p>A durable cord made of twisted synthetic fiber.</p><p><strong>Efecto</strong></p><p>50 feet worth of rope. A staggered character can be restrained. If a character is restrained using this, they are considered Grappled versus a Fortitude penalty of -2.<br>This item is considered Narrative.</p><p><strong>Costo</strong></p><p>100k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "utilities/grenadelauncher",
+  "name": "Grenade Launcher",
+  "folder": [
+   "Utilities"
+  ],
+  "type": "tool",
+  "description": "<p>It’s a grenade launcher.</p><p><strong>Efecto</strong></p><p>When held, this allows for the use of Grenades with a range of 15 squares, without additional requirements for holding the Grenade.<br>This item requires two hands to use.</p><p><strong>Costo</strong></p><p>1000k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "utilities/portableram",
+  "name": "Portable Ram",
+  "folder": [
+   "Utilities"
+  ],
+  "type": "tool",
+  "description": "<p>A big, bulky device. It’s basic in design, practically a pillar with a grip.</p><p><strong>Efecto</strong></p><p>Gives a +3 to Fortitude checks when trying to take down a barricade, wall or door. <br>This item requires two hands to use.</p><p><strong>Costo</strong></p><p>350k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "utilities/flashlight",
+  "name": "Flashlight",
+  "folder": [
+   "Utilities"
+  ],
+  "type": "tool",
+  "description": "<p>A handheld device that shines a bright ray of light.</p><p><strong>Efecto</strong></p><p>Grants the user vision in dark spaces.<br>This item is considered Narrative.</p><p><strong>Costo</strong></p><p>50k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "utilities/caltrops",
+  "name": "Caltrops",
+  "folder": [
+   "Utilities"
+  ],
+  "type": "tool",
+  "description": "<p>An area denial weapon made up of two or more sharp spines arranged  such that one of them always points upward from a stable base.</p><p><strong>Efecto</strong></p><p>On use, you can mark 9 squares with a Broken Glass Hazard that stays until someone uses an Action to remove the Caltrops from the squares adjacent to them.<br>The Hazard can’t be deployed further than 3 squares from you. If this item is removed by an enemy, it is considered unrecoverable unless later salvaged.<br>This item is considered Stock.</p><p><strong>Costo</strong></p><p>150k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "utilities/grapplinghook",
+  "name": "Grappling Hook",
+  "folder": [
+   "Utilities"
+  ],
+  "type": "tool",
+  "description": "<p>A sturdy hook, with enough rope to toss it freely.</p><p><strong>Efecto</strong></p><p>This hook can be thrown with an Action to a spot within a range of 10 SQRs, presuming the spot is reasonable to throw the hook to. If retracted in the same Action, you can move along a straight path towards the point designated. This procs Opportunity Attacks as normal if passing through applicable range.</p><p>If the rope is not immediately retracted, it can be retracted with a free action during the user’s turns, either bringing the user to the designated point, or bringing the hook back to the user.</p><p><strong>Costo</strong></p><p>1000k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "utilities/falsedocuments",
+  "name": "False Documents",
+  "folder": [
+   "Utilities"
+  ],
+  "type": "tool",
+  "description": "<p>Simple fake stationery. Whether it's some permission, a license, or a completely new identity.</p><p><strong>Efecto</strong></p><p>You can obtain a false identity with the necessary papers to pretend to be someone else. Once this documentation is done, it cannot be altered. Upon buying False documents, create a Copy of your BioSheet and fill it in with the False Document information. <br>This item is considered Compact.</p><p><strong>Costo</strong></p><p>1000k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "utilities/interfacingkit",
+  "name": "Interfacing Kit",
+  "folder": [
+   "Utilities"
+  ],
+  "type": "tool",
+  "description": "<p>A set of tools and devices necessary for manipulating the inner workings of machines.</p><p><strong>Efecto</strong></p><p>Allows the users to interface with technology, send it commands, or control it. For trivially secured devices, this requires no check. For more carefully secured devices or complicated operations, a Prudence check must be made.</p><p>On a Success, interfacing is successful. On a Partial Success, progress has been made, reducing the difficulty of the subsequent attempt by 1. The time it takes to make each interfacing check, the difficulty based on security and complexity of the alterations, and the consequences of check Failure are determined by the GM.<br>This item is considered Narrative.</p><p><strong>Costo</strong></p><p>1000k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "utilities/deployablewallt1t2",
+  "name": "Deployable Wall T1 / T2",
+  "folder": [
+   "Utilities"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>As an Action, choose an unoccupied space in a SQR up to your Throwing range and place a Wall Token there.</p><p>Wall Tokens can't be moved through by anyone, count for the purposes of gaining half cover against ranged attacks, count as walls for the purposes of Force Damage.</p><p>These Wall Tokens have fixed HP/ST, with normal resistances to all damage types. If either HP or ST is depleted, the Deployable Wall is destroyed. This item can be recovered at the end of combat if undestroyed.</p><p>T1: 20 HP/ST<br>T2: 40 HP/ST</p><p><strong>Costo</strong></p><p>T1: 500k ahn<br>T2: 1000k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "utilities/bloodsampler",
+  "name": "Blood Sampler",
+  "folder": [
+   "Utilities"
+  ],
+  "type": "tool",
+  "description": "<p>A device that can collect and store samples of blood.</p><p><strong>Efecto</strong></p><p>Allows the user to take blood from a willing or incapacitated person. The user can also take blood from a non-willing, conscious person, but only at discretion.</p><p>After a period of time, the Blood Sampler will return any public records of the person the blood is linked to.<br>This item is considered Narrative.</p><p><strong>Costo</strong></p><p>250k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "utilities/codecracker",
+  "name": "Code Cracker",
+  "folder": [
+   "Utilities"
+  ],
+  "type": "tool",
+  "description": "<p>A device that can record and store a limited number of biological code patterns.</p><p><strong>Efecto</strong></p><p>Allows the user to record biometric information that can be used for locks, such as retinal scans or fingerprints.</p><p>When using information stored in a Code Cracker to unlock a biometric lock, no Challenge Roll needs to be made to interface with it.<br>This item is considered Narrative.</p><p><strong>Costo</strong></p><p>500k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "utilities/repairkit",
+  "name": "Repair Kit",
+  "folder": [
+   "Utilities"
+  ],
+  "type": "tool",
+  "description": "<p>A kit of everything one could need to repair simple and mechanical components, along with a limited amount of spare parts.</p><p><strong>Efecto</strong></p><p>Allows the user to forgo any Challenge Rolls needed to repair simple devices and other objects.</p><p>Gives Advantage on any Challenge Rolls the user makes to repair more complicated devices and objects. In cases where it would be fitting, the user can forgo the need for spare parts to repair objects.<br>This item is considered Narrative.</p><p><strong>Costo</strong></p><p>1000k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "utilities/spycamera",
+  "name": "Spy Camera",
+  "folder": [
+   "Utilities"
+  ],
+  "type": "tool",
+  "description": "<p>A small camera that can be set up in hidden areas to record.</p><p><strong>Efecto</strong></p><p>The user can deploy a Spy Camera in any place a handheld object would fit. It records anything that it can see from the place it is deployed, and the recording can be viewed back after it is retrieved.</p><p>Spy Cameras require a full success on an Insight Challenge Roll to be found, and this roll can only be made under reasonable circumstances, such as if a character being recorded suspects as much. Spy Cameras are destroyed by any damage. If destroyed, all recordings made by the Spy Camera are irreversibly lost, but the Spy Camera itself can be salvaged.<br>This item is considered Narrative.</p><p><strong>Costo</strong></p><p>750k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "utilities/themagickedbeeper",
+  "name": "The Magicked Beeper",
+  "folder": [
+   "Utilities"
+  ],
+  "type": "tool",
+  "description": "<p>A device communicating prescripts via encrypted beeps and bleeps.</p><p><strong>Efecto</strong></p><p>Tool that reveals the next step of your current objective, provided that step is not already clear. Cannot solve deliberately made puzzles, but can guide you when you are lost or stuck. 3 uses a day.</p><p>This item is considered narrative and reusable.</p><p><strong>Costo</strong></p><p>300k Ahn</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "utilities/paperslip",
+  "name": "Paper Slip",
+  "folder": [
+   "Utilities"
+  ],
+  "type": "tool",
+  "description": "<p>A prescript as we know it, handed out by paper.</p><p><strong>Efecto</strong></p><p>Tool that reveals the next overarching objective, provided that objective is not already clear. 1 use a day.</p><p>This item is considered narrative and reusable.</p><p><strong>Costo</strong></p><p>75k Ahn</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "medkits/medkitstier1",
+  "name": "Medkits - Tier 1",
+  "folder": [
+   "Medkits"
+  ],
+  "type": "tool",
+  "description": "<p>An assortment of medical supplies.</p><p><strong>Efecto</strong></p><p>On Use, heal HP mid-combat by rolling: 4d6+[Prudence Modifier *3]</p><p>On Use during a Short Rest, you can instead choose to heal a fixed amount: 24+[Prudence Modifier *3]</p><p><strong>Costo</strong></p><p>Consumable:<br>T1 : 500k ahn<br>Reusable:<br>T1 : 1500k ahn</p><p>This item can be purchased as either 3-use Consumable or Reusable. This item is Unique.</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "medkits/medkitstier2",
+  "name": "Medkits - Tier 2",
+  "folder": [
+   "Medkits"
+  ],
+  "type": "tool",
+  "description": "<p>An assortment of medical supplies.</p><p><strong>Efecto</strong></p><p>On Use, heal HP mid-combat by rolling: 8d6+[Prudence Modifier*3]</p><p>On Use during a Short Rest, you can instead choose to heal 48+[Prudence Modifier*3]</p><p><strong>Costo</strong></p><p>Consumable:<br>T2 : 1250k ahn<br>Reusable:<br>T2 : 3750k ahn</p><p>This item can be purchased as either 3-use Consumable or Reusable. This item is Unique.</p>",
+  "rank": 2,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "medkits/medkitstier3",
+  "name": "Medkits - Tier 3",
+  "folder": [
+   "Medkits"
+  ],
+  "type": "tool",
+  "description": "<p>An assortment of medical supplies.</p><p><strong>Efecto</strong></p><p>On Use, heal HP mid-combat by rolling: 12d6+[Prudence Modifier*3]</p><p>On Use during a Short Rest, you can instead choose to heal: 72+[Prudence Modifier*3]</p><p><strong>Costo</strong></p><p>Consumable:<br>T3 : 2000k ahn<br>Reusable:<br>T3 : 6000k ahn</p><p>This item can be purchased as either 3-use Consumable or Reusable. This item is Unique.</p>",
+  "rank": 3,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "medkits/medkitstier4",
+  "name": "Medkits - Tier 4",
+  "folder": [
+   "Medkits"
+  ],
+  "type": "tool",
+  "description": "<p>An assortment of medical supplies.</p><p><strong>Efecto</strong></p><p>On Use, heal HP mid-combat by rolling: 16d6+[Prudence Modifier*3]</p><p>On Use during a Short Rest, you can instead choose to heal 96+[Prudence Modifier*3]</p><p><strong>Costo</strong></p><p>Consumable:<br>T4: 4000k ahn<br>Reusable:<br>T4: 12000k ahn</p><p>This item can be purchased as either 3-use Consumable or Reusable. This item is Unique.</p>",
+  "rank": 4,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "medkits/medkitstier5",
+  "name": "Medkits - Tier 5",
+  "folder": [
+   "Medkits"
+  ],
+  "type": "tool",
+  "description": "<p>An assortment of medical supplies.</p><p><strong>Efecto</strong></p><p>On Use, heal HP mid-combat by rolling: 20d6+[Prudence Modifier*3]</p><p>On Use during a Short Rest, you instead can choose to heal 120+[Prudence Modifier*3]</p><p><strong>Costo</strong></p><p>Consumable:<br>T5: 7000k ahn<br>Reusable:<br>T5: 21000k ahn</p><p>This item can be purchased as either 3-use Consumable or Reusable. This item is Unique.</p>",
+  "rank": 5,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "enkephalin/enkephalintier1",
+  "name": "Enkephalin - Tier 1",
+  "folder": [
+   "Enkephalin"
+  ],
+  "type": "tool",
+  "description": "<p>A syringe laced with opiates, intended to dull the pain.</p><p><strong>Efecto</strong></p><p>On Use, heal ST: 2d6+[Charm Modifier]</p><p><strong>Costo</strong></p><p>Consumable:T1 : 350k ahn<br>Reusable:T1 : 1050k ahn</p><p>This item can be purchased as either 3-use Consumable or Reusable. This item is Unique.</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "enkephalin/enkephalintier2",
+  "name": "Enkephalin - Tier 2",
+  "folder": [
+   "Enkephalin"
+  ],
+  "type": "tool",
+  "description": "<p>A syringe laced with opiates, intended to dull the pain.</p><p><strong>Efecto</strong></p><p>On Use, heal ST: 4d6+[Charm Modifier]</p><p><strong>Costo</strong></p><p>Consumable:T2 : 875k ahn<br>Reusable:T2 : 2625k ahn</p><p>This item can be purchased as either 3-use Consumable or Reusable. This item is Unique.</p>",
+  "rank": 2,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "enkephalin/enkephalintier3",
+  "name": "Enkephalin - Tier 3",
+  "folder": [
+   "Enkephalin"
+  ],
+  "type": "tool",
+  "description": "<p>A syringe laced with opiates, intended to dull the pain.</p><p><strong>Efecto</strong></p><p>On Use, heal ST: 6d6+[Charm Modifier]</p><p><strong>Costo</strong></p><p>Consumable:T3 : 1400k ahn<br>Reusable:T3 : 4200k ahn</p><p>This item can be purchased as either 3-use Consumable or Reusable. This item is Unique.</p>",
+  "rank": 3,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "enkephalin/enkephalintier4",
+  "name": "Enkephalin - Tier 4",
+  "folder": [
+   "Enkephalin"
+  ],
+  "type": "tool",
+  "description": "<p>A syringe laced with opiates, intended to dull the pain.</p><p><strong>Efecto</strong></p><p>On Use, heal ST: 8d6+[Charm Modifier]</p><p><strong>Costo</strong></p><p>Consumable:T4: 3000k ahn<br>Reusable:T4: 9000k ahn</p><p>This item can be purchased as either 3-use Consumable or Reusable. This item is Unique.</p>",
+  "rank": 4,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "enkephalin/enkephalintier5",
+  "name": "Enkephalin - Tier 5",
+  "folder": [
+   "Enkephalin"
+  ],
+  "type": "tool",
+  "description": "<p>A syringe laced with opiates, intended to dull the pain.</p><p><strong>Efecto</strong></p><p>On Use, heal ST: 10d6+[Charm Modifier]</p><p><strong>Costo</strong></p><p>Consumable:T5: 5000k ahn<br>Reusable:T5: 15000k ahn</p><p>This item can be purchased as either 3-use Consumable or Reusable. This item is Unique.</p>",
+  "rank": 5,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "battery/batterytier1",
+  "name": "Battery - Tier 1",
+  "folder": [
+   "Battery"
+  ],
+  "type": "tool",
+  "description": "<p>Small batteries that can be connected to weapons, augments and outfits for a quick upstart.</p><p><strong>Efecto</strong></p><p>On Use: Gain 4 [[/status Charge]].</p><p><strong>Costo</strong></p><p>250k ahn</p><p>This item is Reusable &amp; Unique.</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "battery/batterytier2",
+  "name": "Battery - Tier 2",
+  "folder": [
+   "Battery"
+  ],
+  "type": "tool",
+  "description": "<p>Small batteries that can be connected to weapons, augments and outfits for a quick upstart.</p><p><strong>Efecto</strong></p><p>On Use: Gain 8 [[/status Charge]].</p><p><strong>Costo</strong></p><p>500k ahn</p><p>This item is Reusable &amp; Unique.</p>",
+  "rank": 2,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "battery/batterytier3",
+  "name": "Battery - Tier 3",
+  "folder": [
+   "Battery"
+  ],
+  "type": "tool",
+  "description": "<p>Small batteries that can be connected to weapons, augments and outfits for a quick upstart.</p><p><strong>Efecto</strong></p><p>On Use: Gain 12 [[/status Charge]].</p><p><strong>Costo</strong></p><p>1000k ahn</p><p>This item is Reusable &amp; Unique.</p>",
+  "rank": 3,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "battery/batterytier4",
+  "name": "Battery - Tier 4",
+  "folder": [
+   "Battery"
+  ],
+  "type": "tool",
+  "description": "<p>Small batteries that can be connected to weapons, augments and outfits for a quick upstart.</p><p><strong>Efecto</strong></p><p>On Use: Gain 16 [[/status Charge]].</p><p><strong>Costo</strong></p><p>2000k ahn</p><p>This item is Reusable &amp; Unique.</p>",
+  "rank": 4,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "battery/batterytier5",
+  "name": "Battery - Tier 5",
+  "folder": [
+   "Battery"
+  ],
+  "type": "tool",
+  "description": "<p>Small batteries that can be connected to weapons, augments and outfits for a quick upstart.</p><p><strong>Efecto</strong></p><p>On Use: Gain 20 [[/status Charge]].</p><p><strong>Costo</strong></p><p>4000k ahn</p><p>This item is Reusable &amp; Unique.</p>",
+  "rank": 5,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "truthserumvial/truthserumvialtier1",
+  "name": "Truth Serum Vial - Tier 1",
+  "folder": [
+   "Truth Serum Vial"
+  ],
+  "type": "tool",
+  "description": "<p>A little vial with a white, tasteless liquid.</p><p><strong>Efecto</strong></p><p>Any person that drinks or ingests this through any medium must do a Prudence Check. The modifier for this check depends on the tier of the vial, equal to - [Tier * 2]</p><p>On Failure, they will answer truthfully and to the fullest extent of their capacity through the remaining conversation, unaware of it.</p><p>On a Partial Success, they will answer just as truthfully.</p><p>On a Success, they are unaffected and realize they’ve been fed the Serum.</p><p><strong>Costo</strong></p><p>3500k ahn</p><p>This item is considered Narrative.</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "truthserumvial/truthserumvialtier2",
+  "name": "Truth Serum Vial - Tier 2",
+  "folder": [
+   "Truth Serum Vial"
+  ],
+  "type": "tool",
+  "description": "<p>A little vial with a white, tasteless liquid.</p><p><strong>Costo</strong></p><p>5000k ahn</p><p>This item is considered Narrative.</p>",
+  "rank": 2,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "truthserumvial/truthserumvialtier3",
+  "name": "Truth Serum Vial - Tier 3",
+  "folder": [
+   "Truth Serum Vial"
+  ],
+  "type": "tool",
+  "description": "<p>A little vial with a white, tasteless liquid.</p><p><strong>Costo</strong></p><p>6500k ahn</p><p>This item is considered Narrative.</p>",
+  "rank": 3,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "growthphial/growthphialtier1",
+  "name": "Growth Phial - Tier 1",
+  "folder": [
+   "Growth Phial"
+  ],
+  "type": "tool",
+  "description": "<p>An odd container with a sharp-tasting liquid.</p><p><strong>Efecto</strong></p><p>Any entity that consumes this item has their token size increased to 2x2 towards any direction off of their base token location.</p><p>Any other character occupying this space is pushed to the closest free square. This counts as Forced Movement.</p><p>If the map size around you does not allow sufficient space to do this, this will not have any effect.</p><p>This effect lasts for a duration depending on the tier of the phial.<br>T1: 2 Rounds<br>T2: 4 Rounds<br>T3: 8 Rounds</p><p><strong>Costo</strong></p><p>1000k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "growthphial/growthphialtier2",
+  "name": "Growth Phial - Tier 2",
+  "folder": [
+   "Growth Phial"
+  ],
+  "type": "tool",
+  "description": "<p>An odd container with a sharp-tasting liquid.</p><p><strong>Costo</strong></p><p>2000k ahn</p>",
+  "rank": 2,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "growthphial/growthphialtier3",
+  "name": "Growth Phial - Tier 3",
+  "folder": [
+   "Growth Phial"
+  ],
+  "type": "tool",
+  "description": "<p>An odd container with a sharp-tasting liquid.</p><p><strong>Costo</strong></p><p>4000k ahn</p>",
+  "rank": 3,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "sleepingdrug/sleepingdrugtier1",
+  "name": "Sleeping Drug - Tier 1",
+  "folder": [
+   "Sleeping Drug"
+  ],
+  "type": "tool",
+  "description": "<p>Medicine in different forms of your choice. Pills, syrup, powder, etc.</p><p><strong>Efecto</strong></p><p>Any person that drinks or ingests this through any medium must do a Temperance Check. The modifier for this check depends on the tier of the drug, equal to - [(Tier * 2) -2]</p><p>On a Failure, they become unable to move, although they can still do minimal movements such as moving their lips or blinking.</p><p>On a Partial Success, they gain 3 [[/status Bind]].</p><p>The duration for Failure and Partial Success also depends on the tier of the drug.<br>T1: Failure: 5 minutes;   Partial: 2 Rounds<br>T2: Failure: 15 minutes; Partial: 4 Rounds<br>T3: Failure: 30 minutes; Partial: 10 Rounds</p><p><strong>Costo</strong></p><p>1000k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "sleepingdrug/sleepingdrugtier2",
+  "name": "Sleeping Drug - Tier 2",
+  "folder": [
+   "Sleeping Drug"
+  ],
+  "type": "tool",
+  "description": "<p>Medicine in different forms of your choice. Pills, syrup, powder, etc.</p><p><strong>Costo</strong></p><p>2000k ahn</p>",
+  "rank": 2,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "sleepingdrug/sleepingdrugtier3",
+  "name": "Sleeping Drug - Tier 3",
+  "folder": [
+   "Sleeping Drug"
+  ],
+  "type": "tool",
+  "description": "<p>Medicine in different forms of your choice. Pills, syrup, powder, etc.</p><p><strong>Costo</strong></p><p>4000k ahn</p>",
+  "rank": 3,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "other/ration",
+  "name": "Ration",
+  "folder": [
+   "Other"
+  ],
+  "type": "tool",
+  "description": "<p>Non-perishable food.</p><p><strong>Efecto</strong></p><p>Can only be used outside of combat. <br>You may hold up to 2 Rations in a single Tool Slot.<br>Roll 2d4+2. Heal that much HP<br>When used during a short rest instead restore a flat 10 HP</p><p><strong>Costo</strong></p><p>50k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "other/strengthpop",
+  "name": "Strength-Pop!",
+  "folder": [
+   "Other"
+  ],
+  "type": "tool",
+  "description": "<p>A snap and drink soda can with a red color and cherry taste.</p><p><strong>Efecto</strong></p><p>Upon consumption, your next Fortitude Challenge Roll will be done with a +2. <br>You may hold up to 3 soda cans in a single Tool Slot.</p><p>This item is considered Narrative.</p><p><strong>Costo</strong></p><p>350k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "other/smartspop",
+  "name": "Smarts-Pop!",
+  "folder": [
+   "Other"
+  ],
+  "type": "tool",
+  "description": "<p>A snap and drink soda can with a yellow color and banana taste.</p><p><strong>Efecto</strong></p><p>Upon consumption, your next Prudence Challenge Roll will be done with a +2.<br>You may hold up to 3 soda cans in a single Tool Slot.</p><p>This item is considered Narrative.</p><p><strong>Costo</strong></p><p>350k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "other/quickpop",
+  "name": "Quick-Pop!",
+  "folder": [
+   "Other"
+  ],
+  "type": "tool",
+  "description": "<p>A snap and drink soda can with a cyan color and blueberry taste.</p><p><strong>Efecto</strong></p><p>Upon consumption, your next Justice Challenge Roll will be done with a +2.<br>You may hold up to 3 soda cans in a single Tool Slot.</p><p>This item is considered Narrative.</p><p><strong>Costo</strong></p><p>350k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "other/lovepop",
+  "name": "Love-Pop!",
+  "folder": [
+   "Other"
+  ],
+  "type": "tool",
+  "description": "<p>A snap and drink soda can with a pink color and pomegranate taste.</p><p><strong>Efecto</strong></p><p>Upon consumption, your next Charm Challenge Roll will be done with a +2.<br>You may hold up to 3 soda cans in a single Tool Slot.</p><p>This item is considered Narrative.</p><p><strong>Costo</strong></p><p>350k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "other/sightpop",
+  "name": "Sight-Pop!",
+  "folder": [
+   "Other"
+  ],
+  "type": "tool",
+  "description": "<p>A snap and drink soda can with an orange color and orange taste.</p><p><strong>Efecto</strong></p><p>Upon consumption, your next Insight Challenge Roll will be done with a +2.<br>You may hold up to 3 soda cans in a single Tool Slot.</p><p>This item is considered Narrative.</p><p><strong>Costo</strong></p><p>350k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "other/restraintpop",
+  "name": "Restraint-Pop!",
+  "folder": [
+   "Other"
+  ],
+  "type": "tool",
+  "description": "<p>A snap and drink soda can with a purple color and avocado taste.</p><p><strong>Efecto</strong></p><p>Upon consumption, your next Temperance Challenge Roll will be done with a +2.<br>You may hold up to 3 soda cans in a single Tool Slot.</p><p>This item is considered Narrative.</p><p><strong>Costo</strong></p><p>350k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "other/packofcigarettes",
+  "name": "Pack of Cigarettes",
+  "folder": [
+   "Other"
+  ],
+  "type": "tool",
+  "description": "<p>A generic brand of cigarettes.</p><p><strong>Efecto</strong></p><p>On use, gain 1 [[/status Smoke]] and regain 1 SP. A lighter is required for use. 12 Uses.</p><p>You may only gain the effect of Cigarettes out of combat to a maximum of 5 [[/status Smoke]] and 5 SP.</p><p><strong>Costo</strong></p><p>200k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "miscellaneous/firecrackers",
+  "name": "Firecrackers",
+  "folder": [
+   "Miscellaneous"
+  ],
+  "type": "tool",
+  "description": "<p>A bundle of fun. Very loud and very distracting.</p><p><strong>Efecto</strong></p><p>Consumable, requires a Lighter to use. 10 Uses.</p><p><strong>Costo</strong></p><p>25k ahn</p>",
+  "rank": 1,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "miscellaneous/rubberduck",
+  "name": "Rubber Duck",
+  "folder": [
+   "Miscellaneous"
+  ],
+  "type": "tool",
+  "description": "<p>It squeaks when squished or pressed.</p><p><strong>Efecto</strong></p><p>Nothing ...Why would you buy this?</p><p><strong>Costo</strong></p><p>15k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "miscellaneous/lighter",
+  "name": "Lighter",
+  "folder": [
+   "Miscellaneous"
+  ],
+  "type": "tool",
+  "description": "<p>A small handheld flame.</p><p><strong>Efecto</strong></p><p>You can set small fires with this, as well as light up firecrackers or cigarettes.</p><p><strong>Costo</strong></p><p>5k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "miscellaneous/everclean",
+  "name": "Ever-Clean",
+  "folder": [
+   "Miscellaneous"
+  ],
+  "type": "tool",
+  "description": "<p>A small, simple Pin that you can attach to your clothing. The style and look of the pin is up to the player’s choice.</p><p><strong>Efecto</strong></p><p>You can put this pin on any Outfit or set of clothes of your choice. Whenever that piece of clothing or Outfit gets dirtied, it will automatically cleanse itself; any spot or speck of dirt dissolving as if it never was there initially.</p><p>This pin can be freely removed and put onto another piece of clothing as a free action, but it will only start applying its effect 1 hour after placement.</p><p><strong>Costo</strong></p><p>200k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "miscellaneous/secretinkmarker",
+  "name": "Secret Ink Marker",
+  "folder": [
+   "Miscellaneous"
+  ],
+  "type": "tool",
+  "description": "<p>A normal looking thick marker of the buyer’s color preference.</p><p><strong>Efecto</strong></p><p>Upon using this Marker, it will seemingly appear to not be doing anything.</p><p>The ink in the color chosen when buying the Marker will only show up momentarily, when heated up, be it by putting it near fire or otherwise.</p><p><strong>Costo</strong></p><p>150k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "miscellaneous/deployablejukebox",
+  "name": "Deployable Jukebox",
+  "folder": [
+   "Miscellaneous"
+  ],
+  "type": "tool",
+  "description": "<p>A small jukebox, able to record, store, and play any music or audio you have access to or have previously recorded.</p><p><strong>Efecto</strong></p><p>You may place this jukebox down as a free action.</p><p>You can use an Action to record audio or play audio from the jukebox. It is a free action to end the Jukebox's action.</p><p><strong>Costo</strong></p><p>350k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "bullets/standard",
+  "name": "Standard",
+  "folder": [
+   "Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p><strong>Efecto</strong></p><p>This is a standard bullet without additional effects. Compact.</p><p><strong>Costo</strong></p><p>20k (100k for 5)</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 20000
+ },
+ {
+  "uid": "bullets/tracer",
+  "name": "Tracer",
+  "folder": [
+   "Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win: <br>Mark the Target (Mark type declared On Use)<br>This can apply Marks without the applicable Augment effects, and counts as a single separate source of Mark (per user, not per bullet).</p><p><strong>Costo</strong></p><p>200k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 200000
+ },
+ {
+  "uid": "bullets/quake",
+  "name": "Quake",
+  "folder": [
+   "Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win: <br>Inflict 5 [[/status Tremor]] next Round</p><p><strong>Costo</strong></p><p>250k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 250000
+ },
+ {
+  "uid": "bullets/precision",
+  "name": "Precision",
+  "folder": [
+   "Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win: <br>[Instant] Gain 2 [[/status Critical]]</p><p><strong>Costo</strong></p><p>250k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 250000
+ },
+ {
+  "uid": "bullets/corrosive",
+  "name": "Corrosive",
+  "folder": [
+   "Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win: <br>[Instant] Inflict 1 [[/status Devastation]]<br>Inflict 4 [[/status Rupture]] next Round</p><p><strong>Costo</strong></p><p>250k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 250000
+ },
+ {
+  "uid": "bullets/tranquilizer",
+  "name": "Tranquilizer",
+  "folder": [
+   "Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win: <br>Inflict 4 [[/status Bind]] next Round</p><p><strong>Costo</strong></p><p>250k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 250000
+ },
+ {
+  "uid": "bullets/glass",
+  "name": "Glass",
+  "folder": [
+   "Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win: <br>Inflict 5 [[/status Bleed]]</p><p><strong>Costo</strong></p><p>300k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 300000
+ },
+ {
+  "uid": "bullets/flame",
+  "name": "Flame",
+  "folder": [
+   "Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win: <br>Inflict 5 [[/status Burn]]</p><p><strong>Costo</strong></p><p>300k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 300000
+ },
+ {
+  "uid": "bullets/ap",
+  "name": "AP",
+  "folder": [
+   "Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p><strong>Efecto</strong></p><p>On Use: Ignore Cover bonuses of the Target<br>On Clash Win: <br>Inflict 4 [[/status Fragile]] next Round</p><p><strong>Costo</strong></p><p>350k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 350000
+ },
+ {
+  "uid": "bullets/impact",
+  "name": "Impact",
+  "folder": [
+   "Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win:<br>Push Target back 3 SQR, dealing 1d8 of Force DMG per unspent SQR.</p><p><strong>Costo</strong></p><p>350k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 350000
+ },
+ {
+  "uid": "bullets/shock",
+  "name": "Shock",
+  "folder": [
+   "Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win: <br>Inflict 2 [[/status Paralysis]] next Round<br>Inflict 1 [[/status Disarm]] next Round</p><p><strong>Costo</strong></p><p>350k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 350000
+ },
+ {
+  "uid": "bullets/destabilizing",
+  "name": "Destabilizing",
+  "folder": [
+   "Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win: <br>Inflict 3 [[/status Frostbite]]<br>Inflict 1 [[/status Feeble]] next Round</p><p><strong>Costo</strong></p><p>350k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 350000
+ },
+ {
+  "uid": "bullets/terror",
+  "name": "Terror",
+  "folder": [
+   "Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win: <br>[Instant] Inflict 2 [[/status Sinking]]<br>Inflict 3 [[/status Sinking]] next round</p><p><strong>Costo</strong></p><p>350k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 350000
+ },
+ {
+  "uid": "bullets/highvelocity",
+  "name": "High Velocity",
+  "folder": [
+   "Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p><strong>Efecto</strong></p><p>On Use: <br>Increase the Dice Power by 2. The weapon that used this ammo becomes unusable until the Character's next turn. This effect may stack with the \"Overheat\" skill effect, but the weapon becomes unusable for two of the Character's next turns.</p><p><strong>Costo</strong></p><p>350k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 350000
+ },
+ {
+  "uid": "ammoreloadedbullets/partypopper",
+  "name": "Party Popper",
+  "folder": [
+   "Ammo ReLoaded Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p>Tier 0</p><p><strong>Efecto</strong></p><p>On Use, roll a 1d2.</p><p>If result is 1, [[/status Ammo]] does nothing and instead confetti pops out<br>If result is 2, [[/status Ammo]] does damage and inflicts 2 [[/status Bleed]], [[/status Burn]], [[/status Frostbite]], [[/status Sinking]], [[/status Tremor]], [[/status Rupture]], [[/status Smoke]], and [[/status Ruin]].</p><p><strong>Costo</strong></p><p>5k Ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 5000
+ },
+ {
+  "uid": "ammoreloadedbullets/hollowpointrounds",
+  "name": "Hollow Point Rounds",
+  "folder": [
+   "Ammo ReLoaded Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p>Tier 1</p><p><strong>Efecto</strong></p><p>On Clash Win:<br>Deal +5/+10 HP Damage if Target is weak or Fatal<br>Deal -5/-10 HP Damage if Target is endured or Ineffective<br>ST Damage is cut in half REGARDLESS of Resistance</p><p><strong>Costo</strong></p><p>250K Ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 250000
+ },
+ {
+  "uid": "ammoreloadedbullets/hazardammo",
+  "name": "Hazard Ammo",
+  "folder": [
+   "Ammo ReLoaded Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p>Tier 1</p><p><strong>Efecto</strong></p><p>On Use:<br>When using this Round, create a Hazard in a 2x2 area.</p><p>The type of Hazard created is chosen at purchase.</p><p><strong>Costo</strong></p><p>250K Ahn [Any Workshop that sells Ammo]</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 250000
+ },
+ {
+  "uid": "ammoreloadedbullets/tracerrounds",
+  "name": "Tracer Rounds",
+  "folder": [
+   "Ammo ReLoaded Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p>Tier 1</p><p><strong>Efecto</strong></p><p>On Clash Win: <br>Mark the Target (Mark type declared On Use)<br>This can apply Marks without the applicable Augment effects OR Functional Part, and counts as a single separate source of Mark (per user, not per bullet).</p><p><strong>Costo</strong></p><p>250K Ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 250000
+ },
+ {
+  "uid": "ammoreloadedbullets/flameammo",
+  "name": "Flame Ammo",
+  "folder": [
+   "Ammo ReLoaded Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p>Tier 1</p><p><strong>Efecto</strong></p><p>On Clash Win:<br>Inflict 5 [[/status Burn]]<br>Inflict 3 Delayed [[/status Burn]]</p><p><strong>Costo</strong></p><p>300K Ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 300000
+ },
+ {
+  "uid": "ammoreloadedbullets/quakeammo",
+  "name": "Quake Ammo",
+  "folder": [
+   "Ammo ReLoaded Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p>Tier 1</p><p><strong>Efecto</strong></p><p>On Clash Win:<br>[Instant] Inflict 5 [[/status Tremor]]</p><p><strong>Costo</strong></p><p>250K Ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 250000
+ },
+ {
+  "uid": "ammoreloadedbullets/precisionammo",
+  "name": "Precision Ammo",
+  "folder": [
+   "Ammo ReLoaded Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p>Tier 1</p><p><strong>Efecto</strong></p><p>On Clash Win: <br>[Instant] Gain 2 [[/status Poise]]<br>[Instant] Gain 4 [[/status Critical]]</p><p><strong>Costo</strong></p><p>350K Ahn [Any Workshop that sells Ammo]</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 350000
+ },
+ {
+  "uid": "ammoreloadedbullets/boosterammo",
+  "name": "Booster Ammo",
+  "folder": [
+   "Ammo ReLoaded Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p>Tier 1</p><p><strong>Efecto</strong></p><p>[Ballistic Melee Weapon exclusive]<br>On Clash Win:<br>Gain 4 [[/status Haste]] Next Round</p><p><strong>Costo</strong></p><p>350K Ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 350000
+ },
+ {
+  "uid": "ammoreloadedbullets/propellantammo",
+  "name": "Propellant Ammo",
+  "folder": [
+   "Ammo ReLoaded Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p>Tier 1</p><p><strong>Efecto</strong></p><p>[[/status Ammo]] can be used in a Ranged Weapon, however it's range is considered Melee</p><p>On Clash Win:<br>Inflict 2 [[/status Burn]]<br>[Instant] Inflict 2 [[/status Tremor]]</p><p>[Special Interaction: When this Ammo is used to Tremor Burst, inflict Burn equal to half of Tremor Bursted. Afterwards, trigger Burn, then halve Burn as if it were Round End]</p><p><strong>Costo</strong></p><p>100K Ahn [Thumb Workshop]</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 100000
+ },
+ {
+  "uid": "ammoreloadedbullets/impactammo",
+  "name": "Impact Ammo",
+  "folder": [
+   "Ammo ReLoaded Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p>Tier 2</p><p><strong>Efecto</strong></p><p>On Clash Win:<br>Push Target back 4 SQRs, dealing 1d8 of Force DMG per unspent SQR.</p><p><strong>Costo</strong></p><p>400K Ahn  [Any Workshop that sells Ammo]</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 400000
+ },
+ {
+  "uid": "ammoreloadedbullets/corrosiveammo",
+  "name": "Corrosive Ammo",
+  "folder": [
+   "Ammo ReLoaded Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p>Tier 2</p><p><strong>Efecto</strong></p><p>On Clash Win:<br>[Instant] Inflict 4 [[/status Rupture]]<br>[Instant] Inflict 3 [[/status Devastation]]</p><p><strong>Costo</strong></p><p>450K Ahn [Any Workshop that sells Ammo]</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 450000
+ },
+ {
+  "uid": "ammoreloadedbullets/nightmareinductionammo",
+  "name": "Nightmare Induction Ammo",
+  "folder": [
+   "Ammo ReLoaded Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p>Tier 2</p><p><strong>Efecto</strong></p><p>On Clash Win<br>Inflict 6 [[/status Terror]]<br>If the Target didn't Clash with this [[/status Ammo]], trigger [[/status Terror]] as if they took an Action, then reduce by 1/2.</p><p><strong>Costo</strong></p><p>600K Ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 600000
+ },
+ {
+  "uid": "ammoreloadedbullets/tigermarkrounds",
+  "name": "Tiger Mark Rounds",
+  "folder": [
+   "Ammo ReLoaded Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p>Tier 2</p><p><strong>Efecto</strong></p><p>[Ballistic Melee Weapon exclusive]<br>On Clash Win:<br>Inflict 5 [[/status Burn]] <br>[Instant] Inflict 5 [[/status Tremor]]</p><p>[Special Interaction: When this Ammo is used to Tremor Burst, inflict Burn equal to half of Tremor Bursted. Afterwards, Trigger Burn, then halve Burn as if it were Round End]</p><p><strong>Costo</strong></p><p>500K Ahn [Thumb Workshop]</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 500000
+ },
+ {
+  "uid": "ammoreloadedbullets/shrapnelammo",
+  "name": "Shrapnel Ammo",
+  "folder": [
+   "Ammo ReLoaded Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p>Tier 2</p><p><strong>Efecto</strong></p><p>On Clash Win:<br>Inflict 3 [[/status Bleed]]<br>Inflict 4 Delayed [[/status Bleed]]</p><p><strong>Costo</strong></p><p>450K Ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 450000
+ },
+ {
+  "uid": "ammoreloadedbullets/viralloadammo",
+  "name": "Viral Load Ammo",
+  "folder": [
+   "Ammo ReLoaded Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p>Tier 2</p><p><strong>Efecto</strong></p><p>On Clash Win<br>Inflict 6 [[/status Poison]]</p><p><strong>Costo</strong></p><p>450K Ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 450000
+ },
+ {
+  "uid": "ammoreloadedbullets/cryoammo",
+  "name": "Cryo Ammo",
+  "folder": [
+   "Ammo ReLoaded Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p>Tier 3</p><p><strong>Efecto</strong></p><p>On Clash Win:<br>Inflict 4 [[/status Frostbite]]<br>[Instant] Inflict 1 [[/status Feeble]]<br>Inflict 1 [[/status Feeble]] next Round</p><p><strong>Costo</strong></p><p>700K Ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 700000
+ },
+ {
+  "uid": "ammoreloadedbullets/overloadedammo",
+  "name": "Overloaded Ammo",
+  "folder": [
+   "Ammo ReLoaded Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p>Tier 3</p><p><strong>Efecto</strong></p><p>On Use:<br>Increase Dice Power by +2<br>Decrease Enemy Dice Power by -1<br>Weapons that use this become unusable until the end of the next Round.<br>[If used with Overheat, extend this by +1 Round]</p><p><strong>Costo</strong></p><p>650K Ahn [Any Workshop that sells Ammo]</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 650000
+ },
+ {
+  "uid": "ammoreloadedbullets/staticdischargeammo",
+  "name": "Static Discharge Ammo",
+  "folder": [
+   "Ammo ReLoaded Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p>Tier 3</p><p><strong>Efecto</strong></p><p>On Clash Win<br>Inflict 5 [[/status Shock]]<br>If the Target didn't Clash with this [[/status Ammo]], trigger [[/status Shock]] as if they took an Action, then reduce by 1/2.</p><p><strong>Costo</strong></p><p>600K Ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 600000
+ },
+ {
+  "uid": "ammoreloadedbullets/mentaloverrideammo",
+  "name": "Mental Override Ammo",
+  "folder": [
+   "Ammo ReLoaded Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p>Tier 3</p><p><strong>Efecto</strong></p><p>On Clash Win<br>Inflict 5 [[/status Frenzy]]</p><p><strong>Costo</strong></p><p>600K Ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 600000
+ },
+ {
+  "uid": "ammoreloadedbullets/apround",
+  "name": "AP Round",
+  "folder": [
+   "Ammo ReLoaded Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p>Tier 3</p><p><strong>Efecto</strong></p><p>On Use: Ignore Cover Bonus of Target, and destroys Cover<br>On Clash Win: <br>[Instant] Inflict 3 [[/status Fragile]]<br>Inflict 3 [[/status Fragile]] Next Turn</p><p><strong>Costo</strong></p><p>800K Ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 800000
+ },
+ {
+  "uid": "ammoreloadedbullets/tranquilizer",
+  "name": "Tranquilizer",
+  "folder": [
+   "Ammo ReLoaded Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p>Tier 3</p><p><strong>Efecto</strong></p><p>On Clash Win: <br>Inflict 5 [[/status Bind]] next Round<br>Removes 1 Reaction from Target next Round.</p><p><strong>Costo</strong></p><p>650k Ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 650000
+ },
+ {
+  "uid": "ammoreloadedbullets/demoralizingammo",
+  "name": "Demoralizing Ammo",
+  "folder": [
+   "Ammo ReLoaded Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p>Tier 3</p><p><strong>Efecto</strong></p><p>On Clash Win:<br>[Instant] Inflict 5 [[/status Sinking]]</p><p><strong>Costo</strong></p><p>650K Ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 650000
+ },
+ {
+  "uid": "ammoreloadedbullets/lcafractureammo",
+  "name": "LCA Fracture Ammo",
+  "folder": [
+   "Ammo ReLoaded Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p>Tier 3</p><p><strong>Efecto</strong></p><p>On Clash Win:<br>[Instant] Inflict 4 [[/status Sinking]]<br>[Instant] Inflict 4 [[/status Tremor]]</p><p>[Special Interaction: When this Ammo is used to trigger Burst: For the next three Clashes, whenever the Target loses a Clash, they gain 1 Sinking.]</p><p><strong>Costo</strong></p><p>800K Ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 800000
+ },
+ {
+  "uid": "ammoreloadedbullets/kcorphpbullets",
+  "name": "K Corp HP Bullets",
+  "folder": [
+   "Ammo ReLoaded Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p>Tier 1 - 5</p><p><strong>Efecto</strong></p><p>On hit on ally or self, heal [(3*TierD6+[Prudence*2])<br>No Max out of Combat Healing</p><p><strong>Costo</strong></p><p>Tier 1:160K Ahn<br>Tier 2: 420K Ahn<br>Tier 3: 660K Ahn<br>Tier 4:1.3 Million Ahn<br>Tier 5: 2.3 Million Ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 160000
+ },
+ {
+  "uid": "ammoreloadedbullets/accelerationammo",
+  "name": "Acceleration Ammo",
+  "folder": [
+   "Ammo ReLoaded Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p>Outside of the Tier List</p><p><strong>Efecto</strong></p><p>[Ballistic Melee Weapon exclusive]<br>On Clash Win: <br>[Instant] Gain 2 [[/status Poise]] and [[/status Critical]]<br>[Instant] Gain 3 [[/status Haste]]<br>Gain 4 [[/status Haste]] next Round<br>Increase Initiative by 2 Next Round</p><p><strong>Costo</strong></p><p>800K Ahn [Generally meant for Bosses] <br>[Thumb Workshop]</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 800000
+ },
+ {
+  "uid": "ammoreloadedbullets/atelierlogichighvelocitypulverisationround",
+  "name": "Atelier Logic High Velocity Pulverisation Round",
+  "folder": [
+   "Ammo ReLoaded Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p>Outside of the Tier List</p><p><strong>Efecto</strong></p><p>If this unit's Initiative or Justice is higher than the target's, deal +5 damage for every 1 difference (max 20)<br>Gain +1 Dice Power for every 3 [[/status Poise]] Character possesses [Rounded Down]<br>Treat Resistance on Target as if it were Fatal<br>[On Crit] At 10 [[/status Poise]], Increase Dice Max of [[/status Critical]] Dice per [[/status Critical]] that you have by 1<br>Weapon that uses this becomes Unusable for 2 Rounds<br>[If used with Overheat, extend this for +1 Rounds]</p><p><strong>Costo</strong></p><p>UP TO GM [Atelier Logic Workshop]</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "ammoreloadedbullets/savagetigermarkrounds",
+  "name": "Savage Tiger Mark Rounds",
+  "folder": [
+   "Ammo ReLoaded Bullets"
+  ],
+  "type": "ammunition",
+  "description": "<p>Outside of the Tier List</p><p><strong>Efecto</strong></p><p>[Ballistic Melee Weapon exclusive]<br>On Clash Win:<br>Inflict 8 [[/status Burn]]<br>[Instant] Inflict 8 [[/status Tremor]]</p><p>[Special Interaction: When this Ammo is used to Tremor Burst, inflict Burn equal to half of Tremor Bursted. Afterwards, Trigger Burn, then halve Burn as if it were Round End]</p><p><strong>Costo</strong></p><p>800K Ahn<br>[Generally meant for Bosses] [Thumb Workshop]</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 800000
+ },
+ {
+  "uid": "lodgetools/matchstick",
+  "name": "Matchstick",
+  "folder": [
+   "Lodge Tools"
+  ],
+  "type": "tool",
+  "description": "<p>1-Handed/2-Handed</p><p><strong>Efecto</strong></p><p>Timer: 2/3 Rounds<br>On Clash Win: Inflict 2 [[/status Burn]]<br>On Clash Lose: Lose 4/6HP</p><p><strong>Costo</strong></p><p>250k Consumable/1250k ahn Reusable</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "lodgetools/cryogeninjector",
+  "name": "Cryogen Injector",
+  "folder": [
+   "Lodge Tools"
+  ],
+  "type": "tool",
+  "description": "<p>1-Handed/2-Handed</p><p><strong>Efecto</strong></p><p>Timer: 2 Rounds<br>On Clash Win: Inflict 1/2 [[/status Frostbite]]<br>On Clash Lose: Lose 4HP</p><p><strong>Costo</strong></p><p>250k Consumable/1250k ahn Reusable</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "lodgetools/adrenalineshot",
+  "name": "Adrenaline Shot",
+  "folder": [
+   "Lodge Tools"
+  ],
+  "type": "tool",
+  "description": "<p>1-Handed/2-Handed</p><p><strong>Efecto</strong></p><p>Timer: 2/3 Rounds<br>On Clash Win: Inflict 1 [[/status Frenzy]]<br>On Clash Lose: Lose 4/6HP</p><p><strong>Costo</strong></p><p>250k Consumable/1250k ahn Reusable</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "lodgetools/nail",
+  "name": "Nail",
+  "folder": [
+   "Lodge Tools"
+  ],
+  "type": "tool",
+  "description": "<p>1-Handed/2-Handed</p><p><strong>Efecto</strong></p><p>Timer: 2/3 Rounds<br>On Clash Win: Inflict 2 [[/status Bleed]]<br>On Clash Lose: Lose 4/6HP</p><p><strong>Costo</strong></p><p>250k Consumable/1250k ahn Reusable</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "lodgetools/stormimpulse",
+  "name": "Storm Impulse",
+  "folder": [
+   "Lodge Tools"
+  ],
+  "type": "tool",
+  "description": "<p>1-Handed/2-Handed</p><p><strong>Efecto</strong></p><p>Timer: 2 Rounds<br>On Clash Win: Inflict 1/2 [[/status Shock]]<br>On Clash Lose: Lose 4HP</p><p><strong>Costo</strong></p><p>250k Consumable/1250k ahn Reusable</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "lodgetools/fearreagent",
+  "name": "Fear Reagent",
+  "folder": [
+   "Lodge Tools"
+  ],
+  "type": "tool",
+  "description": "<p>1-Handed/2-Handed</p><p><strong>Efecto</strong></p><p>Timer: 2/3 Rounds<br>On Clash Win: Inflict 1 [[/status Terror]]<br>On Clash Lose: Lose 4/6HP</p><p><strong>Costo</strong></p><p>250k Consumable/1250k ahn Reusable</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "lodgetools/venominjector",
+  "name": "Venom Injector",
+  "folder": [
+   "Lodge Tools"
+  ],
+  "type": "tool",
+  "description": "<p>1-Handed/2-Handed</p><p><strong>Efecto</strong></p><p>Timer: 2/3 Rounds<br>On Clash Win: Inflict 2 [[/status Poison]]<br>On Clash Lose: Lose 4/6HP</p><p><strong>Costo</strong></p><p>250k Consumable/1250k ahn Reusable</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "lodgetools/instabilitymodule",
+  "name": "Instability Module",
+  "folder": [
+   "Lodge Tools"
+  ],
+  "type": "tool",
+  "description": "<p>1-Handed/2-Handed</p><p><strong>Efecto</strong></p><p>Timer: 2/3 Rounds<br>On Clash Win: Inflict 4 [[/status Rupture]] Next Round<br>On Clash Lose: Lose 4/6HP</p><p><strong>Costo</strong></p><p>250k Consumable/1250k ahn Reusable</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "lodgetools/quakemodule",
+  "name": "Quake Module",
+  "folder": [
+   "Lodge Tools"
+  ],
+  "type": "tool",
+  "description": "<p>1-Handed/2-Handed</p><p><strong>Efecto</strong></p><p>Timer: 2/3 Rounds<br>On Clash Win: Inflict 2 [[/status Tremor]] Next Round<br>On Clash Lose: Lose 4/6HP</p><p><strong>Costo</strong></p><p>250k Consumable/1250k ahn Reusable</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "lodgetools/mentalitymodule",
+  "name": "Mentality Module",
+  "folder": [
+   "Lodge Tools"
+  ],
+  "type": "tool",
+  "description": "<p>1-Handed/2-Handed</p><p><strong>Efecto</strong></p><p>Timer: 2/3 Rounds<br>On Clash Win: Inflict 2 [[/status Sinking]] Next Round<br>On Clash Lose: Lose 4/6HP</p><p><strong>Costo</strong></p><p>250k Consumable/1250k ahn Reusable</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "lodgetools/brambles",
+  "name": "Brambles",
+  "folder": [
+   "Lodge Tools"
+  ],
+  "type": "tool",
+  "description": "<p>1-Handed/2-Handed</p><p><strong>Efecto</strong></p><p>Timer: 2/3 Rounds<br>On Clash Win: Inflict 4 [[/status Thorns]] Next Round<br>On Clash Lose: Lose 4/6HP</p><p><strong>Costo</strong></p><p>250k Consumable/1250k ahn Reusable</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "lodgetools/liquidcourage",
+  "name": "Liquid Courage",
+  "folder": [
+   "Lodge Tools"
+  ],
+  "type": "tool",
+  "description": "<p>1-Handed/2-Handed</p><p><strong>Efecto</strong></p><p>Timer: 2/3 Rounds<br>On Clash Win: Inflict 2 [[/status Poise]]<br>On Clash Lose: Lose 4/6HP</p><p><strong>Costo</strong></p><p>250k Consumable/1250k ahn Reusable</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "lodgetools/liquidpride",
+  "name": "Liquid Pride",
+  "folder": [
+   "Lodge Tools"
+  ],
+  "type": "tool",
+  "description": "<p>1-Handed/2-Handed</p><p><strong>Efecto</strong></p><p>Timer: 2/3 Rounds<br>On Clash Win: Inflict 1 [[/status Critical]]<br>On Clash Lose: Lose 4/6HP</p><p><strong>Costo</strong></p><p>250k Consumable/1250k ahn Reusable</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "lodgetools/omenindicator",
+  "name": "Omen Indicator",
+  "folder": [
+   "Lodge Tools"
+  ],
+  "type": "tool",
+  "description": "<p>1-Handed/2-Handed</p><p><strong>Efecto</strong></p><p>Timer: 2/3 Rounds<br>On Clash Win: Inflict 2 [[/status Ruin]]<br>On Clash Lose: Lose 4/6HP</p><p><strong>Costo</strong></p><p>250k Consumable/1250k ahn Reusable</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "lodgetools/omenmandate",
+  "name": "Omen Mandate",
+  "folder": [
+   "Lodge Tools"
+  ],
+  "type": "tool",
+  "description": "<p>1-Handed/2-Handed</p><p><strong>Efecto</strong></p><p>Timer: 2/3 Rounds<br>On Clash Win: Inflict 1 [[/status Devastation]]<br>On Clash Lose: Lose 4/6HP</p><p><strong>Costo</strong></p><p>250k Consumable/1250k ahn Reusable</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "lodgetools/cinderpump",
+  "name": "Cinder Pump",
+  "folder": [
+   "Lodge Tools"
+  ],
+  "type": "tool",
+  "description": "<p>1-Handed/2-Handed</p><p><strong>Efecto</strong></p><p>Timer: 2/3 Rounds<br>On Clash Win: Inflict 2 [[/status Smoke]]<br>On Clash Lose: Lose 4/6HP</p><p><strong>Costo</strong></p><p>250k Consumable/1250k ahn Reusable</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "lodgetools/beartranquilizer",
+  "name": "Bear Tranquilizer",
+  "folder": [
+   "Lodge Tools"
+  ],
+  "type": "tool",
+  "description": "<p>1-Handed/2-Handed</p><p><strong>Efecto</strong></p><p>Timer: 2/3 Rounds<br>On Clash Win: Inflict 1 [[/status Paralysis]]<br>On Clash Lose: Lose 4/6HP</p><p><strong>Costo</strong></p><p>250k Consumable/1250k ahn Reusable</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "lodgetools/luckycharm",
+  "name": "Lucky Charm",
+  "folder": [
+   "Lodge Tools"
+  ],
+  "type": "tool",
+  "description": "<p>1-Handed/2-Handed</p><p><strong>Efecto</strong></p><p>Timer: 2/3 Rounds<br>On Clash Win: Inflict 1 [[/status Fortune]]<br>On Clash Lose: Lose 4/6HP</p><p><strong>Costo</strong></p><p>250k Consumable/1250k ahn Reusable</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "lodgetools/cottonball",
+  "name": "Cottonball",
+  "folder": [
+   "Lodge Tools"
+  ],
+  "type": "tool",
+  "description": "<p>1-Handed/2-Handed</p><p><strong>Efecto</strong></p><p>Timer: 2/3 Rounds<br>On Clash Win: Inflict 1 [[/status Impair]]<br>On Clash Lose: Lose 4/6HP</p><p><strong>Costo</strong></p><p>250k Consumable/1250k ahn Reusable</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "lodgetools/dilutedkcorpampule",
+  "name": "Diluted K-Corp Ampule",
+  "folder": [
+   "Lodge Tools"
+  ],
+  "type": "tool",
+  "description": "<p>1-Handed/2-Handed</p><p><strong>Efecto</strong></p><p>Timer: 2/3 Rounds<br>On Clash Win: Inflict 2 [[/status Healing Efficiency]]<br>On Clash Lose: Lose 4/6HP</p><p><strong>Costo</strong></p><p>250k Consumable/1250k ahn Reusable</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "lodgetools/miasmaampule",
+  "name": "Miasma Ampule",
+  "folder": [
+   "Lodge Tools"
+  ],
+  "type": "tool",
+  "description": "<p>1-Handed/2-Handed</p><p><strong>Efecto</strong></p><p>Timer: 2/3 Rounds<br>On Clash Win: Inflict 2 [[/status Healing Inefficiency]]<br>On Clash Lose: Lose 4/6HP</p><p><strong>Costo</strong></p><p>250k Consumable/1250k ahn Reusable</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "lodgetools/steelplate",
+  "name": "Steel Plate",
+  "folder": [
+   "Lodge Tools"
+  ],
+  "type": "tool",
+  "description": "<p>1-Handed/2-Handed</p><p><strong>Efecto</strong></p><p>Timer: 2/3 Rounds<br>On Clash Win: Inflict 2 [[/status Protection]]<br>On Clash Lose: Lose 4/6HP</p><p><strong>Costo</strong></p><p>250k Consumable/1250k ahn Reusable</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "lodgetools/dampeningplate",
+  "name": "Dampening Plate",
+  "folder": [
+   "Lodge Tools"
+  ],
+  "type": "tool",
+  "description": "<p>1-Handed/2-Handed</p><p><strong>Efecto</strong></p><p>Timer: 2/3 Rounds<br>On Clash Win: Inflict 2 [[/status Stagger Protection]]<br>On Clash Lose: Lose 4/6HP</p><p><strong>Costo</strong></p><p>250k Consumable/1250k ahn Reusable</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "lodgetools/bounceplate",
+  "name": "Bounce Plate",
+  "folder": [
+   "Lodge Tools"
+  ],
+  "type": "tool",
+  "description": "<p>1-Handed/2-Handed</p><p><strong>Efecto</strong></p><p>Timer: 2/3 Rounds<br>On Clash Win: Inflict 1 [[/status Blunt Protection]]<br>On Clash Lose: Lose 4/6HP</p><p><strong>Costo</strong></p><p>250k Consumable/1250k ahn Reusable</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "lodgetools/chainplate",
+  "name": "Chain Plate",
+  "folder": [
+   "Lodge Tools"
+  ],
+  "type": "tool",
+  "description": "<p>1-Handed/2-Handed</p><p><strong>Efecto</strong></p><p>Timer: 2/3 Rounds<br>On Clash Win: Inflict 1 [[/status Slash Protection]]<br>On Clash Lose: Lose 4/6HP</p><p><strong>Costo</strong></p><p>250k Consumable/1250k ahn Reusable</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "lodgetools/reflectingplate",
+  "name": "Reflecting Plate",
+  "folder": [
+   "Lodge Tools"
+  ],
+  "type": "tool",
+  "description": "<p>1-Handed/2-Handed</p><p><strong>Efecto</strong></p><p>Timer: 2/3 Rounds<br>On Clash Win: Inflict 1 [[/status Pierce Protection]]<br>On Clash Lose: Lose 4/6HP</p><p><strong>Costo</strong></p><p>250k Consumable/1250k ahn Reusable</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "flashbang/flashbangrank1",
+  "name": "Flashbang - Rank 1",
+  "folder": [
+   "Flashbang"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d12+1 <br>On Hit: Inflict 2 [[/status Paralysis]] to the Target immediately and at the start of the next round.</p><p><strong>Costo</strong></p><p>250k ahn</p>",
+  "rank": 1,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "flashbang/flashbangrank2",
+  "name": "Flashbang - Rank 2",
+  "folder": [
+   "Flashbang"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d14+2 <br>On Hit: Inflict 2 [[/status Paralysis]] to the Target immediately and at the start of the next two rounds.</p><p><strong>Costo</strong></p><p>500k ahn</p>",
+  "rank": 2,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "flashbang/flashbangrank3",
+  "name": "Flashbang - Rank 3",
+  "folder": [
+   "Flashbang"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d14+4 <br>On Hit: Inflict 3 [[/status Paralysis]] to the Target immediately and at the start of the next two rounds.</p><p><strong>Costo</strong></p><p>1000k ahn</p>",
+  "rank": 3,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "flashbang/flashbangrank4",
+  "name": "Flashbang - Rank 4",
+  "folder": [
+   "Flashbang"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d16+4 <br>On Hit: Inflict 4 [[/status Paralysis]] to the Target immediately and at the start of the next two rounds.</p><p><strong>Costo</strong></p><p>2000k ahn</p>",
+  "rank": 4,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "fragmentationgrenade/fragmentationgrenaderank1",
+  "name": "Fragmentation Grenade - Rank 1",
+  "folder": [
+   "Fragmentation Grenade"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d12+1<br>On Hit: Inflict 2 [[/status Fragile]] to the Target next Round and deal damage based on the Attack Roll.<br>This grenade may be purchased as a Claymore.</p><p><strong>Costo</strong></p><p>250k ahn</p><p>Claymore:<br>375k ahn</p>",
+  "rank": 1,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "fragmentationgrenade/fragmentationgrenaderank2",
+  "name": "Fragmentation Grenade - Rank 2",
+  "folder": [
+   "Fragmentation Grenade"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d14+2<br>On Hit: Inflict 3 [[/status Fragile]] to the Target next Round and deal damage based on the Attack Roll.<br>This grenade may be purchased as a Claymore.</p><p><strong>Costo</strong></p><p>500k ahn</p><p>Claymore:<br>750k ahn</p>",
+  "rank": 2,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "fragmentationgrenade/fragmentationgrenaderank3",
+  "name": "Fragmentation Grenade - Rank 3",
+  "folder": [
+   "Fragmentation Grenade"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d14+4<br>On Hit: Inflict 4 [[/status Fragile]] to the Target next Round and deal damage based on the Attack Roll.<br>This grenade may be purchased as a Claymore.</p><p><strong>Costo</strong></p><p>1000k ahn</p><p>Claymore:<br>1500k ahn</p>",
+  "rank": 3,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "fragmentationgrenade/fragmentationgrenaderank4",
+  "name": "Fragmentation Grenade - Rank 4",
+  "folder": [
+   "Fragmentation Grenade"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d16+4<br>On Hit: Inflict 6 [[/status Fragile]] to the Target next Round and deal damage based on the Attack Roll.<br>This grenade may be purchased as a Claymore.</p><p><strong>Costo</strong></p><p>2000k ahn</p><p>Claymore:<br>3000k ahn</p>",
+  "rank": 4,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "concussiongrenade/concussiongrenaderank1",
+  "name": "Concussion Grenade - Rank 1",
+  "folder": [
+   "Concussion Grenade"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d12+1<br>On Hit: Move the Target 1 SQR away from the center SQR Targeted. If the Target was located at the center SQR, move 2 SQR instead in any appropriate direction. This Forced Movement applies Force Damage.<br>This grenade may be purchased as a Claymore.</p><p><strong>Costo</strong></p><p>250k ahn</p><p>Claymore:<br>375k ahn</p>",
+  "rank": 1,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "concussiongrenade/concussiongrenaderank2",
+  "name": "Concussion Grenade - Rank 2",
+  "folder": [
+   "Concussion Grenade"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d14+2<br>On Hit: Move the Target 1 SQR away from the center SQR Targeted. If the Target was located at the center SQR, move 2 SQR instead in any appropriate direction. This Forced Movement applies Force Damage.<br>This grenade may be purchased as a Claymore.</p><p><strong>Costo</strong></p><p>500k ahn</p><p>Claymore:<br>750k ahn</p>",
+  "rank": 2,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "concussiongrenade/concussiongrenaderank3",
+  "name": "Concussion Grenade - Rank 3",
+  "folder": [
+   "Concussion Grenade"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d14+4<br>On Hit: Move the Target 2 SQR away from the center SQR Targeted. If the Target was located at the center SQR, move 3 SQR instead in any appropriate direction. This Forced Movement applies Force Damage.<br>This grenade may be purchased as a Claymore.</p><p><strong>Costo</strong></p><p>1000k ahn</p><p>Claymore:<br>1500k ahn</p>",
+  "rank": 3,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "concussiongrenade/concussiongrenaderank4",
+  "name": "Concussion Grenade - Rank 4",
+  "folder": [
+   "Concussion Grenade"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d16+4<br>On Hit: Move the Target 2 SQR away from the center SQR Targeted. If the Target was located at the center SQR, move 3 SQR instead in any appropriate direction. This Forced Movement applies Force Damage.<br>This grenade may be purchased as a Claymore.</p><p><strong>Costo</strong></p><p>2000k ahn</p><p>Claymore:<br>3000k ahn</p>",
+  "rank": 4,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "incendiarygrenade/incendiarygrenaderank1",
+  "name": "Incendiary Grenade - Rank 1",
+  "folder": [
+   "Incendiary Grenade"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d10+1 <br>On Hit: Inflict 3 [[/status Burn]] to the Target.<br>On Use: The 3x3 area is afflicted by an Exposed Fire hazard that lingers for 3 Rounds. This Hazard inflicts 1d6 [[/status Burn]] per SQR walked in it.</p><p><strong>Costo</strong></p><p>250k ahn</p>",
+  "rank": 1,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "incendiarygrenade/incendiarygrenaderank2",
+  "name": "Incendiary Grenade - Rank 2",
+  "folder": [
+   "Incendiary Grenade"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d12+2<br>On Hit: Inflict 5 [[/status Burn]] to the Target<br>On Use: The 3x3 area is afflicted by an Exposed Fire hazard that lingers for 4 Rounds. This Hazard inflicts 1d6 [[/status Burn]] per SQR walked in it.</p><p><strong>Costo</strong></p><p>500k ahn</p>",
+  "rank": 2,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "incendiarygrenade/incendiarygrenaderank3",
+  "name": "Incendiary Grenade - Rank 3",
+  "folder": [
+   "Incendiary Grenade"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d14+2<br>On Hit: Inflict 7 [[/status Burn]] to the Target<br>On Use: The 4x4 area is afflicted by an Exposed Fire hazard that lingers for 4 Rounds. This Hazard inflicts 1d6 [[/status Burn]] per SQR walked in it.</p><p><strong>Costo</strong></p><p>1000k ahn</p>",
+  "rank": 3,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "incendiarygrenade/incendiarygrenaderank4",
+  "name": "Incendiary Grenade - Rank 4",
+  "folder": [
+   "Incendiary Grenade"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d14+3<br>On Hit: Inflict 9 [[/status Burn]] to the Target<br>On Use: The 4x4 area is afflicted by an Exposed Fire hazard that lingers for 5 Rounds. This Hazard inflicts 1d6 [[/status Burn]] per SQR walked in it.</p><p><strong>Costo</strong></p><p>2000k ahn</p>",
+  "rank": 4,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "frostgrenade/frostgrenaderank1",
+  "name": "Frost Grenade - Rank 1",
+  "folder": [
+   "Frost Grenade"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d10+1 <br>On Hit: Inflict 3 [[/status Frostbite]] to the Target.<br>On Use: The 3x3 area is afflicted by a Chilling Frost hazard that lingers for 3 Rounds. This Hazard inflicts 1d4 [[/status Frostbite]] per SQR walked in it.</p><p><strong>Costo</strong></p><p>250k ahn</p>",
+  "rank": 1,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "frostgrenade/frostgrenaderank2",
+  "name": "Frost Grenade - Rank 2",
+  "folder": [
+   "Frost Grenade"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d12+2 <br>On Hit: Inflict 5 [[/status Frostbite]] to the Target<br>On Use: The 3x3 area is afflicted by a Chilling Frost hazard that lingers for 4 Rounds. This Hazard inflicts 1d4 [[/status Frostbite]] per SQR walked in it.</p><p><strong>Costo</strong></p><p>500k ahn</p>",
+  "rank": 2,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "frostgrenade/frostgrenaderank3",
+  "name": "Frost Grenade - Rank 3",
+  "folder": [
+   "Frost Grenade"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d14+2 <br>On Hit: Inflict 7 [[/status Frostbite]] to the Target<br>On Use: The 4x4 area is afflicted by a Chilling Frost hazard that lingers for 4 Rounds. This Hazard inflicts 1d4 [[/status Frostbite]] per SQR walked in it.</p><p><strong>Costo</strong></p><p>1000k ahn</p>",
+  "rank": 3,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "frostgrenade/frostgrenaderank4",
+  "name": "Frost Grenade - Rank 4",
+  "folder": [
+   "Frost Grenade"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d14+3 <br>On Hit: Inflict 9 [[/status Frostbite]] to the Target<br>On Use: The 4x4 area is afflicted by a Chilling Frost hazard that lingers for 5 Rounds. This Hazard inflicts 1d4 [[/status Frostbite]] per SQR walked in it.</p><p><strong>Costo</strong></p><p>2000k ahn</p>",
+  "rank": 4,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "teargasgrenade/teargasgrenaderank1",
+  "name": "Tear Gas Grenade - Rank 1",
+  "folder": [
+   "Tear Gas Grenade"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d10+1<br>On Hit: Inflict 4 [[/status Smoke]] to the Target.<br>On Use: The 3x3 area is afflicted by a Tear Gas hazard that lingers for 3 Rounds. Characters suffer a -1 to all Reactions while inside the hazard.<br>This grenade may be purchased as a Claymore.</p><p><strong>Costo</strong></p><p>250k ahn</p><p>Claymore:<br>375k ahn</p>",
+  "rank": 1,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "teargasgrenade/teargasgrenaderank2",
+  "name": "Tear Gas Grenade - Rank 2",
+  "folder": [
+   "Tear Gas Grenade"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d12+2 <br>On Hit: Inflict 5 [[/status Smoke]] to the Target<br>On Use: the 4x4 area is afflicted by a Tear Gas hazard that lingers for 4 Rounds. Characters suffer a -2 to all Reactions while inside the hazard. If a character has any reduction/immunity to Exhaust Fumes hazards, this is reduced to -1.<br>This grenade may be purchased as a Claymore.</p><p><strong>Costo</strong></p><p>500k ahn</p><p>Claymore:<br>750k ahn</p>",
+  "rank": 2,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "teargasgrenade/teargasgrenaderank3",
+  "name": "Tear Gas Grenade - Rank 3",
+  "folder": [
+   "Tear Gas Grenade"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d14+2 <br>On Hit: Inflict 6 [[/status Smoke]] to the Target<br>On Use: the 5x5 area is afflicted by a Tear Gas hazard that lingers for 4 Rounds. Characters suffer a -3 to all Reactions while inside the hazard. If a character has any reduction/immunity to Exhaust Fumes hazards, this is reduced to -2.<br>This grenade may be purchased as a Claymore.</p><p><strong>Costo</strong></p><p>1000k ahn</p><p>Claymore:<br>1500k ahn</p>",
+  "rank": 3,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "teargasgrenade/teargasgrenaderank4",
+  "name": "Tear Gas Grenade - Rank 4",
+  "folder": [
+   "Tear Gas Grenade"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d14+3 <br>On Hit: Inflict 8 [[/status Smoke]] to the Target<br>On Use: the 5x5 area is afflicted by a Tear Gas hazard that lingers for 4 Rounds. Characters suffer a -4 to all Reactions while inside the hazard. If a character has any reduction/immunity to Exhaust Fumes hazards, this is reduced to -2.<br>This grenade may be purchased as a Claymore.</p><p><strong>Costo</strong></p><p>2000k ahn</p><p>Claymore:<br>3000k ahn</p>",
+  "rank": 4,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "smokegrenade/smokegrenaderank1",
+  "name": "Smoke Grenade - Rank 1",
+  "folder": [
+   "Smoke Grenade"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d10+1 <br>On Hit: Inflict 4 [[/status Smoke]] to the Target<br>On Use: The 3x3 area is afflicted by an Exhaust Fumes hazard that lingers for 3 Rounds. <br>This Hazard inflicts 1d6 [[/status Smoke]] per SQR walked in it.<br>This grenade may be purchased as a Claymore.</p><p><strong>Costo</strong></p><p>250k ahn</p><p>Claymore:<br>375k ahn</p>",
+  "rank": 1,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "smokegrenade/smokegrenaderank2",
+  "name": "Smoke Grenade - Rank 2",
+  "folder": [
+   "Smoke Grenade"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d12+2 <br>On Hit: Inflict 5 [[/status Smoke]] to the Target<br>On Use: The 3x3 area is afflicted by an Exhaust Fumes hazard that lingers for 4 Rounds. <br>This Hazard inflicts 1d6 [[/status Smoke]] per SQR walked in it.<br>This grenade may be purchased as a Claymore.</p><p><strong>Costo</strong></p><p>500k ahn</p><p>Claymore:<br>750k ahn</p>",
+  "rank": 2,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "smokegrenade/smokegrenaderank3",
+  "name": "Smoke Grenade - Rank 3",
+  "folder": [
+   "Smoke Grenade"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d14+2 <br>On Hit: Inflict 6 [[/status Smoke]] to the Target<br>On Use: The 4x4 area is afflicted by an Exhaust Fumes hazard that lingers for 4 Rounds. <br>This Hazard inflicts 1d6 [[/status Smoke]] per SQR walked in it.<br>This grenade may be purchased as a Claymore.</p><p><strong>Costo</strong></p><p>1000k ahn</p><p>Claymore:<br>1500k ahn</p>",
+  "rank": 3,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "smokegrenade/smokegrenaderank4",
+  "name": "Smoke Grenade - Rank 4",
+  "folder": [
+   "Smoke Grenade"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d14+3 <br>On Hit: Inflict 8 [[/status Smoke]] to the Target<br>On Use: The 5x5 area is afflicted by an Exhaust Fumes hazard that lingers for 4 Rounds. <br>This Hazard inflicts 1d6 [[/status Smoke]] per SQR walked in it.<br>This grenade may be purchased as a Claymore.</p><p><strong>Costo</strong></p><p>2000k ahn</p><p>Claymore:<br>3000k ahn</p>",
+  "rank": 4,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "tanglergrenade/tanglergrenaderank1",
+  "name": "Tangler Grenade - Rank 1",
+  "folder": [
+   "Tangler Grenade"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d10+1 <br>On Hit: Inflict 3 [[/status Bind]] to the Target<br>On Use: The 3x3 area is afflicted by a Sticky Floor hazard that lingers for 2 Rounds. This Hazard is considered Difficult Terrain.</p><p><strong>Costo</strong></p><p>250k ahn</p>",
+  "rank": 1,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "tanglergrenade/tanglergrenaderank2",
+  "name": "Tangler Grenade - Rank 2",
+  "folder": [
+   "Tangler Grenade"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d12+2 <br>On Hit: Inflict 3 [[/status Bind]] to the Target<br>On Use: The 5x5 area is afflicted by a Sticky Floor hazard that lingers for 2 Rounds. This Hazard is considered Difficult Terrain.</p><p><strong>Costo</strong></p><p>500k ahn</p>",
+  "rank": 2,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "tanglergrenade/tanglergrenaderank3",
+  "name": "Tangler Grenade - Rank 3",
+  "folder": [
+   "Tangler Grenade"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d14+2 <br>On Hit: Inflict 4 [[/status Bind]] to the Target<br>On Use: The 5x5 area is afflicted by a Sticky Floor hazard that lingers for 3 Rounds. This Hazard is considered Difficult Terrain.</p><p><strong>Costo</strong></p><p>1000k ahn</p>",
+  "rank": 3,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "tanglergrenade/tanglergrenaderank4",
+  "name": "Tangler Grenade - Rank 4",
+  "folder": [
+   "Tangler Grenade"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d14+3 <br>On Hit: Inflict 4 [[/status Bind]] to the Target<br>On Use: The 6x6 area is afflicted by a Sticky Floor hazard that lingers for 4 Rounds. This Hazard is considered Difficult Terrain.</p><p><strong>Costo</strong></p><p>2000k ahn</p>",
+  "rank": 4,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "other/molotovcocktailrank0",
+  "name": "Molotov Cocktail (rank 0)",
+  "folder": [
+   "Other"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Attack Roll: 1d8+0 <br>On Hit: Inflict 1 [[/status Burn]] to the Target<br>On Use: The 3x3 area is afflicted by an Exposed Fire hazard that lingers for 2 Rounds. This Hazard inflicts 1d6 [[/status Burn]] per SQR walked in it.</p><p><strong>Costo</strong></p><p>100k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "other/decoygrenaderank0",
+  "name": "Decoy Grenade (rank 0)",
+  "folder": [
+   "Other"
+  ],
+  "type": "tool",
+  "description": "<p>A grenade meant to look like a grenade, but not behave like one, does not blow up.</p><p><strong>Efecto</strong></p><p>When a character uses this item, all Targets who can notice the decoy grenade must do an Insight check with a -1 penalty<br>on a failure, the Target believes the decoy is real. (In combat, the character would use a reaction)<br>on a partial success, the Target will be suspicious of the decoy<br>on a success the Target will recognize the decoy.<br>The Target's behavior after the Insight check is decided by the GM in the case of NPCs.</p><p><strong>Costo</strong></p><p>50k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "other/cleanser",
+  "name": "Cleanser",
+  "folder": [
+   "Other"
+  ],
+  "type": "tool",
+  "description": "<p>\"Cleans everything.”</p><p>“Everything.\"</p><p><strong>Efecto</strong></p><p>Attack Roll: 1d12+1 <br>On Hit: The Target is immediately subjected to the effects of the lingering Hazard as if they had Failed the Hazard difficulty.<br>On Use: A 4x4 square  around the point of impact is afflicted by a Cleansing Gas hazard. This Hazard does not go through solid walls, but travels through crevices, hallway turns, and onward, up to its radius.</p><p>If anyone starts their turn on this hazard, or moves into it, they must do a Fortitude save with a modifier of -2. <br>- On a Fail, the objective takes 4d6 Stagger Damage.<br>- On a Partial, 2d6 Stagger Damage.<br>- On a Success, no damage.<br>Any character that is staggered within the Hazard is staggered for one extra Round.</p><p><strong>Costo</strong></p><p>2000k Ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "fishingpole/fishingpoletier1",
+  "name": "Fishing Pole - Tier 1",
+  "folder": [
+   "Fishing Pole"
+  ],
+  "type": "tool",
+  "description": "<p>A classic fishing pole.</p><p><strong>Efecto</strong></p><p>Reusable Two-Handed Tool (Rank 1-5)<br>Only Fishing related Effects can be applied.</p><p>Allows you to fish when used. Allows you to use Bait.<br>Can only use Bait of equal or lower tier.</p><p><strong>Costo</strong></p><p>200k ahn</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "fishingpole/fishingpoletier2",
+  "name": "Fishing Pole - Tier 2",
+  "folder": [
+   "Fishing Pole"
+  ],
+  "type": "tool",
+  "description": "<p>A classic fishing pole.</p><p><strong>Costo</strong></p><p>800k ahn</p>",
+  "rank": 2,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "fishingpole/fishingpoletier3",
+  "name": "Fishing Pole - Tier 3",
+  "folder": [
+   "Fishing Pole"
+  ],
+  "type": "tool",
+  "description": "<p>A classic fishing pole.</p><p><strong>Costo</strong></p><p>1600k ahn</p>",
+  "rank": 3,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "fishingpole/fishingpoletier4",
+  "name": "Fishing Pole - Tier 4",
+  "folder": [
+   "Fishing Pole"
+  ],
+  "type": "tool",
+  "description": "<p>A classic fishing pole.</p><p><strong>Costo</strong></p><p>2200k ahn</p>",
+  "rank": 4,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "fishingpole/fishingpoletier5",
+  "name": "Fishing Pole - Tier 5",
+  "folder": [
+   "Fishing Pole"
+  ],
+  "type": "tool",
+  "description": "<p>A classic fishing pole.</p><p><strong>Costo</strong></p><p>3000k ahn</p>",
+  "rank": 5,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "bait/baittier1",
+  "name": "Bait - Tier 1",
+  "folder": [
+   "Bait"
+  ],
+  "type": "tool",
+  "description": "<p>Used to lure in fish.</p><p><strong>Efecto</strong></p><p>Consumable, 5 Bait per purchase. <br>You may hold up to 20 Bait in one Tool Slot.<br>Allows you to fish when used.<br>Add Tier*5  to your 1d100 Roll.</p><p><strong>Costo</strong></p><p>20k ahn</p>",
+  "rank": 1,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "bait/baittier2",
+  "name": "Bait - Tier 2",
+  "folder": [
+   "Bait"
+  ],
+  "type": "tool",
+  "description": "<p>Used to lure in fish.</p><p><strong>Costo</strong></p><p>30k ahn</p>",
+  "rank": 2,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "bait/baittier3",
+  "name": "Bait - Tier 3",
+  "folder": [
+   "Bait"
+  ],
+  "type": "tool",
+  "description": "<p>Used to lure in fish.</p><p><strong>Costo</strong></p><p>40k ahn</p>",
+  "rank": 3,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "bait/baittier4",
+  "name": "Bait - Tier 4",
+  "folder": [
+   "Bait"
+  ],
+  "type": "tool",
+  "description": "<p>Used to lure in fish.</p><p><strong>Costo</strong></p><p>50k ahn</p>",
+  "rank": 4,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "bait/baittier5",
+  "name": "Bait - Tier 5",
+  "folder": [
+   "Bait"
+  ],
+  "type": "tool",
+  "description": "<p>Used to lure in fish.</p><p><strong>Costo</strong></p><p>60k ahn</p>",
+  "rank": 5,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "preylure/preyluretier1",
+  "name": "Prey Lure - Tier 1",
+  "folder": [
+   "Prey Lure"
+  ],
+  "type": "tool",
+  "description": "<p>A chunk of frozen lure thrown into the water to attract more lively waters.</p><p><strong>Efecto</strong></p><p>Consumable, 1 Lure per purchase.<br>You may hold up to 5 Lures in one Tool Slot.<br>Add 5*(Tier) to the next 2*(Tier) 1d100s rolled in the body of water.</p><p><strong>Costo</strong></p><p>50k ahn</p>",
+  "rank": 1,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "preylure/preyluretier2",
+  "name": "Prey Lure - Tier 2",
+  "folder": [
+   "Prey Lure"
+  ],
+  "type": "tool",
+  "description": "<p>A chunk of frozen lure thrown into the water to attract more lively waters.</p><p><strong>Costo</strong></p><p>70k ahn</p>",
+  "rank": 2,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "preylure/preyluretier3",
+  "name": "Prey Lure - Tier 3",
+  "folder": [
+   "Prey Lure"
+  ],
+  "type": "tool",
+  "description": "<p>A chunk of frozen lure thrown into the water to attract more lively waters.</p><p><strong>Costo</strong></p><p>90k ahn</p>",
+  "rank": 3,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "preylure/preyluretier4",
+  "name": "Prey Lure - Tier 4",
+  "folder": [
+   "Prey Lure"
+  ],
+  "type": "tool",
+  "description": "<p>A chunk of frozen lure thrown into the water to attract more lively waters.</p><p><strong>Costo</strong></p><p>120k ahn</p>",
+  "rank": 4,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "preylure/preyluretier5",
+  "name": "Prey Lure - Tier 5",
+  "folder": [
+   "Prey Lure"
+  ],
+  "type": "tool",
+  "description": "<p>A chunk of frozen lure thrown into the water to attract more lively waters.</p><p><strong>Costo</strong></p><p>150k ahn</p>",
+  "rank": 5,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusive1handed/fencersimplement",
+  "name": "Fencer's Implement",
+  "folder": [
+   "Exclusive 1-Handed"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win on your turn, if not dual wielding, gain 2 [[/status Poise]].</p><p><strong>Costo</strong></p><p>300k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusive1handed/frictioncharger",
+  "name": "Friction Charger",
+  "folder": [
+   "Exclusive 1-Handed"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win against a Target with [[/status Burn]], gain 2 [[/status Charge]].</p><p><strong>Costo</strong></p><p>300k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusive2handed/kaleidoscope",
+  "name": "Kaleidoscope",
+  "folder": [
+   "Exclusive 2-Handed"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win, gain 1 [[/status Charge]] for each unique status effect inflicted against the Target.</p><p><strong>Costo</strong></p><p>300k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusive2handed/ribbreaker",
+  "name": "Rib Breaker",
+  "folder": [
+   "Exclusive 2-Handed"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Inflict 4 [[/status Bleed]] if the Target takes Force Damage as a result of a clash using this weapon.</p><p><strong>Costo</strong></p><p>450k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusiveoffensive/duelistsidearm",
+  "name": "Duelist Sidearm",
+  "folder": [
+   "Exclusive Offensive"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win, If this weapon was used to make a second attack due to Dual Wielding, Gain 3 [[/status Poise]].</p><p><strong>Costo</strong></p><p>300k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusiveoffensive/nervetap",
+  "name": "Nerve Tap",
+  "folder": [
+   "Exclusive Offensive"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Devastating Hit, gain 1 [[/status Critical]].</p><p><strong>Costo</strong></p><p>300k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusiveoffensive/spasmicloader",
+  "name": "Spasmic Loader",
+  "folder": [
+   "Exclusive Offensive"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win, if the Target is Marked, inflict 2 [[/status Rupture]] and 2 [[/status Tremor]] next Round.</p><p><strong>Costo</strong></p><p>300k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusiveoffensive2handed/saddeningdecoration",
+  "name": "Saddening Decoration",
+  "folder": [
+   "Exclusive Offensive 2-Handed"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win, if the enemy has no ally standing adjacent to them, inflict 2 [[/status Sinking]].</p><p><strong>Costo</strong></p><p>300k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusivedefensive/panicguard",
+  "name": "Panic Guard",
+  "folder": [
+   "Exclusive Defensive"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Lose, you may spend a use of this attachment to gain 3 [[/status Protection]] and 3 [[/status Stagger Protection]] for the current Round.<br>Reusable.</p><p><strong>Costo</strong></p><p>300k ahn</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "exclusivedefensive1handed/snaggingthorns",
+  "name": "Snagging Thorns",
+  "folder": [
+   "Exclusive Defensive 1-Handed"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Lose, if a reaction was spent to turn the weapon’s result into a Block, you may apply the “[[/status Rupture]] Pause” skill effect as if this was a Clash Win.<br>Reusable.</p><p><strong>Costo</strong></p><p>450k ahn</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "exclusivedefensive2handed/fortress",
+  "name": "Fortress",
+  "folder": [
+   "Exclusive Defensive 2-Handed"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>If you take the “Create Barrier” technique while holding this weapon, create an additional SQR of Half Cover.</p><p><strong>Costo</strong></p><p>450k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusivemelee/explosivesilicon",
+  "name": "Explosive Silicon",
+  "folder": [
+   "Exclusive Melee"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>Upon Clash Lose with Weapon, you may choose to activate this attachment. The Target is pushed 2 SQR in a line away from the user. This counts as Forced Movement.<br>Consumable. (3 uses)</p><p><strong>Costo</strong></p><p>150k ahn</p>",
+  "rank": 1,
+  "form": "consumable",
+  "price": 0
+ },
+ {
+  "uid": "exclusivemelee/shattershield",
+  "name": "Shattershield",
+  "folder": [
+   "Exclusive Melee"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win against a Defensive Die, inflict 1 [Type] [[/status Fragile]] of the Damage Type used against the Target.</p><p><strong>Costo</strong></p><p>150k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusivemelee/wristguard",
+  "name": "Wrist Guard",
+  "folder": [
+   "Exclusive Melee"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Lose during your turn, gain an additional 2 SQRs of movement.</p><p><strong>Costo</strong></p><p>150k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusivemelee/backstabber",
+  "name": "Back Stabber",
+  "folder": [
+   "Exclusive Melee"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win with an unopposed attack against the Target, inflict 3 [[/status Bleed]].</p><p><strong>Costo</strong></p><p>300k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusivemelee/frozenblade",
+  "name": "Frozen Blade",
+  "folder": [
+   "Exclusive Melee"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win, if the user has 4+ [[/status Frostbite]], deal 4 Stagger Damage.</p><p><strong>Costo</strong></p><p>300k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusivemelee/hookedbarbs",
+  "name": "Hooked Barbs",
+  "folder": [
+   "Exclusive Melee"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win with an unopposed attack against the Target, inflict 4 [[/status Rupture]] and 2 [[/status Tremor]].</p><p><strong>Costo</strong></p><p>300k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusivemelee/weaponchainholder",
+  "name": "Weapon Chain Holder",
+  "folder": [
+   "Exclusive Melee"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>When you attack with the weapon by throwing it, once per turn you can return the weapon to your hand using a Universal Reaction.</p><p><strong>Costo</strong></p><p>300k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusivemelee/redprominence",
+  "name": "Red Prominence",
+  "folder": [
+   "Exclusive Melee"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Crit or Devastating Hit, inflict 3 [[/status Burn]]. This effect activates once per Crit or Devastating Hit.</p><p><strong>Costo</strong></p><p>300k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusivemelee/mentalload",
+  "name": "Mental Load",
+  "folder": [
+   "Exclusive Melee"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On [[/status Sinking]] Burst, if the enemy had 3+ [[/status Sinking]], inflict 2 [[/status Bind]].</p><p><strong>Costo</strong></p><p>300k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusivemelee/suckerpunch",
+  "name": "Sucker Punch",
+  "folder": [
+   "Exclusive Melee"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win with an unopposed attack against the Target, inflict 1 [[/status Bind]] and 2 [[/status Sinking]].</p><p><strong>Costo</strong></p><p>300k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusivemelee/miserymachine",
+  "name": "Misery Machine",
+  "folder": [
+   "Exclusive Melee"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Devastating Hit, gain 4 [[/status Charge]].</p><p><strong>Costo</strong></p><p>300k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusivemelee/beartrap",
+  "name": "Bear Trap",
+  "folder": [
+   "Exclusive Melee"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win while performing an Opportunity Attack, inflict 1 [[/status Bind]] and 3 [[/status Bleed]].</p><p><strong>Costo</strong></p><p>450k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusivemelee/springloadmechanism",
+  "name": "Spring-Load Mechanism",
+  "folder": [
+   "Exclusive Melee"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win, you may shove the enemy 1 SQR towards any direction (Except up or down). If the Target collides with a wall, they take 1d8 Force Damage.</p><p><strong>Costo</strong></p><p>450k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusivemelee/connectthedots",
+  "name": "Connect the Dots",
+  "folder": [
+   "Exclusive Melee"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>If the Target has 6 [[/status Rupture]] or 4 [[/status Tremor]], gain the effects of [M] Increased Range. This does not stack with the weapon effect.</p><p><strong>Costo</strong></p><p>450k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusivemelee/fullchimney",
+  "name": "Full Chimney",
+  "folder": [
+   "Exclusive Melee"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win, if you are at a natural cap for [[/status Smoke]], inflict 2 [[/status Smoke]].</p><p><strong>Costo</strong></p><p>450k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusivemelee/icebreaker",
+  "name": "Icebreaker",
+  "folder": [
+   "Exclusive Melee"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win, you may apply the Shatter 2 skill effect to the clash effect.<br>Reusable. (3 uses)</p><p><strong>Costo</strong></p><p>450k ahn</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "exclusivemelee/boomburst",
+  "name": "Boom Burst",
+  "folder": [
+   "Exclusive Melee"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win, if the user has 4+ [[/status Tremor]], burst [[/status Tremor]] on self and apply [[/status Tremor]] Slam 2 to self and the Target.<br>Reusable. (3 uses)</p><p><strong>Costo</strong></p><p>450k ahn</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "exclusivemelee/groundrumbler",
+  "name": "Ground Rumbler",
+  "folder": [
+   "Exclusive Melee"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win, you may apply the “Earthquake 1” skill effect to the clash effect.<br>Reusable.</p><p><strong>Costo</strong></p><p>600k ahn</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "exclusivemelee/hookedlining",
+  "name": "Hooked Lining",
+  "folder": [
+   "Exclusive Melee"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win, you can choose to consume 3 [[/status Bleed]] on the Target and one use of this attachment to inflict 1 Hemorrhage.<br>Reusable.</p><p><strong>Costo</strong></p><p>600k ahn</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "exclusivemelee/controlmatrix",
+  "name": "Control Matrix",
+  "folder": [
+   "Exclusive Melee"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win, apply the Goading Strike skill effect to the Target.<br>Reusable. (3 uses)</p><p><strong>Costo</strong></p><p>600k ahn</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ },
+ {
+  "uid": "exclusivemelee1handed/pivotpoint",
+  "name": "Pivot Point",
+  "folder": [
+   "Exclusive Melee 1-Handed"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win while adjacent to the Target, you can move through the Target to the opposite side without proccing Opportunity Attacks.</p><p><strong>Costo</strong></p><p>150k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusivemeleeoffensive1handed/oneinchpunch",
+  "name": "One Inch Punch",
+  "folder": [
+   "Exclusive Melee Offensive 1-Handed"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win using Vital Strike or Knockout Strike with this weapon, regain 1 Emotion.</p><p><strong>Costo</strong></p><p>300k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusivemelee2handed/backburner",
+  "name": "Back Burner",
+  "folder": [
+   "Exclusive Melee 2-Handed"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win, if there is an ally standing adjacent to the enemy Target, inflict 2 [[/status Burn]].</p><p><strong>Costo</strong></p><p>300k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusivemelee2handed/twistedimpediment",
+  "name": "Twisted Impediment",
+  "folder": [
+   "Exclusive Melee 2-Handed"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Win against a Target with [[/status Bind]], Inflict 2 [[/status Ruin]]</p><p><strong>Costo</strong></p><p>300k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusivemelee2handed/superpositioner",
+  "name": "Superpositioner",
+  "folder": [
+   "Exclusive Melee 2-Handed"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On [[/status Rupture]] Burst, inflict 2 [[/status Tremor]] next Round. <br>On [[/status Tremor]] Burst, inflict 2 [[/status Rupture]] next Round.</p><p><strong>Costo</strong></p><p>450k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusivemelee2handed/kneejerkreaction",
+  "name": "Knee-Jerk Reaction",
+  "folder": [
+   "Exclusive Melee 2-Handed"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Clash Lose, you may spend a use of this attachment and 4 emotion to use the Mood Swing technique.</p><p><strong>Costo</strong></p><p>600k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusiveranged/electrifiedbarrel",
+  "name": "Electrified Barrel",
+  "folder": [
+   "Exclusive Ranged"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On [[/status Rupture]]/Tremor Burst, inflict 1 [[/status Paralysis]] next Round. This effect activates once per Burst.</p><p><strong>Costo</strong></p><p>450k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusiveranged/laserpointer",
+  "name": "Laser Pointer",
+  "folder": [
+   "Exclusive Ranged"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On Hit, reduce the [[/status Poise]] Die from a d10 to a d8 for the purposes of this attack.</p><p><strong>Costo</strong></p><p>600k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusiveranged/bayonet",
+  "name": "Bayonet",
+  "folder": [
+   "Exclusive Ranged"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>When making a Melee Attack with this weapon, it is under the effects of [M] Increase Range.</p><p><strong>Costo</strong></p><p>600k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "exclusiveranged/heavydraw",
+  "name": "Heavy Draw",
+  "folder": [
+   "Exclusive Ranged"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>When making a Ranged Attack with this weapon, it is under the effects of [R] Overheat.</p><p><strong>Costo</strong></p><p>600k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "norestrictions/trainingwheels",
+  "name": "Training Wheels",
+  "folder": [
+   "No Restrictions"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>When attacking with this Weapon, all damage dealt as a result is automatically considered non-lethal.</p><p><strong>Costo</strong></p><p>150k ahn</p>",
+  "rank": 1,
+  "form": "none",
+  "price": 0
+ },
+ {
+  "uid": "norestrictions/emotionaldisruptor",
+  "name": "Emotional Disruptor",
+  "folder": [
+   "No Restrictions"
+  ],
+  "type": "tool",
+  "description": "<p><strong>Efecto</strong></p><p>On [[/status Sinking]] Burst, if the Target Panicked, regen 1 Light. This counts towards your per combat Light Regeneration Cap.<br>Reusable. (3 uses)</p><p><strong>Costo</strong></p><p>600k ahn</p>",
+  "rank": 1,
+  "form": "reusable",
+  "price": 0
+ }
+]

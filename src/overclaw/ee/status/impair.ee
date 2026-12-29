@@ -1,0 +1,5 @@
+[Before Dealing HP Attack Damage]
+reduce damage by Impair after resistances
+
+[End of Round]
+lose all Impair on self

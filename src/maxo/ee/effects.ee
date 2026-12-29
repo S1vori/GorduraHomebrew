@@ -1,0 +1,128 @@
+# Mismo formato que src/overclaw/ee/effects.ee. Van en un augment que se activa al manifestar el Mystery.
+
+=== augment/Raise Attack
+[Always Active]
+power up attack N;
+
+=== augment/Raise Block
+[Always Active]
+power up block N;
+
+=== augment/Raise Evade
+[Always Active]
+power up evade N;
+
+=== augment/Action Surge
+[Always Active]
+gain 1 Action;
+
+=== augment/Retaliate
+[Always Active]
+gain N Counter Reaction;
+
+=== augment/Sanity Drain
+[End of Round]
+deal (2*N) sp damage after resistances to self;
+
+=== augment/Prowess
+#? {} | On Clash Start | {mystery:{speed:9}} | {mystery:{speed:2}} | POWER(c.bag), '2,2,2'
+#? {} | On Clash Start | {mystery:{speed:30}} | {mystery:{speed:2}} | POWER(c.bag), '3,3,3'
+#? {} | On Clash Start | {mystery:{speed:2}} | {mystery:{speed:9}} | POWER(c.bag), '0,0,0'
+# mystery.speed lo calcula scripts/maxo.js: (Speed + Haste) - Bind.
+[On Clash Start]
+let $lead = (self.mystery.speed - target.mystery.speed);
+require ($lead) >= 3 then power up attack (min(3, $lead //f 3)) and power up block (min(3, $lead //f 3)) and power up evade (min(3, $lead //f 3));
+
+=== augment/Potency+
+#? {} | On Dialog Answer potencyBleed | {} | {} | c.flag('potency'), 2
+# Guarda el estado elegido una sola vez, en el orden de CHOICES; scripts/maxo.js suma los stacks.
+[On Equip]
+require hasFlag "potency" item == 0 then create dialog "Potency+: chosen status":
+  potencyBurn as "Burn",
+  potencyBleed as "Bleed",
+  potencyFrostbite as "Frostbite",
+  potencyRupture as "Rupture",
+  potencyTremor as "Tremor",
+  potencySinking as "Sinking",
+  potencyRuin as "Ruin",
+  potencyPoison as "Poison",
+  potencyShock as "Shock",
+  potencyFrenzy as "Frenzy",
+  potencyTerror as "Terror"
+  to self;
+
+[On Dialog Answer potencyBurn]
+set flag "potency" on item to 1;
+
+[On Dialog Answer potencyBleed]
+set flag "potency" on item to 2;
+
+[On Dialog Answer potencyFrostbite]
+set flag "potency" on item to 3;
+
+[On Dialog Answer potencyRupture]
+set flag "potency" on item to 4;
+
+[On Dialog Answer potencyTremor]
+set flag "potency" on item to 5;
+
+[On Dialog Answer potencySinking]
+set flag "potency" on item to 6;
+
+[On Dialog Answer potencyRuin]
+set flag "potency" on item to 7;
+
+[On Dialog Answer potencyPoison]
+set flag "potency" on item to 8;
+
+[On Dialog Answer potencyShock]
+set flag "potency" on item to 9;
+
+[On Dialog Answer potencyFrenzy]
+set flag "potency" on item to 10;
+
+[On Dialog Answer potencyTerror]
+set flag "potency" on item to 11;
+
+=== augment/Intensity+
+#? {} | On Dialog Answer intensitySmoke | {} | {} | c.flag('intensity'), 2
+# Guarda el estado elegido una sola vez, en el orden de CHOICES; scripts/maxo.js suma los stacks.
+[On Equip]
+require hasFlag "intensity" item == 0 then create dialog "Intensity+: chosen status":
+  intensityCharge as "Charge",
+  intensitySmoke as "Smoke",
+  intensityPoise as "Poise",
+  intensityCritical as "Critical",
+  intensityCombo as "Combo",
+  intensityStyle as "Style",
+  intensityBloodfeast as "Bloodfeast",
+  intensityAmmo as "Ammo",
+  intensityHealingEfficiency as "Healing Efficiency"
+  to self;
+
+[On Dialog Answer intensityCharge]
+set flag "intensity" on item to 1;
+
+[On Dialog Answer intensitySmoke]
+set flag "intensity" on item to 2;
+
+[On Dialog Answer intensityPoise]
+set flag "intensity" on item to 3;
+
+[On Dialog Answer intensityCritical]
+set flag "intensity" on item to 4;
+
+[On Dialog Answer intensityCombo]
+set flag "intensity" on item to 5;
+
+[On Dialog Answer intensityStyle]
+set flag "intensity" on item to 6;
+
+[On Dialog Answer intensityBloodfeast]
+set flag "intensity" on item to 7;
+
+[On Dialog Answer intensityAmmo]
+set flag "intensity" on item to 8;
+
+[On Dialog Answer intensityHealingEfficiency]
+set flag "intensity" on item to 9;

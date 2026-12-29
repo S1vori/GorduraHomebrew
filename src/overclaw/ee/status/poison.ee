@@ -1,0 +1,9 @@
+[On Action]
+proc Poison on self;
+
+[End of Round]
+proc Poison on self;
+
+[On Poison]
+let $doses = (Poison //f 10);
+require ($doses) > 0 then deal ($doses * (2 + self.claw.venom)) hp damage on self and lose ($doses * 2) Poison on self;

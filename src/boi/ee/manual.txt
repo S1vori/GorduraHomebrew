@@ -1,0 +1,28 @@
+// Efectos que se aplican a mano. El build pone el motivo como comentario en su celda de EasyEffects.
+// "## motivo" vale para los de abajo. "tipo/Nombre = texto" usa ese texto. Si el efecto tiene script, el texto dice qué parte falta.
+
+## Con script: falta una parte
+weapon/Reroll-Hit = El ataque repetido se hace a mano: un script no puede volver a atacar.
+skill/Reroll-Hit = El ataque repetido se hace a mano: un script no puede volver a atacar.
+weapon/[R] Tunnel Scope = El rango mínimo se controla a mano: el sistema no lo tiene.
+
+## Mueve personajes o pide elegir una dirección o una distancia en el mapa.
+outfit/Crooked Clothes
+weapon/[M] Raging Torrent = El rango extra depende de la skill que se elija, y el sistema mide el rango antes. Se controla a mano.
+
+## Cambia una regla del sistema que un script no puede tocar.
+skill/Singleton - Blue Trace
+augment/Ripping Rupture
+augment/Faithful Confidence
+augment/Sudden Pressure
+
+## Da un ataque de más o usa la acción de otro personaje.
+augment/Killzone
+augment/Target For Feasting = La marca y lo que hace cada aliado al golpear se llevan a mano.
+
+## Depende de la narración, del GM o de algo que la ficha no registra.
+augment/Indebted
+augment/One-Armed
+augment/Armless
+augment/Potential = Mientras este augment esté activo, scripts/boi.js no da Shin. Cuando el potencial despierta en la historia, hay que apagarlo a mano.
+augment/Unrelenting Spirit = El sistema no avisa cuando hay un Sacrificial Injury: el Shin se da a mano. Mientras esté activo, scripts/boi.js deja de dar Shin por tener poco SP.

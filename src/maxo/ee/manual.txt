@@ -1,0 +1,23 @@
+// Efectos que se aplican a mano. El build pone el motivo como comentario en su celda de EasyEffects.
+// "## motivo" vale para los de abajo. "tipo/Nombre = texto" usa ese texto. Si el efecto tiene script, el texto dice qué parte falta.
+
+## La ficha no registra el tamaño, las casillas ni el terreno del Fathom: se arma y se controla en el mapa.
+augment/Barrier ★
+augment/Borderless ★
+augment/Centered
+augment/Pocket Dimension ★
+augment/Extra Space
+augment/Less Space
+augment/Impassable
+augment/Concealing
+augment/Blockade
+augment/Hazard
+augment/Difficult
+
+## Depende de lo que se acuerde con el GM o de una elección que la ficha no registra.
+augment/Authority+
+augment/Mysterious Function
+augment/Practical Use
+
+// Con script: lo que falta hacer a mano.
+status/Partial Distortion = Al usar Dash, empujar a los enemigos por los que pasa y tirar el Force Damage contra una pared va a mano.

@@ -1,0 +1,2 @@
+[On Gain]
+require ("Blade's Art") > (self.rank + 3) then set "Blade's Art" to (self.rank + 3) on self;

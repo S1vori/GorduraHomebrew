@@ -1,0 +1,12 @@
+# Los flags los ponen los modificadores (Vulnerable, Half-Assed, etc.). Cuando se gana y se pierde: scripts/boi.js.
+[On Taking HP Attack Damage]
+require hasFlag "shinNoGuard" self == 0 and hasFlag "shinHalf" self == 0 then reduce damage by (min(Shin, 3)) after resistances;
+require hasFlag "shinNoGuard" self == 0 and hasFlag "shinHalf" self == 1 then reduce damage by 1 after resistances;
+
+[On Taking ST Attack Damage]
+require hasFlag "shinNoGuard" self == 0 and hasFlag "shinHalf" self == 0 then reduce damage by (min(Shin, 3)) after resistances;
+require hasFlag "shinNoGuard" self == 0 and hasFlag "shinHalf" self == 1 then reduce damage by 1 after resistances;
+
+[End of Round]
+require hasFlag "shinNoRegen" self == 0 and hasFlag "shinHalf" self == 0 then regen sp (max(self.stat.pru, 1));
+require hasFlag "shinNoRegen" self == 0 and hasFlag "shinHalf" self == 1 then regen sp (max(self.stat.pru, 1) //f 2);

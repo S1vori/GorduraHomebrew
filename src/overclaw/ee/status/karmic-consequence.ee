@@ -1,0 +1,6 @@
+[Start of Round]
+gain ("Karmic Consequence") Fragile on self;
+
+[On Clash Start]
+power down defense ("Karmic Consequence" //f 2);
+power down attack ("Karmic Consequence" //f 5);

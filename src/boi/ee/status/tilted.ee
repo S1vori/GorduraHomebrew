@@ -1,0 +1,9 @@
+# El movimiento y las skills de Tilted los resuelve scripts/boi.js con el burst.
+[On Being Hit]
+burst Tilted on self;
+
+[On Burst]
+lose all Tilted on self;
+
+[End of Round]
+lose all Tilted on self;

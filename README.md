@@ -1,21 +1,200 @@
 # Gordura Unida Homebrew
 
 Módulo de Foundry VTT con compendios de homebrew para [Project Moon TTRPG](https://github.com/Leetram519/Project-Moon-TTRPG).
-No oficial y sin fines comerciales.
+Requiere Foundry 14 y el sistema 0.1.5 o posterior. No oficial y sin fines comerciales.
 
 ## Instalar
 
-Requiere Foundry 14 y el sistema Project Moon TTRPG 0.1.5 o posterior. En *Add-on Modules > Install Module*, pegar en
-*Manifest URL*:
+En *Add-on Modules > Install Module*, pegar en *Manifest URL*:
 
 ```
-https://github.com/S1vori/PMTTRPGHomebrew/releases/latest/download/module.json
+https://github.com/S1vori/GorduraHomebrew/releases/latest/download/module.json
 ```
+
+## Contenido
+
+| Homebrew | Compendios | Estado |
+| --- | --- | --- |
+| overCLAW 1.1 | Estados, Efectos, Objetos, Reglas | Contenido completo; automatizados 904 de 1266 efectos |
+| Boi's Homebrew Effects List | Estados, Efectos, Reglas | Completo salvo Ammo; automatizados 156 de 169 efectos |
+| Maxo's Abnormal Mystery Research | Efectos, Plantillas de Mystery, Enemigos, Reglas | Contenido completo; automatizados 27 de 41 efectos |
+
+Los efectos oficiales que el sistema ya trae no se duplican. El detalle está en
+[docs/overclaw-import.md](docs/overclaw-import.md), [docs/boi-import.md](docs/boi-import.md) y
+[docs/maxo-import.md](docs/maxo-import.md).
+
+La lista de efectos automatizados y de los que siguen a mano está en
+[docs/efectos-automatizados.md](docs/efectos-automatizados.md).
+
+Cada homebrew se activa solo la primera vez que se abre un mundo con el módulo. Después se prende, se apaga
+y se le cambia la prioridad en *Configuración > Project Moon TTRPG > Homebrew Menu*.
+
+## Armar e instalar desde el código
+
+En PowerShell, con Foundry cerrado:
+
+```powershell
+.\build.ps1 -Install
+```
+
+No hace falta instalar Node: usa el que trae Foundry.
+
+## Publicar una versión
+
+Subir la versión en `module.json` (en `version` y en `download`), hacer commit y push, y correr:
+
+```powershell
+.\publish.ps1
+```
+
+## Elegir imágenes
+
+Las imágenes propias se guardan en el repositorio y viajan dentro del módulo. Hay dos maneras de elegirlas:
+
+- **Desde Foundry:** desbloquear el compendio, abrir el documento y cambiarle la imagen. Con Foundry cerrado,
+  `.\build.ps1 -Images` la guarda en el repositorio; `.\build.ps1 -Install` lo hace solo antes de instalar.
+- **Con archivos:** dejar cada imagen en `images/<homebrew>/<tipo>/<nombre>.webp`. Las carpetas están explicadas en
+  [images/LEEME.md](images/LEEME.md).
+
+Para volver a la imagen original, borrar el archivo de `images/` o su línea en `src/images.json`. De lo editado en los
+compendios solo se conservan las imágenes: cualquier otro cambio se pierde al instalar.
+
+## Actualizar overCLAW
+
+```powershell
+python tools\import_overclaw.py "C:\ruta\CLAW.xlsx"
+```
+
+Eso regenera los JSON de `src/overclaw/`, que no se editan a mano. Para Boi, reemplazar `src/boi/source.md` con el
+texto del Google Doc y correr `python tools\import_boi.py`. Para Maxo, editar `source.md`, `enemies.md` o `sheets.json`
+en `src/maxo/` y correr `python tools\import_maxo.py`. Tras actualizar el sistema, correr antes
+`.\build.ps1 -SrdIndex`.
+
+## Automatizar
+
+**Efectos:** `tools/auto.cjs` escribe el script a partir del texto. Cada regla reconoce una forma de frase completa; si algo
+no encaja, el efecto queda manual. Los textos únicos se escriben a mano en `src/<homebrew>/ee/effects.ee`, que tiene
+prioridad. Cada regla o script nuevo necesita un caso en `tools/test.cjs`. Si un homebrew se vuelve a importar, conviene
+revisar que el texto de los efectos escritos a mano no haya cambiado.
+
+**Lo que EasyEffects no puede hacer** va en un solo archivo por homebrew: `scripts/boi.js`, `scripts/overclaw.js` y
+`scripts/maxo.js`. No importan nada del sistema: `scripts/main.js` les pasa lo que necesitan y les reparte los avisos. Un
+script les pide algo con `proc Nombre` y lee sus datos como `(self.claw.dato)` o `(self.mystery.speed)`. Los efectos y
+estados que resuelven enteros se explican en `src/<homebrew>/ee/externo.txt` y se prueban en `tools/test.cjs`: el build
+pone esa explicación como comentario (`#`) en la celda de EasyEffects y cuenta el efecto como automatizado. Los que se
+aplican a mano tienen su motivo en `src/<homebrew>/ee/manual.txt`. Ninguna celda puede quedar vacía: el build falla. Los
+datos `claw` que lee un script se explican solos, desde la tabla `FACTS` de `tools/auto.cjs`. El sistema borra
+los comentarios al copiar un efecto a un arma, outfit, skill o augment, así que se leen en el efecto, no en el objeto.
+
+**Arreglo del sistema:** `scripts/regen.js` aplica el Regen HP y el Regen ST que el sistema 0.1.5 anota durante un clash y
+nunca cura. Funciona aunque los homebrews estén apagados. Si una versión nueva del sistema lo corrige, hay que borrarlo.
+
+**Estados:** cada script de EasyEffects va en `src/<homebrew>/ee/status/<slug>.ee`. El build los
+revisa con el parser del sistema y `tools/test.cjs` los ejecuta con su intérprete; cada script nuevo necesita un caso ahí.
+
+La referencia del lenguaje es la [documentación de EasyEffects](https://leetram519.github.io/Project-Moon-TTRPG/). Va por
+delante del sistema 0.1.5, que todavía **no** acepta `{ }`, `for each`, `count of`, `within`, `adjacent to` ni `except`.
+
+### Estados con límites conocidos
+
+- **Rhythm:** los stacks indican el movimiento; 5 es el Final. No se quita al salir de Stagger.
+- **Shock:** no se quita al salir de Stagger.
+- **Taunted:** el +1 o -1 y la pérdida de stacks son automáticos; que un Taunted mayor reemplace a otro, no.
+- **Aggro:** manual, la redirección la resuelve la acción Protect del sistema.
+- **Combo, Style, Ammo, Bloodfeast, Healing Efficiency, Lodge, Prescript y Unlock:** los lleva `scripts/overclaw.js`. Combo
+  solo cuenta para quien tenga un efecto que lo nombre.
+
+### Por qué hay efectos que siguen a mano
+
+- Mueven, agarran o lanzan personajes a un lugar que hay que elegir en el mapa, o crean paredes, Hazards y terreno.
+- Dan ataques, reacciones o turnos de más, o reemplazan el ataque por varios.
+- Dependen de una decisión del GM, de la narración o de objetos y brazos que la ficha no registra.
+- Cambian una regla del sistema que no avisa (empates, dados repetidos, tablas de Panic, Weaknesses).
+
+### Efectos con límites conocidos
+
+- **Con aviso en el chat:** varios efectos hacen su parte de números y dejan un mensaje con lo que falta mover o elegir.
+- **Mystery de Maxo's:** en combate, prender el augment es manifestarlo. Si no alcanza lo que pide, no se prende. Fuera de
+  combate no cobra nada.
+- **Uncontrollable Monster:** vale con cualquier Panic, porque el sistema no guarda qué lo causó.
+- **Persistence (augment):** para reiniciar la cuenta de tiradas hay que apagarlo y prenderlo.
+- **Transferencias (Compulsion, RupturiaManiac, etc.):** preguntan la dirección en cada golpe, aunque el texto la fije al
+  adquirir el efecto. Los *maniac* oficiales hacen lo mismo.
+- **Marked Target:** el script no comprueba que el objetivo esté marcado.
+- **Consumir un recurso propio (Charge - X):** se paga al usar la skill. Si no alcanza, no se gasta ni se aplica nada.
+- **Mínimo de stacks (Enfeeble, Chainsmoker, etc.):** se repone al equipar, al empezar el combate y en cada ronda.
+- **"To self or ally" (Charge - Boost, etc.):** se aplica a quien usa la skill, como en los oficiales.
+- **Dar algo a un aliado:** pregunta a quién. Los que se reparten a todos los que estén cerca miden la distancia en la escena.
+- **Action Skills:** se usan desde la ficha; pregunta si pagar la Action y la Light.
+- **Skills que piden Combo:** si no alcanza, el efecto no se aplica, pero nada impide usar la skill.
+
+### Equipment Forms de overCLAW
+
+Con overCLAW activo, los menús Form, Hand y Outfit Property suman las formas de overCLAW, y debajo se ve qué hace la
+elegida. El sistema solo guarda sus propias formas: el objeto conserva una oficial y la elegida va en un flag del módulo
+(`scripts/forms.js`), que suma la diferencia.
+
+- **Automático:** bonos fijos de dado, EP, rango y manos, el Reduce Status de Reassuring y la reacción de Revolver y
+  Semi-Auto 1H. El resto se resuelve a mano con el texto.
+- **Reacción de Revolver y Semi-Auto 1H:** cambia el máximo, así que al cambiar de arma en combate se nota recién
+  cuando se recargan las reacciones.
+- **Innate (0 manos):** se lleva como *Worn* y no aparece en Change Weapons.
+- **Tras actualizar el sistema:** revisar esto primero, porque se engancha a sus cálculos internos.
+
+### Boi's Homebrew
+
+- **Shin (reglas):** va en su propia pestaña (ver *Pestañas Shin y E.G.O*). Es un *augment* con los efectos de la carpeta
+  Shin, y sus puntos salen del Rank de Shin.
+- **Shin (estado):** automatiza el efecto base: menos daño y SP al final de la ronda. Los modificadores que lo cambian, como
+  Half-Assed o A Bloody Past, se ajustan a mano.
+- **Mang:** suma Power y daño. Quitar los stacks y perder el SP al terminar la skill es manual.
+- **Tilted:** al recibir un golpe avisa cuántos SQR mover; el movimiento y el daño por choque son manuales.
+- **Immobilized y Stunned:** ponen en 0 el movimiento, y Stunned también acciones y reacciones, hasta el final de la
+  ronda siguiente.
+- **Sin Ammo:** el estado y los efectos de munición no se importan porque suponen las balas de las reglas base. Se usan los
+  de Ammo ReLoaded, que trae overCLAW.
+- **Marked For Vengeance:** lo resuelve el módulo (`scripts/boi.js`). Desde la ronda 2, *Vengeance's Mark* va a quien más
+  daño de HP hizo en la ronda anterior a los aliados de quien tiene el augment, sin contarlo a él. Si nadie los lastimó, no
+  cambia; si el marcado cae, pasa al siguiente; al borrar el combate se quita. Solo cuenta el daño con atacante conocido.
+- **Engraving Tattoo:** ofrece los seis Marks oficiales contra enemigos, tenga o no el personaje esos augments. Quitar el Mark
+  del objetivo anterior es manual.
+- **Old Bones:** cuenta *Vengeance's Mark* y los Marks oficiales que estén puestos como estado.
+- **Blade's Art:** solo limita sus stacks a Rank + 3.
+
+### Maxo's Abnormal Mystery Research
+
+- **Awakened Mystery:** los ataques son armas *innate* y Block y Evade son skills, con los dados del documento. Equipar el arma
+  para usarla. Los 10 SP se descuentan a mano; en la pestaña E.G.O las skills Awakened no gastan Light.
+- **Manifested y Fathom Mystery:** son *augments* aparte. Prenderlos en combate es activar el Mystery: el módulo revisa y cobra
+  los requisitos. El mapa del Fathom es manual, y también apagarlo al quedar Staggered o en Panic.
+- **Puntos:** Manifested tiene Rank × 2 + 4, Awakened (Rank + 3) × 2 y Permanent Rank × 4 + 4 (Tool, 4 menos). A un arma
+  u outfit Permanent se le suman los puntos extra de sus formas. En Dual Weapons, restar 4 a cada una.
+- **Partial Manifestation y Partial Distortion:** son estados. El personaje tiene que estar en un combate iniciado para recibir las
+  Counter Reactions. El Awakened de un solo uso se gasta en su primer clash y se borra la ronda siguiente; un Evade ganado se
+  puede reciclar hasta entonces.
+- **Potency+ e Intensity+:** hay una versión por estado. Como en las skills *Estado+* oficiales, solo ven lo que se aplica en
+  el momento: lo que llega la ronda siguiente, como Rupture sin Instant Rupture, no cuenta.
+- **Sanity Quickfix:** el sistema ya trae las dos fórmulas de SP en *Configuración > Project Moon TTRPG*.
+- **Enemigos:** el HP es el del PDF, más bajo que el de la fórmula actual del sistema. El compendio de Maxo usa efectos de
+  overCLAW. Los efectos marcados {C} en el PDF llevan el texto de la lista de efectos de Maxo
+  (`src/maxo/mced.json`), que es más nueva: algunos costos cambiaron. Las diferencias figuran en
+  [docs/maxo-enemies.md](docs/maxo-enemies.md). Sus comportamientos y eventos están en la ficha, en la pestaña del GM.
+
+## Pestañas Shin y E.G.O
+
+El GM las habilita o las quita desde el menú de la ventana de la ficha (los tres puntos), tanto en personajes como en
+enemigos. Shin necesita Boi's activo y E.G.O necesita Maxo's.
+
+- **Quitar** no borra nada: esconde la pestaña con sus objetos, los apaga y no deja prenderlos. Si es Shin, también quita sus stacks.
+- **Fichas de antes:** si ya tenían Shin o un Mystery, la pestaña aparece sola y el Rank de Shin es el del personaje.
+- **Rank de Shin:** *Subir Rank* descuenta los Ego Shards de la tabla (6, 12, 18, 24, 30 y 36). El GM puede corregirlo a mano. Los
+  enemigos usan su propio Rank si no se cambia.
+- **Mover un objeto:** en su ventana, pestaña *Advanced*, menú *Sección*. Un jugador solo ve las secciones habilitadas.
+
+El código está en `scripts/sections.js`. Muda las filas que ya dibujó el sistema, así que conviene revisarlo si una versión nueva
+cambia la ficha.
 
 ## Créditos
 
-El contenido es de sus autores:
-
-- **overCLAW:** Team overCLAW
-- **Boi's Homebrew:** Boi
-- **Maxo's Abnormal Mystery Research:** Sygian Maksym
+Boi's Homebrew Effects List es obra de Boi. overCLAW es obra del Team overCLAW. Maxo's Abnormal
+Mystery Research es obra de Sygian Maksym y colaboradores. Los créditos completos están en el compendio de reglas.

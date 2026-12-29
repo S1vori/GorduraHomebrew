@@ -1,0 +1,16 @@
+[On Applied]
+set flag "rounds" on item to 0;
+set movement to 0 on self;
+set Action to 0 on self;
+set Reaction to 0 on self;
+
+[Turn Start]
+set movement to 0 on self;
+set Action to 0 on self;
+set Reaction to 0 on self;
+
+# Dura hasta el final de la ronda siguiente.
+[End of Round]
+let $rounds = (item.flag.rounds);
+require ($rounds) >= 1 then lose all Stunned on self;
+require ($rounds) < 1 then set flag "rounds" on item to 1;

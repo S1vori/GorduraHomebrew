@@ -1,0 +1,9 @@
+[On Action]
+proc Terror on self;
+
+# Sin SP (maximo 0): todos los stacks a HP.
+[On Terror]
+require (self.sp.max) == 0 then deal (Terror) hp damage to self;
+require (self.sp.max) != 0 then deal (Terror //f 2) sp damage to self;
+require (self.claw.keep.Terror) == 0 then halve Terror on self;
+require (self.claw.keep.Terror) >= 1 then set flag "keepTerror" on self to (self.claw.keep.Terror - 1);

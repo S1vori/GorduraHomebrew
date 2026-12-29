@@ -1,0 +1,5 @@
+[Before Dealing ST Attack Damage]
+reduce damage by "Stagger Impair" after resistances
+
+[End of Round]
+lose all "Stagger Impair" on self

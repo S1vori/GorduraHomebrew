@@ -1,0 +1,21 @@
+[Always Active]
+power up attack 3;
+power up block 3;
+power up evade 3;
+
+[On Applied]
+lose all "Panic [Fight]" on self;
+lose all "Panic [Flight]" on self;
+lose all "Panic [Fawn]" on self;
+lose all "Panic [Freeze]" on self;
+regen light 99 on self;
+set flag "retaliate" on item to 2;
+gain 3 Counter Reactions on self;
+
+# El primer turno empezo al aplicarse.
+[Turn Start]
+require hasFlag "retaliate" item == 1 and (item.flag.retaliate) >= 1 then gain 3 Counter Reactions on self and set flag "retaliate" on item to (item.flag.retaliate - 1);
+
+[On Combat End]
+require (self.sp) <= 0 then message "(self.name): sigue en 0 SP al terminar el combate, le toca Tribulation." on self;
+lose all "Partial Distortion" on self;

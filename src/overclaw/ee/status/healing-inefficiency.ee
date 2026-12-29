@@ -1,0 +1,6 @@
+# Corre antes de aplicar la curacion: se descuenta de lo que realmente recupera para no bajar a 0 HP en el medio.
+[On Being Healed HP]
+let $landed = (min(heal.amount, self.hp.max - self.hp));
+let $net = ($landed - "Healing Inefficiency");
+require ($landed) > 0 and ($net) < 0 then deal (0 - $net) hp damage to self;
+require ($landed) > 0 then reduce heal by (heal.amount - max($net, 0)) and lose all "Healing Inefficiency" on self;

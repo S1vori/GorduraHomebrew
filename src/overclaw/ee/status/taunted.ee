@@ -1,0 +1,9 @@
+[On Clash Start with Attack]
+require (self.claw.attacking) == 1 and (self.claw.provoked) == 1 then power up attack 1;
+require (self.claw.attacking) == 1 and (self.claw.provoked) == 2 then power down attack 1;
+
+[Clash Win with Attack]
+require (self.claw.attacking) == 1 then lose 1 Taunted on self;
+
+[Clash Lose with Attack]
+require (self.claw.attacking) == 1 then lose 1 Taunted on self;
