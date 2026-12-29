@@ -19,6 +19,10 @@ import { createMaxo } from "./maxo.js";
 import { payRegen } from "./regen.js";
 import { createBoi, createVengeance, effectN } from "./boi.js";
 import { createOverclaw } from "./overclaw.js";
+import { CompendiumManager } from "../../../systems/projectmoonttrpg/module/homebrew/compendium/compendium-manager.js";
+import { applySyncedRegion, buildEasyEffectsFromEffects, splitManagedRegion, wrapSyncedRegion } from "../../../systems/projectmoonttrpg/module/easy-effects/sync-from-effects.js";
+import { createCatalog, createImporter } from "./importer.js";
+import { SheetError } from "./sheet-reader.js";
 
 const MODULE_ID = "pmttrpg-private-homebrew";
 const SYSTEM_ID = "projectmoonttrpg";
@@ -401,6 +405,114 @@ Hooks.on("preCreateItem", (item) => {
 });
 Hooks.on("createItem", (item, options, userId) => {
   if (userId === game.user.id && game.user.isGM && item.actor) sections.created(item).catch(fail("Secciones"));
+});
+
+// ── Importar fichas de Google Sheets ─────────────────────────────────────────
+
+/** Efectos, estados y objetos de los compendios. Primero los del sistema, despues los de este modulo y al final los del mundo. */
+async function importCatalog() {
+  const order = (pack) => (pack.metadata.packageName === SYSTEM_ID ? 0 : pack.metadata.packageName === MODULE_ID ? 1 : 2);
+  const packs = game.packs.filter((pack) => pack.documentName === "Item").sort((a, b) => order(a) - order(b));
+  const lists = await Promise.all(packs.map(async (pack) => {
+    const index = await pack.getIndex({ fields: ["system"] });
+    const active = CompendiumManager.getPack(pack.collection)?.isActive !== false;
+    return [...index].map(({ uuid, name, type, img, system }) => ({ uuid, name, type, img, system: system ?? {}, active, label: pack.title }));
+  }));
+  const world = game.items.map((i) => ({ uuid: i.uuid, name: i.name, type: i.type, img: i.img, system: i._source.system, active: true, label: "el mundo" }));
+  return createCatalog([...lists.flat(), ...world]);
+}
+
+/** Ventana con contenido vivo. Si algo falla lo muestra ahi mismo y sigue abierta. */
+function importDialog({ title, content, ok, submit, wide = false }) {
+  return new Promise((resolve) => {
+    let failed = false;
+    const alert = document.createElement("p");
+    alert.className = "notification error";
+    alert.hidden = true;
+    const dialog = new foundry.applications.api.DialogV2({
+      window: { title, icon: "fa-solid fa-file-import", resizable: wide }, position: { width: wide ? 640 : 520 }, form: { closeOnSubmit: false },
+      content: '<div class="pmhb-import-slot"></div>',
+      buttons: [
+        { action: "ok", label: ok, icon: "fa-solid fa-check", default: true, callback: async () => {
+          failed = false;
+          alert.hidden = true;
+          try { return await submit(); } catch (error) {
+            failed = true;
+            if (!(error instanceof SheetError)) fail("Importar ficha")(error);
+            alert.textContent = error instanceof SheetError ? error.message : `No se pudo completar: ${error.message}`;
+            alert.hidden = false;
+            return null;
+          }
+        } },
+        { action: "cancel", label: "Cancelar", icon: "fa-solid fa-xmark", callback: () => null },
+      ],
+      submit: async (result) => { if (!failed) { resolve(result === "cancel" ? null : result); await dialog.close(); } },
+    });
+    dialog.addEventListener("close", () => resolve(null), { once: true });
+    dialog.render({ force: true }).then(() => dialog.element.querySelector(".pmhb-import-slot").replaceChildren(content, alert));
+  });
+}
+
+async function saveImport({ actor, type, img, plan }) {
+  const { fields, create, update, remove, statuses, now } = plan;
+  const flags = { [MODULE_ID]: { sheet: plan.flags } };
+  let target = actor;
+  if (!target) {
+    const { name = "Personaje importado", ...rest } = fields;
+    // Un GM que importa Mysteries o Shin habilita su pestaña.
+    const found = new Set(create.map((item) => sections.kindOf(item, { type, items: [], flags: {} })?.section).filter(Boolean));
+    if (found.size) flags[MODULE_ID].access = Object.fromEntries([...found].map((section) => [section, true]));
+    if (found.has("shin") && type === "character") flags[MODULE_ID].shinRank = getRankFromLevel(rest["system.attributes.level.value"]);
+    const data = { name, type, flags, ...foundry.utils.expandObject(rest) };
+    if (img) Object.assign(data, { img, prototypeToken: { texture: { src: img } } });
+    target = await CONFIG.Actor.documentClass.create(data);
+    if (!target) throw new Error("Foundry no creó el personaje.");
+  }
+  if (remove.length) await target.deleteEmbeddedDocuments("Item", remove.map((item) => item.id));
+  if (update.length) await target.updateEmbeddedDocuments("Item", update);
+  if (create.length) await target.createEmbeddedDocuments("Item", create);
+  // Al final: si algo de lo anterior falla, la proxima importacion todavia ve el cambio pendiente.
+  if (actor) await target.update({ ...fields, flags });
+  if (now) {
+    const pools = target.system.attributes;
+    await target.update(Object.fromEntries(["hp", "st", "sp", "light"].map((pool) => [`system.attributes.${pool}.value`, now[pool] ?? pools[pool].max])));
+  }
+  for (const { name, stacks } of statuses) await target.addStatusStacks(name, stacks, null, { originUuid: target.uuid, silent: true });
+  ui.notifications.info(`${target.name}: ficha importada.`);
+  target.sheet.render(true);
+  return target;
+}
+
+const importer = createImporter({
+  moduleId: MODULE_ID, rank: getRankFromLevel,
+  async script(effects) { const text = await buildEasyEffectsFromEffects(effects); return text ? wrapSyncedRegion(text) : ""; },
+  /** Cambia la parte que escribe el sistema y deja lo que se haya agregado a mano. */
+  join: (current, next) => applySyncedRegion(current, splitManagedRegion(next).managedInner),
+  denied: (item, actor) => sections.createDenied(item, actor, game.user.isGM),
+  sanity: () => ({ value: game.settings.get(SYSTEM_ID, "sanityFormula"), options: game.settings.settings.get(`${SYSTEM_ID}.sanityFormula`)?.type?.choices ?? {} }),
+}, {
+  dialog: importDialog, catalog: importCatalog, save: saveImport, notify: (text) => ui.notifications.info(text),
+  canCreate: (type) => (type === "npc" ? game.user.isGM : CONFIG.Actor.documentClass.canUserCreate(game.user)),
+  imagePicker: () => (game.user.can("FILES_BROWSE") ? foundry.applications.elements.HTMLFilePickerElement.create({ name: "img", type: "image", value: "" }) : null),
+});
+const openImporter = (actor) => importer.open(actor).catch((error) => {
+  if (!(error instanceof SheetError)) fail("Importar ficha")(error);
+  ui.notifications.error(error.message);
+});
+Hooks.on("renderActorDirectory", (app, element) => {
+  const host = element.querySelector(".directory-header .header-actions");
+  if (!host || host.querySelector(".pmhb-import-button") || !CONFIG.Actor.documentClass.canUserCreate(game.user)) return;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "pmhb-import-button";
+  button.innerHTML = '<i class="fa-solid fa-file-import" inert></i><span>Importar ficha</span>';
+  button.addEventListener("click", () => openImporter(null));
+  host.append(button);
+});
+Hooks.on("getHeaderControlsPMTTRPGCharacterSheet", (app, controls) => {
+  const actor = app.document;
+  if (actor.type !== "character" && actor.type !== "npc") return;
+  controls.push({ icon: "fa-solid fa-file-import", label: "Importar ficha", action: `${MODULE_ID}-import`, visible: () => actor.isOwner && !actor.pack, onClick: () => openImporter(actor) });
 });
 
 Hooks.once("init", () => {

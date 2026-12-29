@@ -1285,10 +1285,252 @@ async function testMain(failures, { load }) {
   const listen = (name, fn) => { (hooks.get(name) ?? hooks.set(name, []).get(name)).push(fn); };
   globalThis.Hooks = { on: listen, once: listen, call() {}, callAll: recordHook };
   try { await load("main.js"); } catch (error) { failures.push(`main.js: ${error.stack}`); } finally { globalThis.Hooks = old; }
-  for (const name of ["init", "ready", "i18nInit", "updateCombat", "preCreateItem", "renderPMTTRPGCharacterSheet", "getHeaderControlsPMTTRPGCharacterSheet", "pmttrpg.clashStarted", "pmttrpg.procTriggered", "pmttrpg.burstTriggered"]) {
+  for (const name of ["init", "ready", "i18nInit", "updateCombat", "preCreateItem", "renderPMTTRPGCharacterSheet", "getHeaderControlsPMTTRPGCharacterSheet", "renderActorDirectory", "pmttrpg.clashStarted", "pmttrpg.procTriggered", "pmttrpg.burstTriggered"]) {
     if (!hooks.has(name)) failures.push(`main.js: no atiende ${name}`);
   }
   return { hooks };
+}
+
+// ── Importar fichas ──────────────────────────────────────────────────────────
+
+/** Ficha inventada con la forma de la plantilla V1.6: solo las celdas que se usan. */
+function sheetRows(cells, size = 1000) {
+  const index = (letters) => [...letters].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1;
+  const rows = Array.from({ length: size }, () => Array(76).fill(""));
+  for (const [ref, value] of Object.entries(cells)) {
+    const [, letters, row] = ref.match(/^([A-Z]+)(\d+)$/);
+    rows[row - 1][index(letters)] = String(value);
+  }
+  return rows;
+}
+function blankSheet() {
+  const cells = { R7: "Fortitude", W7: "Prudence", AG5: "HEALTH", R23: "EXP", U23: 0, U21: 1, AO5: 96, AZ5: 24, AO7: 15, AZ7: 4, B865: "MAXO'S ABNORMAL MYSTERY REWORK", B826: "SPECIAL AKA HOMEBREW", B944: "TECHNIQUE", D944: "(Technique Name)", B956: "" };
+  for (const cell of ["R13", "W13", "AB13", "R20", "W20", "AB20"]) cells[cell] = 0;
+  const block = (type, row, extra) => { for (let i = 0; i < 22; i++) Object.assign(cells, { [`BT${row + i}`]: type, [`BU${row + i}`]: i - (i % 2) }); Object.assign(cells, extra); };
+  for (const r of [49, 71]) block("W", r, { [`B${r}`]: "(Weapon Name)", [`J${r}`]: "Melee", [`J${r + 1}`]: "Ranged", [`AI${r}`]: "(Weapon Name)", [`F${r + 2}`]: "---", [`AG${r + 3}`]: 1, [`BN${r + 3}`]: 1 });
+  block("O", 160, { B160: "(Outfit name)", Z160: "Def", B168: "8 Effect Slots", D162: "[x1] Normal" });
+  block("T", 293, { B293: "(Tool Name)", J293: "D", AI293: "(Tool Name)" });
+  block("A", 472, { B472: "(Augmentation name)", AD472: "Type", AT474: "Specialized part 1", AZ474: 0 });
+  for (const r of [561, 583]) block("S", r, { [`D${r}`]: "(Skill name)", [`R${r}`]: "Light", [`T${r}`]: 1, [`AJ${r}`]: "(Skill name)" });
+  Object.assign(cells, { B871: "AWAKENING", D871: "(Awakening Name)", AA871: "Melee Attack", BF871: 10, D879: "8 Effect Slots", B883: "PERMANENT", D883: "(Permanent Name)", V883: "Melee", V884: "Ranged",
+    B907: "PERMANENT", D907: "(Permanent Name)", AB907: "Def", B919: "PERMANENT", D919: "(Permanent Name)", B931: "MANIFESTED", D931: "(Manifested Name)", R933: "Mysterious Function 1", AA933: 0 });
+  return cells;
+}
+const blankBio = () => ({ B4: "Subject Name", B5: "Occupation", B14: "Background", AH44: "Interaction Reading Key", AH47: "S", AI47: "Support", AK47: "F", AL47: "Family", AP47: "C", AQ47: "Curiosity" });
+
+const toCsv = (rows) => rows.map((row) => row.map((cell) => (/[",\n]/.test(cell) ? `"${cell.replace(/"/g, '""')}"` : cell)).join(",")).join("\r\n");
+/** Excel minimo con esas hojas: { nombre: filas }. */
+function toXlsx(sheets) {
+  const zlib = require("zlib");
+  const esc = (text) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  const column = (i) => (i >= 26 ? column(Math.floor(i / 26) - 1) : "") + String.fromCharCode(65 + (i % 26));
+  const strings = [];
+  const cell = (value, ref) => {
+    if (/^(TRUE|FALSE)$/.test(value)) return `<c r="${ref}" t="b"><v>${value === "TRUE" ? 1 : 0}</v></c>`;
+    if (/^-?\d+$/.test(value)) return `<c r="${ref}" s="1"><f>A1</f><v>${value}.0</v></c>`;
+    strings.push(value);
+    return `<c r="${ref}" t="s"><v>${strings.length - 1}</v></c>`;
+  };
+  const pages = Object.values(sheets).map((rows) => `<worksheet><sheetData>${rows.map((row, y) => `<row r="${y + 1}">${row.map((v, x) => (v ? cell(v, `${column(x)}${y + 1}`) : `<c r="${column(x)}${y + 1}" s="2"/>`)).join("")}</row>`).join("")}</sheetData></worksheet>`);
+  const files = {
+    "xl/workbook.xml": `<workbook><sheets>${Object.keys(sheets).map((name, i) => `<sheet name="${esc(name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join("")}<sheet name="oculta" state="hidden" sheetId="9" r:id="rId9"/></sheets></workbook>`,
+    "xl/_rels/workbook.xml.rels": `<Relationships>${pages.map((_, i) => `<Relationship Id="rId${i + 1}" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}</Relationships>`,
+    "xl/sharedStrings.xml": `<sst>${strings.map((s) => `<si><r><t xml:space="preserve">${esc(s.slice(0, 2))}</t></r><r><t xml:space="preserve">${esc(s.slice(2))}</t></r></si>`).join("")}</sst>`,
+    ...Object.fromEntries(pages.map((xml, i) => [`xl/worksheets/sheet${i + 1}.xml`, xml])),
+  };
+  const [parts, central] = [[], []];
+  let offset = 0;
+  for (const [name, text] of Object.entries(files)) {
+    const [bytes, id] = [zlib.deflateRawSync(Buffer.from(text)), Buffer.from(name)];
+    const local = Buffer.alloc(30); local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(8, 8); local.writeUInt16LE(id.length, 26);
+    const entry = Buffer.alloc(46); entry.writeUInt32LE(0x02014b50, 0); entry.writeUInt16LE(8, 10); entry.writeUInt32LE(bytes.length, 20); entry.writeUInt16LE(id.length, 28); entry.writeUInt32LE(offset, 42);
+    parts.push(local, id, bytes); central.push(entry, id);
+    offset += local.length + id.length + bytes.length;
+  }
+  const end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(Object.keys(files).length, 10); end.writeUInt32LE(offset, 16);
+  const all = Buffer.concat([...parts, ...central, end]);
+  return all.buffer.slice(all.byteOffset, all.byteOffset + all.byteLength);
+}
+
+async function testImporter(failures, { load }, { parse }) {
+  const R = await load("sheet-reader.js");
+  const I = await load("importer.js");
+  const { FORMS } = await load("forms.js");
+  const { createSections } = await load("sections.js");
+  const S = await import(pathToFileURL(path.join(systemDir, "module", "easy-effects", "sync-from-effects.js")).href);
+  let cases = 0;
+  const check = (label, ...pairs) => { cases++; compare(failures, `Importar, ${label}`, pairs); };
+  const j = JSON.stringify;
+
+  // ── Compendio de prueba, con efectos escritos como los del sistema ──
+  const docs = [];
+  const effect = (name, appliesTo, system = {}, extra = {}) => docs.push({ name, type: "effect", uuid: `Compendium.${extra.pack ?? "srd.x"}.Item.${docs.length}`, active: true, label: "SRD", ...extra,
+    system: { appliesTo, cost: 2, stackMax: 5, canPositive: true, canNegative: true, procOn: "alwaysActive", procResult: "none", procChoice: "none", positive: `<p>${name}</p>`, negative: "", easyEffects: "", ...system } });
+  const inflict = "[Clash RESULT with CHOICE]\npositive:\ninflict N Bleed;\nnegative:\ngain N Bleed;";
+  effect("Inflict Bleed", "weapon", { procOn: "onClash", easyEffects: inflict }); effect("Inflict Bleed", "augment", { procOn: "onClash", easyEffects: inflict }); effect("Inflict Bleed", "skill", { procOn: "onClashResult", easyEffects: inflict });
+  effect("Inflict Type Fragile", "weapon", { easyEffects: "[On Use]\nheal 1 hp;" }); effect("Inflict Type Fragile", "weapon", { procOn: "onClashResult", easyEffects: "[Clash RESULT]\ninflict N Fragile;" });
+  effect("Multi-Hit", "skill", { cost: 6 }); effect("Bleed", "skill"); effect("Bleed+", "skill", { cost: 1 });
+  effect("Dice Max Up", "weapon", { easyEffects: "[Always Active]\npower up attack N;" });
+  effect("Bleed Bonus", "augment", { easyEffects: "[On Clash Start]\npower up CHOICE N;" }); effect("Terror Resistance", "augment", { cost: 1, easyEffects: "[On Taking Terror Damage]\npositive:\nreduce damage by N;\nnegative:\nincrease damage by N;" });
+  effect("Overcharged Drive [Strength]", "augment"); effect("Overcharged Drive [Endurance]", "augment");
+  effect("Guarded", "outfit", { easyEffects: "# Lo resuelve el modulo." }); effect("Apagado", "outfit", { cost: 3 }, { active: false, label: "Boi's" });
+  effect("Retaliate", "augment", {}, { pack: "m.maxo-effects" });
+  const item = (name, type, system) => docs.push({ name, type, uuid: `Compendium.m.items.Item.${docs.length}`, active: true, label: "x", img: "plantilla.webp", system });
+  item("Awakened Mystery: Melee Attack", "weapon", { weaponType: "melee", formProperty: "innate", handProperty: "def2h", bonusEP: 2, easyEffects: "[Always Active]\nset dice formula to 1d16;" });
+  item("Manifested Mystery", "augment", { active: false }); item("Rope", "tool", { form: "reusable", handProperty: "handless", toolKind: "market", damageType: "", inventoryTag: "tool", rank: 1, description: "<p>10 metros.</p>", effects: [], quantity: 1 });
+  docs.push({ name: "Burn", type: "status", active: true, uuid: "s", system: {} });
+  const byId = new Map(docs.map((d) => [d.uuid, d]));
+  const catalog = I.createCatalog(docs);
+
+  const access = { gm: true };
+  const sections = createSections("m", { isOn: () => true, isGM: () => access.gm, rankOf: () => 1, spent: () => false, warn() {}, closed: async () => {} });
+  const build = (sanity = "cr") => I.createBuilder({
+    moduleId: "m", rank: (level) => Math.floor(level / 3) + 1, denied: (data, actor) => sections.createDenied(data, actor, access.gm), sanity: () => ({ value: sanity, options: { maxos1: "Quickfix 1" } }),
+    script: async (effects) => { const old = globalThis.fromUuid; globalThis.fromUuid = async (id) => byId.get(id) ?? null; try { const text = await S.buildEasyEffectsFromEffects(effects); return text ? S.wrapSyncedRegion(text) : ""; } finally { globalThis.fromUuid = old; } },
+    join: (current, next) => S.applySyncedRegion(current, S.splitManagedRegion(next).managedInner),
+  });
+
+  // ── Lectura ──
+  check("links", R.parseLink("https://docs.google.com/spreadsheets/d/1Y76fwWQNc9ARkRcaVpCF_zxV1/edit?gid=5#gid=5")?.gid, "5", R.parseLink("https://docs.google.com.malo.com/spreadsheets/d/1Y76fwWQNc9ARkRcaVpCF_zxV1/"), null, R.parseLink("https://malo.com/?docs.google.com/spreadsheets/d/1Y76fwWQNc9ARkRcaVpCF_zxV1"), null, R.parseLink("hola"), null);
+  check("CSV con comillas y saltos", j(R.readCsv('a,"b ""c"", d\ne",\r\n,x')), j([["a", 'b "c", d\ne', ""], ["", "x"]]));
+  const failsWith = async (label, run, pattern) => { let message = "no fallo"; try { await run(); } catch (error) { message = error instanceof R.SheetError ? error.message : `otro error: ${error.message}`; } check(label, pattern.test(message) || message, true); };
+  const reply = (body, { ok = true, type = "text/csv" } = {}) => ({ ok, headers: { get: () => type }, text: async () => body });
+  const url = "https://docs.google.com/spreadsheets/d/1Y76fwWQNc9ARkRcaVpCF_zxV1/edit";
+  await failsWith("link invalido", () => R.openLink("hola"), /no es un link/);
+  await failsWith("ficha privada", async () => (await R.openLink(url, async () => { throw new TypeError("Failed to fetch"); })).read("1"), /compartila/);
+  await failsWith("pide iniciar sesion", async () => (await R.openLink(url, async () => reply("<html>", { type: "text/html" }))).read("1"), /compartila/);
+  await failsWith("no existe", async () => (await R.openLink(url, async () => reply("", { ok: false }))).read("1"), /compartila/);
+  await failsWith("archivo que no es Excel", () => R.openFile(new ArrayBuffer(100)), /no es un Excel/);
+  await failsWith("otra planilla", async () => R.parseSheet({ char: [["Gastos", "Enero"]] }), /V1\.6/);
+  await failsWith("otra Bio", async () => R.parseSheet({ char: sheetRows(blankSheet()), bio: [["x"]] }), /Bio/);
+  const page = 'items.push({name: "BioSheet", pageUrl: "x", gid: "7",initialSheet: ("7" == gid)});items.push({name: "Jun \\x26 co", pageUrl: "x", gid: "8",initialSheet: 1});items.push({name: "Homebrewed Effects", pageUrl: "x", gid: "9",a: 1});';
+  const tabs = (await R.openLink(url, async () => reply(page))).tabs;
+  check("lista de hojas", j(tabs.map((t) => `${t.name}/${t.key}`)), j(["BioSheet/7", "Jun & co/8", "Homebrewed Effects/9"]), R.pickTabs({ tabs, gid: "7" }).char.key, "8");
+  check("sin la lista quedan las conocidas", (await R.openLink(url, async () => reply("otra cosa"))).tabs.length, 2);
+  const many = ["CharSheet", "BioSheet", "Copy of CharSheet Ana", "Copy of BioSheet Ana", "Import Charsheet"].map((name, i) => ({ name, key: String(i) }));
+  check("varias hojas", R.pickTabs({ tabs: many, gid: null }).char.key, "0", R.pickTabs({ tabs: many, gid: "2" }).bio.key, "3", R.pickTabs({ tabs: many }).chars.length, 2);
+
+  const empty = R.parseSheet({ char: sheetRows(blankSheet()), bio: sheetRows(blankBio(), 60), homebrewed: [] });
+  const none = await build().plan({ sheet: empty, catalog });
+  check("la ficha vacia no trae nada", empty.items.length, 0, none.create.length, 0, none.warnings.join(), "", none.questions.length, 0, empty.loose.length, 0);
+
+  // ── Una ficha con un objeto de cada tipo ──
+  const cells = { ...blankSheet(), R13: 3, W13: 1, AB13: 2, R20: 2, W20: 0, AB20: -1, U23: 27, U21: 2, AL5: 100, AO5: 152, AZ5: 36, AO7: 24, AZ7: 6, AG14: "Burn", AO14: 3, AR15: "Raro", AZ15: 2,
+    B49: "Espada", N49: "TRUE", T49: "[M] Medium", T50: "Offensive 2 Handed", D51: "TRUE", F51: "Inflict Bleed", F52: 2, H52: "On CW", M51: "Inflict [Type]\nFragile", M52: 1, O52: "CL with Def", F53: "Dice Max ↑", F54: 1, H54: "Always Active", T51: "Texto con <b> y\nsalto", AG52: 2, AG55: 8, AG56: 10,
+    AI49: "Rifle", AU50: "TRUE", BA49: "[R] Suppressing", BA50: "[R] Bolt Action\nTwo-Handed", BG49: "AP", AK53: "TRUE", AK55: "TRUE", BN52: 1, AM51: "Multi-hit", AM52: 1,
+    B160: "Abrigo", BB160: "Armored (Variant)", D162: "[x1.5] Weak", D164: "[x0.5] Endured", D166: "[x2] Fatal", H162: "[x0] Immune ", H164: "[x0.25] Ineffective", H166: "[x1] Normal", L162: "Guarded", L163: 1, S162: "Apagado", S163: 1, BN163: 2,
+    B293: "Granada", O293: "Applied", O294: "Consumable", W293: "One Handed", B297: "TRUE", D295: "Bleed+", D296: 2, D297: "Bleed", D298: 1, R295: "Explota", AG296: 1,
+    B472: "Tatuajes", AF472: "Others", AF474: "Inflict Bleed", AF475: 1, AH475: "On Atk", AM474: "Terror Resistance", AM475: -2, AF476: "Overcharged Drive", AF477: 1, AM476: "Bleed Bonus", AM477: 1, AF478: "Invento", AF479: 1, AM478: "Inexistente", AM479: 1, AZ474: 2, AD475: 2, B474: "Nubes",
+    D561: "Corte", T561: 3, AA561: "Attack", D563: "Inflict Bleed", D564: 1, F564: "On CW", AH564: 2, AJ561: "Paso", AZ561: 1, BG561: "Innate: Evasion", BN564: 1, D583: "Grito", AA583: "Action",
+    B28: "Rope x3", F28: "Con nudos", B30: "Granada x2", AC30: "TRUE", AG28: "Foto", AK28: "De la familia", AG40: "Pan",
+    D871: "Furia", F875: "TRUE", H873: "Inflict Bleed", H874: 3, J874: "On CW", V873: "Un golpe", BF871: 15, BN874: 2, D883: "Colmillo", AA883: "TRUE", BD883: "[M] Heavy", BD884: "[M] Defensive 1 Handed", F885: "TRUE", BN886: 2, D919: "Lampara", AV920: "Reusable", D931: "Forma", D933: "Retaliate", D934: 1, R933: "Mysterious Function 1", AA933: 4, BN934: 2,
+    D829: "Ira pura", D944: "Golpe final", D946: "Hace mucho daño" };
+  const bioCells = { ...blankBio(), G4: "Ana", G5: "Fixer", F6: "20", N6: "1.70", F7: "Distrito 1", N7: "Distrito 2", F8: "Alta, \"seria\"", F14: "Pasado", F20: "Tranquila", F26: "1,500", F28: "Nota", F40: "Historia", AH6: "Beto", AK6: "S", AM6: "F", AO6: "?", AQ6: "Hermano", AU6: "Lo extraña" };
+  const extra = { B3: "Invento", F3: 4, G3: 2, I3: "Hace algo", B4: "Nota suelta" };
+  const pages = { BioSheet: sheetRows(bioCells, 60), CharSheet: sheetRows(cells), "Homebrewed Effects": sheetRows(extra, 10) };
+  const sheet = R.parseSheet({ char: R.readCsv(toCsv(pages.CharSheet)), bio: R.readCsv(toCsv(pages.BioSheet)), homebrewed: R.readCsv(toCsv(pages["Homebrewed Effects"])) });
+  const book = await R.openFile(toXlsx(pages));
+  const { char, bio } = R.pickTabs(book);
+  check("el Excel da lo mismo que el link", j(await R.readCharacter(book, { char: char.key, bio: bio.key })), j(sheet), book.tabs.length, 3);
+
+  const p = await build().plan({ sheet, catalog });
+  const f = (path) => p.fields[path];
+  check("datos", f("name"), "Ana", f("system.attributes.level.value"), 3, f("system.attributes.xp.value"), 3, f("system.abilities.for.value"), 3, f("system.abilities.tem.value"), -1, j(p.now), j({ hp: 100, st: null, sp: null, light: null }));
+  const b = (key) => f(`system.details.biography.${key}`);
+  check("bio", b("occupation"), "Fixer", b("height"), "1.70", b("residence"), "Distrito 2", b("description"), 'Alta, "seria"', b("ahn"), 1500, b("notableHistory"), "Historia", b("relationships"), "Beto — Hermano\nApproval: Support · Relationship: Family · Interaction: ?\nLo extraña");
+  check("lo que no tiene lugar va a Notes", /^Nota\n\n— Special \/ Homebrew —\nIra pura\n\n— Techniques —\nGolpe final\nHace mucho daño$/.test(b("notes")) || b("notes"), true);
+  const get = (name, from = p) => from.create.find((i) => i.name === name);
+  const sword = get("Espada");
+  check("objetos", p.create.map((i) => i.name).join(), "Espada,Rifle,Abrigo,Granada,Tatuajes,Corte,Paso,Grito,Furia,Colmillo,Lampara,Forma,Rope,Foto,Pan");
+  check("arma", sword.system.weaponType, "melee", sword.system.damageType, "slash", sword.system.formProperty, "medium", sword.system.handProperty, "off2h", sword.system.rank, 2, sword.system.equipped, true, sword.system.description, "<p>Texto con &lt;b&gt; y</p><p>salto</p>");
+  const said = (e) => `${e.name}/${e.stack}/${e.mode}/${e.procResult}/${e.procChoice}`;
+  check("efectos del arma", sword.system.effects.map(said).join(), "Inflict Bleed/2/positive/win/none,Inflict Type Fragile/1/positive/lose/defense,Dice Max Up/1/positive/none/none", sword.system.effects[1].procOn, "onClashResult");
+  check("script del arma", /\[Clash Win\]\ninflict 2 Bleed;/.test(sword.system.easyEffects), true, /\[Clash Lose\]\ninflict 1 Fragile;/.test(sword.system.easyEffects), true);
+  const rifle = get("Rifle");
+  check("arma ranged con formas de overCLAW", rifle.system.weaponType, "ranged", rifle.system.formProperty, "hybrid", rifle.system.handProperty, "off2h", j(rifle.flags.m.forms), j({ form: "suppressing", hand: "boltAction2h" }), rifle.system.damageType, "pierce", rifle.system.equipped, false, rifle.system.effects[0].name, "Multi-Hit", /AP/.test(rifle.system.description), true);
+  const coat = get("Abrigo").system;
+  check("outfit", coat.outfitProperty, "armored", get("Abrigo").flags.m.forms.outfit, "armoredVariant", j(coat.resistances), j({ hp: { slash: "weak", pierce: "endured", blunt: "fatal" }, st: { slash: "immune", pierce: "ineffective", blunt: "normal" } }), coat.equipped, true);
+  check("efecto de un homebrew apagado", coat.effects[1].effectUuid, "", coat.effects[1].cost, 3, coat.effects[1].positive, "<p>Apagado</p>", p.warnings.some((w) => /Apagado.*Boi's.*apagado/.test(w)), true);
+  const bomb = get("Granada").system;
+  check("tool", bomb.form, "consumable", bomb.toolKind, "applied", bomb.handProperty, "oneHanded", bomb.damageType, "pierce", bomb.quantity, 2, bomb.equipped, false, bomb.effects.map((e) => e.name).join(), "Bleed,Bleed+");
+  const tattoo = get("Tatuajes").system;
+  check("augment", tattoo.effects.map(said).join(), "Inflict Bleed/1/positive/none/attack,Terror Resistance/2/negative/none/none,Overcharged Drive/1/positive/none/none,Bleed Bonus/1/positive/none/none,Invento/1/positive/none/none,Inexistente/1/positive/none/none", /increase damage by 2/.test(tattoo.easyEffects), true, /Specialized part 1: 2/.test(tattoo.description), true, tattoo.active, true);
+  check("efecto escrito por la persona", tattoo.effects[4].cost, 4, tattoo.effects[4].positive, "<p>Hace algo</p>");
+  check("skills", get("Corte").system.lightCost, 3, get("Paso").system.skillType, "evade", get("Paso").system.innate, true, get("Grito").system.skillType, "stat");
+  const rope = get("Rope").system;
+  check("inventario", rope.quantity, 3, rope.description, "<p>10 metros.</p><p>Con nudos</p>", rope.form, "reusable", get("Rope").img, "plantilla.webp", get("Foto").system.inventoryTag, "narrative", get("Pan").system.inventoryTag, "stock");
+  const fury = get("Furia");
+  check("Awakened", fury.type, "weapon", fury.flags.m.mystery, "awakened", fury.system.damageType, "pierce", fury.system.equipped, false, /^\[Always Active\]\nset dice formula to 1d16;\n\n# >>> synced[\s\S]*inflict 3 Bleed/.test(fury.system.easyEffects), true, /SP: 15/.test(fury.system.description), true);
+  check("Permanent y Manifested", get("Colmillo").flags.m.forms.form, "heavy", get("Colmillo").system.handProperty, "def1h", get("Lampara").system.compact, true, get("Forma").system.active, false, get("Forma").system.effects[0].name, "Retaliate", sections.kindOf(get("Forma"), { type: "character" }).mystery, "manifested");
+  check("estados", j(p.statuses), j([{ name: "Burn", stacks: 3 }]), p.warnings.some((w) => /Raro/.test(w)), true);
+  check("avisa puntos de mas", p.warnings.some((w) => /Espada: usa 10 puntos y el máximo es 8/.test(w)), true);
+  check("avisa la formula de SP", p.warnings.some((w) => /SP máximo: 24.*Quickfix 1/.test(w)), true, (await build("maxos1").plan({ sheet, catalog })).warnings.some((w) => /SP máximo/.test(w)), false, p.warnings.some((w) => /HP máximo/.test(w)), false);
+  for (const one of p.create) { cases++; try { parse(one.system.easyEffects); } catch (error) { failures.push(`Importar, script de ${one.name}: ${error.message}`); } }
+
+  // ── Preguntas ──
+  const asked = (text) => p.questions.find((q) => q.id.includes(text)).id;
+  check("pregunta lo que la ficha no dice", p.questions.length, 3, asked("Inflict Bleed/resultado"), "augment/Tatuajes/Inflict Bleed/resultado");
+  const answers = { [asked("resultado")]: "win", [asked("variante")]: "Overcharged Drive [Strength]", [asked("tirada")]: "attack" };
+  const q = await build().plan({ sheet, catalog, answers });
+  check("usa las respuestas", get("Tatuajes", q).system.effects.map(said).slice(0, 4).join(), "Inflict Bleed/1/positive/win/attack,Terror Resistance/2/negative/none/none,Overcharged Drive [Strength]/1/positive/none/none,Bleed Bonus/1/positive/none/attack", /\[Clash Win with Attack\]\ninflict 1 Bleed/.test(get("Tatuajes", q).system.easyEffects), true);
+
+  // ── Volver a importar ──
+  const store = (plan) => {
+    const actor = { type: "character", flags: { m: { sheet: structuredClone(plan.flags), access: { ego: true } } }, items: plan.create.map((data, i) => ({ id: `i${i}`, ...structuredClone(data) })) };
+    apply(actor, plan);
+    return actor;
+  };
+  function apply(actor, plan) {
+    for (const [route, value] of Object.entries(plan.fields)) { const keys = route.split("."); const last = keys.pop(); keys.reduce((o, k) => (o[k] ??= {}), actor)[last] = value; }
+    actor.items = actor.items.filter((i) => !plan.remove.some((r) => r.id === i.id));
+    for (const { _id, ...change } of plan.update) { const one = actor.items.find((i) => i.id === _id); one.name = change.name; Object.assign(one.system, structuredClone(change.system)); Object.assign(one.flags.m, structuredClone(change.flags.m)); }
+    actor.flags.m.sheet = structuredClone(plan.flags);
+  }
+  const redo = (actor, next = sheet, given = null) => build().plan({ sheet: next, catalog, actor, answers: given });
+  const quiet = (plan) => [Object.keys(plan.fields).length, plan.create.length, plan.update.length, plan.remove.length].join();
+  let actor = store(q);
+  let r = await redo(actor);
+  check("sin cambios no toca nada y recuerda las respuestas", quiet(r), "0,0,0,0", r.now, null, r.statuses.length, 0, r.questions.map((one) => one.value).join(), Object.values(answers).sort((a, z) => r.questions.findIndex((o) => o.value === a) - r.questions.findIndex((o) => o.value === z)).join());
+  check("los flags no llevan claves con puntos", j(Object.keys(actor.flags.m.sheet)), j(["answers", "fields"]), Array.isArray(actor.flags.m.sheet.fields), true);
+  const swordOf = (a) => a.items.find((i) => i.name === "Espada");
+  swordOf(actor).system.equipped = false; actor.items.push({ id: "propio", name: "Mio", type: "weapon", system: {}, flags: {} }); swordOf(actor).system.easyEffects += "\n\n[On Use]\nheal 1 hp;";
+  const other = structuredClone(sheet);
+  other.items.find((i) => i.name === "Espada").effects[0].stack = 3; other.items = other.items.filter((i) => i.name !== "Corte"); other.abilities.for = 4; other.bio.age = "21";
+  r = await redo(actor, other);
+  check("aplica lo que cambio en la ficha", r.update.map((u) => u.name).join(), "Espada", r.remove.map((u) => u.name).join(), "Corte", Object.keys(r.fields).join(), "system.abilities.for.value,system.details.biography.age");
+  check("conserva lo de Foundry", "equipped" in r.update[0].system, false, r.kept.includes("Mio"), true, /inflict 3 Bleed[\s\S]*<<< synced effects\n\n\[On Use\]\nheal 1 hp;$/.test(r.update[0].system.easyEffects) || r.update[0].system.easyEffects, true);
+  apply(actor, r); check("despues queda igual", quiet(await redo(actor, other)), "0,0,0,0");
+
+  actor = store(q); swordOf(actor).system.effects[0].stack = 5; actor.system.details.biography.age = "33"; actor.items.find((i) => i.name === "Corte").system.lightCost = 9;
+  r = await redo(actor, other);
+  const pending = r.questions.filter((one) => /Foundry/.test(one.label));
+  check("pregunta por lo editado en los dos lados", pending.length, 3, pending.every((one) => one.value === "keep"), true, r.update.length, 0, r.remove.length, 0, "system.details.biography.age" in r.fields, false);
+  apply(actor, r); check("si se deja, vuelve a preguntar", (await redo(actor, other)).questions.filter((one) => /Foundry/.test(one.label)).length, 3);
+  r = await redo(actor, other, Object.fromEntries(pending.map((one) => [one.id, "sheet"])));
+  check("o se queda con la ficha", r.update.length, 1, r.remove.length, 1, r.fields["system.details.biography.age"], "21");
+
+  const mine = { type: "character", name: "Ana vieja", flags: {}, system: { abilities: { for: { value: 1 } }, details: { biography: { notes: "", residence: "Mi casa" } } }, items: [{ id: "a", name: "espada", type: "weapon", system: {}, flags: {} }] };
+  r = await redo(mine);
+  check("sobre una ficha hecha a mano", r.questions.some((one) => one.id === "objeto/a"), true, r.update[0]._id, "a", r.warnings.some((w) => /Se reemplaza.*Nombre.*Fortitude.*Residence/.test(w)), true);
+  check("se puede conservar o duplicar", (await redo(mine, sheet, { "objeto/a": "keep" })).update.length, 0, (await redo(mine, sheet, { "objeto/a": "both" })).create.length, 15);
+  const thin = structuredClone(sheet); thin.bio.residence = "";
+  check("lo vacio de la ficha no borra lo escrito", "system.details.biography.residence" in (await redo(mine, thin)).fields, false);
+
+  // ── Permisos ──
+  access.gm = false;
+  r = await build().plan({ sheet, catalog });
+  check("sin acceso a E.G.O no se importa", r.create.some((i) => i.flags.m.section === "ego"), false, r.warnings.filter((w) => /no tiene acceso a E\.G\.O/.test(w)).length, 4);
+  actor = { type: "character", flags: { m: { access: { ego: true } } }, items: [] };
+  check("con acceso si", (await redo(actor)).create.filter((i) => i.flags.m.section === "ego").length, 4);
+
+  // ── Formas ──
+  for (const [slot, options] of Object.entries(FORMS)) for (const [id, form] of Object.entries(options)) {
+    const found = I.matchForm(slot, form.text, form.type === "ranged");
+    check(`forma ${form.text}`, found?.id, id, found?.base, form.base);
+  }
+  for (const [slot, text, base] of [["form", "[M/R] Hybrid", "hybrid"], ["form", "[R] Low Cal", "lowCaliber"], ["form", "[R] High Caliber", "highCaliber"], ["hand", "[M] Defensive 2 Handed", "def2h"], ["outfit", "Balanced", "balanced"]]) check(`forma ${text}`, I.matchForm(slot, text)?.base, base, I.matchForm(slot, text)?.id, "");
+  check("Multipurpose con sus dos formas", I.matchForm("form", "[M] Multipurpose (Small/Long)").id, "multipurpose", I.matchForm("form", "Otra cosa"), null);
+  return `Importar fichas: ${cases} casos correctos.`;
 }
 
 async function main() {
@@ -1338,7 +1580,7 @@ async function main() {
   const formsSummary = await testForms(failures);
   const vengeanceSummary = await testVengeance(failures);
   const scripts = await loadScripts();
-  const boiSummary = `${await testBoi(failures, scripts)}\n${await testOverclaw(failures, scripts)}\n${await testMaxo(failures, scripts)}\n${await testPartials(failures, scripts)}\n${await testSections(failures, scripts)}`;
+  const boiSummary = `${await testBoi(failures, scripts)}\n${await testOverclaw(failures, scripts)}\n${await testMaxo(failures, scripts)}\n${await testPartials(failures, scripts)}\n${await testSections(failures, scripts)}\n${await testImporter(failures, scripts, { parse })}`;
   await testRegen(failures, scripts, { parse, execute });
   const { hooks } = await testMain(failures, scripts);
   await testMysteryCost(failures, hooks);

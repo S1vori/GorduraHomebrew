@@ -12,3 +12,12 @@
 .pmhb-shin-stats option { background: #2d251e; }
 .pmhb-shin-stats .pmhb-stat { display: flex; flex-direction: column; gap: 2px; }
 .pmhb-shin-stats .pmhb-stat > input, .pmhb-shin-stats .pmhb-stat > select, .pmhb-shin-stats .pmhb-stat > output { width: 5.5rem; height: 28px; line-height: 28px; text-align: center; }
+
+/* Importar fichas */
+.pmhb-import-button { flex: 1 1 100%; }
+.pmhb-import-slot { max-height: 65vh; overflow-y: auto; }
+.pmhb-import-preview fieldset { margin: 0 0 10px; }
+.pmhb-import-preview p { margin: 4px 0; }
+.pmhb-import-preview ul { margin: 0; padding-left: 18px; }
+.pmhb-import-question { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 10px; }
+.pmhb-import-question select { width: 100%; }

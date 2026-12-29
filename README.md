@@ -194,6 +194,27 @@ enemigos. Shin necesita Boi's activo y E.G.O necesita Maxo's.
 El código está en `scripts/sections.js`. Muda las filas que ya dibujó el sistema, así que conviene revisarlo si una versión nueva
 cambia la ficha.
 
+## Importar fichas de Google Sheets
+
+Pasa a Foundry una ficha de personaje V1.6 completa: stats, Bio, armas, outfits, tools, augments, skills, inventario, Mysteries y estados.
+
+1. En la pestaña **Actors**, **Importar ficha**. Para actualizar un personaje que ya existe, la misma opción está en el menú de la ventana de su ficha.
+2. Pegá el link, con la ficha compartida como «Cualquier persona con el enlace», o elegí el archivo de Archivo > Descargar > Microsoft Excel (.xlsx).
+3. Revisá la vista previa. **Para decidir** pregunta lo que la ficha no aclara, por ejemplo si un efecto «On Atk» se aplica al ganar o al perder. **Para revisar** lista lo que no coincide o queda a mano.
+
+El GM puede crear personajes y enemigos. Un jugador importa sobre su propia ficha, o crea una si Foundry le permite crear actores.
+
+Al volver a importar se actualiza el mismo personaje: cambia lo que cambió en la ficha y conserva HP, ST, SP y Light actuales, estados, imagen, lo equipado y los objetos agregados en Foundry. Si algo se editó en Foundry, pregunta cuál queda.
+
+Límites:
+
+- El retrato no se puede leer: en Google Sheets es un dibujo pegado. Se elige al importar o después.
+- Techniques y la sección Special / Homebrew no existen en el sistema: quedan en Notes. Las skills de tipo Action quedan como Stat.
+- Un efecto que no está en ningún compendio activo queda con su texto, sin automatizar.
+- HP, ST, SP y Light máximos los calcula Foundry. Si no coinciden con la ficha, lo avisa.
+
+La lectura está en `scripts/sheet-reader.js` y la conversión en `scripts/importer.js`. `tools/import_sheet.py` genera `scripts/sheet-texts.js`, con los textos de los efectos que solo trae la ficha.
+
 ## Créditos
 
 Boi's Homebrew Effects List es obra de Boi. overCLAW es obra del Team overCLAW. Maxo's Abnormal
