@@ -23,3 +23,13 @@
 .pmhb-import-question select, .pmhb-import-question input { width: 100%; }
 .pmhb-import-question .hint { margin: 0; }
 .pmhb-import-question + .pmhb-import-question { border-top: 1px solid rgb(128 128 128 / 35%); padding-top: 10px; }
+
+/* Bloodfeast total: a la izquierda de la bandeja de estados del sistema */
+#pmhb-blood-pool {
+  position: absolute; top: 1rem; right: 3.25rem; z-index: 30; box-sizing: border-box; height: 2.75rem; padding-right: 0.6rem;
+  display: flex; align-items: center; gap: 0.35rem; overflow: hidden; pointer-events: auto; white-space: nowrap;
+  border: 1px solid rgba(243, 194, 103, 0.35); border-radius: 4px; background: rgba(20, 15, 12, 0.8); color: #f4ead2;
+}
+#pmhb-blood-pool img { width: 2.75rem; height: 2.75rem; object-fit: cover; border: 0; }
+#pmhb-blood-pool strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+#pmhb-blood-pool span { font-size: 0.75rem; opacity: 0.75; }

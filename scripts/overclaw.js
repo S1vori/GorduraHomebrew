@@ -97,7 +97,8 @@ export function createOverclaw(moduleId, sys) {
   // ── Bloodfeast: la reserva es la suma de los stacks de todos ───────────────
 
   let drinking = 0;
-  const blood = (actor) => Math.max(0, fighters(actor).reduce((sum, a) => sum + a.getStatusStacks("Bloodfeast"), 0) - drinking);
+  const poolOf = (actors) => actors.reduce((sum, a) => sum + a.getStatusStacks("Bloodfeast"), 0);
+  const blood = (actor) => Math.max(0, poolOf(fighters(actor)) - drinking);
 
   /** Saca Bloodfeast de la reserva: primero lo de quien lo usa, despues lo del resto. */
   async function drink(actor, amount) {

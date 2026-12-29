@@ -97,8 +97,8 @@ async function roll(formula) {
 }
 
 /** Todos los personajes del combate, o los de la escena si no hay combate. */
-function fighters(actor) {
-  const combat = combatOf(actor);
+const fighters = (actor) => crowd(combatOf(actor));
+function crowd(combat) {
   const all = combat ? combat.combatants.map((c) => c.actor) : [...(globalThis.canvas?.scene?.tokens ?? [])].map((t) => t.actor);
   const seen = new Set();
   return all.filter((a) => a && !seen.has(a.uuid) && seen.add(a.uuid));
@@ -320,6 +320,66 @@ Hooks.once("i18nInit", () => {
     }
     return rollItem.call(this, options);
   };
+});
+
+// ── Descripciones vivas: Shin y Bloodfeast ───────────────────────────────────
+
+/** Texto propio de un estado puesto en un personaje, o null si va el del compendio. */
+function liveText(item, base) {
+  const actor = item.actor;
+  if (item.type !== "status" || !actor) return null;
+  if (item.name === "Shin" && isOn("boi")) return boi.shin.describe(actor);
+  if (item.name === "Bloodfeast" && isOn("overclaw")) return `<p><strong>Bloodfeast Pool (everyone): ${overclaw.facts(actor).blood}</strong></p>${base}`;
+  return null;
+}
+// Se arma al leerla y nunca se guarda: siempre dice lo que vale ahora.
+Hooks.once("i18nInit", () => {
+  const { prototype } = CONFIG.Item.documentClass;
+  const { prepareData } = prototype;
+  prototype.prepareData = function (...args) {
+    prepareData.apply(this, args);
+    if (this.type !== "status" || !this.actor || !["Shin", "Bloodfeast"].includes(this.name)) return;
+    let base = this._source.system?.description ?? "";
+    Object.defineProperty(this.system, "description", { configurable: true, enumerable: true, set: (value) => { base = value; },
+      get: () => { try { return liveText(this, base) ?? base; } catch (error) { fail("Descripción")(error); return base; } } });
+  };
+});
+// La ventana del estado guarda todos sus campos juntos: que no guarde el texto armado.
+Hooks.on("preUpdateItem", (item, changed) => {
+  if (changed.system?.description !== undefined && liveText(item, "") !== null) delete changed.system.description;
+});
+const refreshTray = () => game.projectmoonttrpg?.statusTray?.refresh();
+for (const name of ["createItem", "updateItem", "deleteItem"]) Hooks.on(name, (item) => { if (item.type === "augment" && item.actor?.getStatusStacks("Shin")) refreshTray(); });
+Hooks.on("updateActor", (actor, changed) => { if (changed.system?.abilities && actor.getStatusStacks("Shin")) refreshTray(); });
+
+/** Cartel con el Bloodfeast de todos, al lado de los estados. Lo ven todos; cuanto aporta cada uno, solo el GM. */
+function drawBloodPool() {
+  const id = "pmhb-blood-pool";
+  const actors = isOn("overclaw") ? crowd(game.combat?.started ? game.combat : null) : [];
+  const holders = actors.map((actor) => ({ actor, stacks: actor.getStatusStacks("Bloodfeast") })).filter(({ stacks }) => stacks > 0);
+  const total = holders.reduce((sum, { stacks }) => sum + stacks, 0);
+  let box = document.getElementById(id);
+  if (!total) { box?.remove(); return; }
+  if (!box) {
+    box = document.createElement("aside");
+    box.id = id;
+    box.dataset.tooltipDirection = "LEFT";
+    box.append(document.createElement("img"), document.createElement("strong"), document.createElement("span"));
+    document.getElementById("ui-right-column-1")?.append(box);
+  }
+  const [image, amount, label] = box.children;
+  image.src = holders[0].actor.items.find((i) => i.type === "status" && i.name === "Bloodfeast").img;
+  image.alt = "Bloodfeast";
+  amount.textContent = total;
+  label.textContent = "total";
+  box.dataset.tooltipText = `Bloodfeast total: ${total}${game.user.isGM ? ` (${holders.map(({ actor, stacks }) => `${actor.name} ${stacks}`).join(", ")})` : ""}`;
+}
+Hooks.once("ready", () => {
+  // La bandeja tambien: su texto dice el total, que cambia con los stacks de los demas.
+  const redraw = foundry.utils.debounce(() => { drawBloodPool(); refreshTray(); }, 80);
+  for (const name of ["createItem", "updateItem", "deleteItem"]) Hooks.on(name, (item) => { if (item.type === "status" && item.name === "Bloodfeast") redraw(); });
+  for (const name of ["renderCombatTracker", "createCombatant", "deleteCombatant", "deleteCombat", "createToken", "deleteToken", "canvasReady"]) Hooks.on(name, redraw);
+  redraw();
 });
 
 // ── Maxo's ───────────────────────────────────────────────────────────────────

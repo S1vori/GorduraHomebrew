@@ -442,6 +442,66 @@ export function createBoi(moduleId, sys) {
     await sys.say(actor, `${effect}: se recupera y gana Shin hasta el final de la próxima ronda.`);
   }
 
+  const LINK = "[[/status Shin]]";
+  /** Lineas de un modificador, con N puesto y sin lo que ya no hace falta leer. */
+  function shinLines(entry) {
+    const n = Math.max(1, Number(entry.stack ?? entry.count ?? 1) || 1);
+    const text = String((entry.mode === "negative" ? entry.negative : entry.positive) || "").replace(/&nbsp;/g, " ").replace(/\[(?:(\d+)\+)?N\]/g, (_, plus) => String(n + (Number(plus) || 0)));
+    const lines = text.split(/<br\s*\/?>|<\/?p[^>]*>/).map((line) => line.replace(/^[\s•]+/, "").replace(/^W(?:hile|hen) you have \[\[\/status Shin\]\]\s*[:,]\s*/, "").trim())
+      .filter((line) => line && !/^Replaces |^Type chosen|instead:$/.test(line)).map((line) => line[0].toUpperCase() + line.slice(1));
+    return lines.length ? lines : [`${entry.name}${n > 1 ? ` ×${n}` : ""}`];
+  }
+
+  /** Descripcion del estado para quien lo tiene: sus condiciones y lo que le hace con los stacks de ahora. null si no usa Shin. */
+  function describeShin(actor) {
+    const kit = [...actor.items].filter((i) => i.type === "augment" && i.system?.active === true)
+      .flatMap((item) => (item.system.effects ?? []).map((entry) => ({ item, entry })));
+    const has = (name) => kit.some(({ entry }) => norm(entry.name) === norm(name));
+    if (!has("Shin (心)")) return null;
+    const stacks = Math.max(1, actor.getStatusStacks("Shin"));
+
+    const conditions = [];
+    const effects = [];
+    for (const { item, entry } of kit) {
+      let lines = shinLines(entry);
+      const heart = CHOSEN.find((name) => norm(name) === norm(entry.name));
+      if (heart) {
+        const [one, other] = HEARTS[heart];
+        const type = HEARTS[heart][num(item, "shinType") - 1];
+        const either = `[[/status ${one}]] or [[/status ${other}]]`;
+        lines = lines.map((line) => (type ? line.replace(either, `[[/status ${type}]]`) : line));
+      }
+      if (norm(entry.name) === norm("A Specific Present")) {
+        const side = { attack: "Attack", defense: "Defence" }[entry.procChoice];
+        if (side) lines = lines.map((line) => line.replace("Attack or Defence", side));
+      }
+      if (CONDITIONS.some((name) => norm(name) === norm(entry.name))) conditions.push(...lines);
+      else if (/^(?:<p>)?\s*W(?:hile|hen) you have \[\[\/status Shin\]\]/.test(entry.positive ?? "")) effects.push(...lines);
+    }
+    if (!conditions.length) conditions.push(`At the start of the round, if you are at 5 or less SP, gain ${LINK}.`);
+
+    // Las mismas reglas que shin.ee.
+    const base = [];
+    const half = has("Half-Assed");
+    if (!["Vulnerable", "A Certain Future", "A Bloody Past", "A Specific Present"].some(has)) {
+      base.push(half ? "Take -1 HP damage and ST damage after resistance from attacks, no matter the stacks." : `Take -${Math.min(3, stacks)} HP damage and ST damage after resistance from attacks (-1 per stack, Max 3).`);
+    }
+    if (!half && !has("Careless")) base.push("Reduce SP cost of generated [[/status Mang]] stacks by half (from 10 to 5 per stack).");
+    if (has("Draining Memories")) base.push(`At Round End, lose ${5 * stacks} SP (5 per stack). This can cause you to panic.`);
+    else {
+      const prudence = Math.max(1, Number(actor.system?.abilities?.pru?.value) || 0);
+      const regained = half ? Math.floor(prudence / 2) : prudence;
+      if (regained) base.push(`At Round End, regain ${regained} SP.`);
+    }
+
+    const list = (lines) => `<ul>${lines.map((line) => `<li>${line}</li>`).join("")}</ul>`;
+    const limit = 1 + augmentN(actor, "Limitless");
+    return [has("Potential") ? "<p><strong>Potential:</strong> not awakened yet, so you do not gain Shin.</p>" : "",
+      `<p><strong>Conditions</strong> (up to ${limit} ${limit > 1 ? "stacks, one per condition" : "stack"}):</p>${list(conditions)}`,
+      `<p><strong>While you have Shin:</strong></p>${list([...base, ...effects])}`,
+      "<p>If you no longer meet the conditions to have a stack, lose the corresponding amount.</p>"].join("");
+  }
+
   async function shinFinish(combat) {
     for (const { actor } of combat.combatants) {
       const state = actor?.getFlag(moduleId, FLAG);
@@ -459,6 +519,6 @@ export function createBoi(moduleId, sys) {
     },
     damageTaken, lightRecovered,
     // Los corre solo el GM activo.
-    shin: { newRound: shinRound, check: shinCheck, finish: shinFinish, statusCreated },
+    shin: { newRound: shinRound, check: shinCheck, finish: shinFinish, statusCreated, describe: describeShin },
   };
 }

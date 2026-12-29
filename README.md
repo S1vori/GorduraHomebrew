@@ -103,6 +103,9 @@ delante del sistema 0.1.5, que todavía **no** acepta `{ }`, `for each`, `count 
 - **Aggro:** manual, la redirección la resuelve la acción Protect del sistema.
 - **Combo, Style, Ammo, Bloodfeast, Healing Efficiency, Lodge, Prescript y Unlock:** los lleva `scripts/overclaw.js`. Combo
   solo cuenta para quien tenga un efecto que lo nombre.
+- **Bloodfeast total:** al lado de la bandeja de estados hay un cartel con la suma de todos los personajes del combate, o de
+  la escena si no hay combate. Lo ven todos; el GM ve además cuánto tiene cada uno al pasar el mouse. La descripción del
+  estado también dice el total.
 
 ### Por qué hay efectos que siguen a mano
 
@@ -146,7 +149,8 @@ elegida. El sistema solo guarda sus propias formas: el objeto conserva una ofici
 - **Shin (reglas):** va en su propia pestaña (ver *Pestañas Shin y E.G.O*). Es un *augment* con los efectos de la carpeta
   Shin, y sus puntos salen del Rank de Shin.
 - **Shin (estado):** automatiza el efecto base: menos daño y SP al final de la ronda. Los modificadores que lo cambian, como
-  Half-Assed o A Bloody Past, se ajustan a mano.
+  Half-Assed o A Bloody Past, se tienen en cuenta solos. La descripción del estado muestra las condiciones y los efectos
+  del Shin de quien lo tiene (los de sus augments activos). Se arma al leerla y no se guarda.
 - **Mang:** suma Power y daño. Quitar los stacks y perder el SP al terminar la skill es manual.
 - **Tilted:** al recibir un golpe avisa cuántos SQR mover; el movimiento y el daño por choque son manuales.
 - **Immobilized y Stunned:** ponen en 0 el movimiento, y Stunned también acciones y reacciones, hasta el final de la

@@ -851,6 +851,27 @@ async function testBoi(failures, { load }) {
   g = shin({ "Unstoppable Spirit": 1 }, { sp: 0, statuses: { "Panic [Flight]": 1 } });
   await g.api.statusCreated(a, "Panic [Flight]", g.combat); check("Unstoppable Spirit", v(a, "sp"), 20, a.statuses["Panic [Flight]"], 0);
   await g.api.finish(g.combat); check("fin del combate", a.statuses.Shin, 0, a.flags.m.shin, undefined);
+  // Descripcion del estado, con los textos reales de los efectos
+  const texts = JSON.parse(fs.readFileSync(path.resolve(__dirname, "..", "src", "boi", "effects.json"), "utf8"));
+  const describe = (effects, sheet = {}, type = 0) => {
+    g = shin(effects, sheet);
+    for (const entry of a.kit[0].system.effects) {
+      const source = texts.find((e) => e.name === entry.name && e.appliesTo === "augment");
+      Object.assign(entry, { positive: source.positive, negative: source.negative }, entry.name === "A Specific Present" ? { procChoice: "defense" } : {});
+    }
+    if (type) f.sys.of(a.kit[0]).shinType = type;
+    return g.api.describe(a);
+  };
+  const says = (text, yes, no = []) => [...yes.map((t) => text.includes(t) || t), ...no.map((t) => !text.includes(t) || `sobra: ${t}`)].flatMap((ok) => [ok, true]);
+  check("describe la base", ...says(describe({}, { statuses: { Shin: 1 }, pru: 3 }), ["up to 1 stack)", "5 or less SP", "Take -1 HP", "from 10 to 5", "regain 3 SP"]));
+  check("describe condiciones y N", ...says(describe({ "Passionate Heart": 1, Limitless: 2, "Gentle Breeze": 3, "Shin - Burn+": 2, "Hopeful Future": 1 }, { statuses: { Shin: 2 } }, 2),
+    ["up to 3 stacks, one per condition", "9 or more [[/status Frostbite]]", "<li>Increase Offensive Dice Power by 3.</li>", "additional +2 [[/status Burn]]", "Regain 1 Light".replace("Regain", "You regain"), "Take -2 HP"], ["5 or less SP", "or [[/status", "Replaces", "Type chosen", "[N]"]));
+  check("describe el tipo sin elegir", ...says(describe({ "Shaken Heart": 1 }), ["[[/status Rupture]] or [[/status Tremor]]"]));
+  check("describe lo que se reemplaza", ...says(describe({ "A Specific Present": 1, "Draining Memories": -1, Careless: -1 }, { statuses: { Shin: 1 } }), ["Dice Power of Defence by 1 per stack", "lose 5 SP"], ["Take -", "from 10 to 5", "regain", "Reduces the cost", "instead:"]));
+  check("describe Half-Assed", ...says(describe({ "Half-Assed": -1 }, { pru: 5 }), ["no matter the stacks", "regain 2 SP"], ["from 10 to 5"]));
+  check("describe todos sin restos", ...texts.filter((e) => e.appliesTo === "augment" && /Shin/.test(e.name + JSON.stringify(e.folder ?? "")) && e.name !== "Shin (心)")
+    .flatMap((e) => [/\[N\]|undefined|NaN|<li><\/li>|<\/?p><\/li>/.test(describe({ [e.name]: e.positive ? 1 : -1 })) && e.name, false]));
+  a = new Holder("bueno", {}, [["augment", {}]]); check("sin Shin no describe", g.api.describe(a), null);
   return `boi.js: ${cases} casos correctos`;
 }
 
@@ -1285,10 +1306,43 @@ async function testMain(failures, { load }) {
   const listen = (name, fn) => { (hooks.get(name) ?? hooks.set(name, []).get(name)).push(fn); };
   globalThis.Hooks = { on: listen, once: listen, call() {}, callAll: recordHook };
   try { await load("main.js"); } catch (error) { failures.push(`main.js: ${error.stack}`); } finally { globalThis.Hooks = old; }
-  for (const name of ["init", "ready", "i18nInit", "updateCombat", "preCreateItem", "renderPMTTRPGCharacterSheet", "getHeaderControlsPMTTRPGCharacterSheet", "renderActorDirectory", "pmttrpg.clashStarted", "pmttrpg.procTriggered", "pmttrpg.burstTriggered"]) {
+  for (const name of ["init", "ready", "i18nInit", "updateCombat", "preCreateItem", "preUpdateItem", "renderPMTTRPGCharacterSheet", "getHeaderControlsPMTTRPGCharacterSheet", "renderActorDirectory", "pmttrpg.clashStarted", "pmttrpg.procTriggered", "pmttrpg.burstTriggered"]) {
     if (!hooks.has(name)) failures.push(`main.js: no atiende ${name}`);
   }
   return { hooks };
+}
+
+/** main.js arma la descripcion de Shin y Bloodfeast al leerla, sin guardarla. */
+async function testLiveText(failures, hooks) {
+  const old = { CONFIG: globalThis.CONFIG, game: globalThis.game, canvas: globalThis.canvas };
+  class Item { prepareData() { this.prepared = true; } }
+  const actors = [];
+  const make = (name, uuid, stacks, augments = []) => {
+    const actor = { uuid, name: uuid, system: {}, stacks: { [name]: stacks }, getStatusStacks(status) { return this.stacks[status] ?? 0; } };
+    const item = Object.assign(new Item(), { type: "status", name, actor, _source: { system: { description: "<p>Original.</p>" } }, system: { description: "<p>Original.</p>" } });
+    actor.items = [item, ...augments];
+    actors.push(actor);
+    return item;
+  };
+  let on = true;
+  try {
+    globalThis.CONFIG = { ...old.CONFIG, Item: { documentClass: Item } };
+    globalThis.game = { settings: { get: () => on }, combats: { contents: [] }, user: {} };
+    globalThis.canvas = { scene: { tokens: actors.map((actor) => ({ actor })) } };
+    hooks.get("i18nInit").find((fn) => /liveText/.test(fn)).call(null);
+    const shin = make("Shin", "a", 1, [{ type: "augment", system: { active: true, effects: [{ name: "Shin (心)", stack: 1 }] } }]);
+    const loose = make("Shin", "b", 1);
+    const [one] = [make("Bloodfeast", "c", 4), make("Bloodfeast", "d", 9)];
+    globalThis.canvas.scene.tokens = actors.map((actor) => ({ actor }));
+    for (const item of [shin, loose, one]) item.prepareData();
+    const read = (item) => JSON.parse(JSON.stringify(item.system)).description;
+    const change = (item) => { const changed = { system: { description: "x" } }; for (const fn of hooks.get("preUpdateItem")) if (/liveText/.test(fn)) fn(item, changed); return changed.system.description; };
+    const pairs = [shin.prepared, true, /<strong>Conditions/.test(read(shin)), true, read(loose), "<p>Original.</p>", read(one), "<p><strong>Bloodfeast Pool (everyone): 13</strong></p><p>Original.</p>",
+      shin._source.system.description, "<p>Original.</p>", change(shin), undefined, change(loose), "x"];
+    actors[3].stacks.Bloodfeast = 1; pairs.push(/everyone\): 5</.test(read(one)), true);
+    on = false; pairs.push(read(one), "<p>Original.</p>", read(shin), "<p>Original.</p>");
+    compare(failures, "main.js, descripciones vivas", pairs);
+  } catch (error) { failures.push(`main.js, descripciones vivas: ${error.stack}`); } finally { Object.assign(globalThis, old); }
 }
 
 // ── Importar fichas ──────────────────────────────────────────────────────────
@@ -1621,6 +1675,7 @@ async function main() {
   await testRegen(failures, scripts, { parse, execute });
   const { hooks } = await testMain(failures, scripts);
   await testMysteryCost(failures, hooks);
+  await testLiveText(failures, hooks);
   scripts.clean();
   const effects = await testEffects({ load, parse, execute, executeAlwaysActive }, failures);
   if (warnings.length) console.log(`Avisos del sistema:\n- ${[...new Set(warnings)].join("\n- ")}`);
