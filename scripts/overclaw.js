@@ -273,12 +273,14 @@ export function createOverclaw(moduleId, sys) {
     return { actor, status, amount: pay * rate, spent, dry, extra, recycled: s("[Ammo] Efficient Recycling") ? spent : 0, resupply: s("Resupply") ? spent : 0 };
   }
 
+  const usesAmmo = (weapon) => ![...NO_BULLETS, ...Object.keys(CURRENCIES)].some((name) => effectN(weapon, name));
+  /** Lo que dice el cargador del arma. 0 si no tiene. */
+  const magazine = (weapon) => Math.max(...MAGAZINES.map(([name, size, perN]) => { const n = effectN(weapon, name); return n && size * (perN ? n : 1); }));
   /** Balas que entran en un arma. 0 si no usa Ammo. */
-  function capacity(weapon) {
-    if ([...NO_BULLETS, ...Object.keys(CURRENCIES)].some((name) => effectN(weapon, name))) return 0;
-    const sizes = MAGAZINES.map(([name, size, perN]) => { const n = effectN(weapon, name); return n && size * (perN ? n : 1); });
-    return Math.max(...sizes, weapon.system?.weaponType === "ranged" ? 1 : 0);
-  }
+  const capacity = (weapon) => (usesAmmo(weapon) ? Math.max(magazine(weapon), weapon.system?.weaponType === "ranged" ? 1 : 0) : 0);
+  const capacityOf = (actor) => kitOf(actor, "weapon").reduce((sum, weapon) => sum + capacity(weapon), 0);
+  /** Maximo de Ammo que puede tener: lo que entra en sus armas equipadas. 0 si ninguna tiene cargador, y entonces no hay maximo. */
+  const ammoLimit = (actor) => (kitOf(actor, "weapon").some((weapon) => usesAmmo(weapon) && magazine(weapon) > 0) ? capacityOf(actor) : 0);
   /** Ammo que cada uno tenia antes de que los scripts de [On Combat Start] den el suyo (Ammo Reserves). */
   const leftovers = new Map();
   function combatBegins(combat) {
@@ -288,7 +290,7 @@ export function createOverclaw(moduleId, sys) {
   /** Al empezar el combate las armas equipadas quedan llenas; lo que sobro del anterior cuenta para llegar al maximo. */
   function combatStart({ actor }) {
     if (!actor) return null;
-    const full = kitOf(actor, "weapon").reduce((sum, weapon) => sum + capacity(weapon), 0);
+    const full = capacityOf(actor);
     const had = leftovers.get(actor.uuid) ?? actor.getStatusStacks("Ammo");
     leftovers.delete(actor.uuid);
     return add(actor, "Ammo", full - had, actor);
@@ -996,7 +998,7 @@ export function createOverclaw(moduleId, sys) {
   }
 
   return {
-    facts, beforeHeal, beforeDamage, damageTaken, useActionSkill, isActionSkill, combatBegins,
+    facts, beforeHeal, beforeDamage, damageTaken, useActionSkill, isActionSkill, combatBegins, ammoLimit,
     hooks: {
       actorAction: ({ actor, clash, attacker, defender, kind }) => {
         begin({ clash, attacker, defender });

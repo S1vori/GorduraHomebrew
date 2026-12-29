@@ -309,6 +309,20 @@ Hooks.on("updateCombat", (combat, changed, options) => {
 });
 Hooks.on("createItem", (item) => { if (item.type === "status" && item.actor) clawAsGM(() => overclaw.gm.statusCreated(item.actor, item.name), combatOf(item.actor)); });
 Hooks.on("deleteItem", (item) => { if (item.type === "status" && item.actor) clawAsGM(() => overclaw.gm.statusRemoved(item.actor, item.name), combatOf(item.actor)); });
+/** Ningun camino suma Ammo por encima de lo que entra en las armas. Lo que ya estaba de mas (al cambiar de arma) no se saca. */
+Hooks.once("i18nInit", () => {
+  const { prototype } = CONFIG.Actor.documentClass;
+  const pending = (actor) => actor.getPendingStatusStacks("Ammo");
+  for (const [method, held] of [["_commitAddStatusStacks", () => 0], ["_commitAddPendingStatusStacks", pending]]) {
+    const commit = prototype[method];
+    if (!commit) continue;
+    prototype[method] = function (order) {
+      const limit = order.canonicalName === "Ammo" && isOn("overclaw") ? overclaw.ammoLimit(this) : 0;
+      if (!limit) return commit.call(this, order);
+      return commit.call(this, { ...order, add: Math.min(order.add, Math.max(0, limit - this.getStatusStacks("Ammo") - held(this))) });
+    };
+  }
+});
 // Las Action Skills se usan desde la ficha: el sistema solo dispara [On Use] de una skill dentro de un clash.
 Hooks.once("i18nInit", () => {
   const { prototype } = CONFIG.Item.documentClass;
@@ -330,15 +344,20 @@ function liveText(item, base) {
   if (item.type !== "status" || !actor) return null;
   if (item.name === "Shin" && isOn("boi")) return boi.shin.describe(actor);
   if (item.name === "Bloodfeast" && isOn("overclaw")) return `<p><strong>Bloodfeast Pool (everyone): ${overclaw.facts(actor).blood}</strong></p>${base}`;
+  if (item.name === "Ammo" && isOn("overclaw")) {
+    const limit = overclaw.ammoLimit(actor);
+    return limit ? `<p><strong>Max Ammo (equipped weapons): ${limit}</strong></p>${base.replace(/\s*There is no limit to the (?:\[\[\/status Ammo\]\]|Ammo) Pool\./, "")}` : null;
+  }
   return null;
 }
+const LIVE = ["Shin", "Bloodfeast", "Ammo"];
 // Se arma al leerla y nunca se guarda: siempre dice lo que vale ahora.
 Hooks.once("i18nInit", () => {
   const { prototype } = CONFIG.Item.documentClass;
   const { prepareData } = prototype;
   prototype.prepareData = function (...args) {
     prepareData.apply(this, args);
-    if (this.type !== "status" || !this.actor || !["Shin", "Bloodfeast"].includes(this.name)) return;
+    if (this.type !== "status" || !this.actor || !LIVE.includes(this.name)) return;
     let base = this._source.system?.description ?? "";
     Object.defineProperty(this.system, "description", { configurable: true, enumerable: true, set: (value) => { base = value; },
       get: () => { try { return liveText(this, base) ?? base; } catch (error) { fail("Descripción")(error); return base; } } });
@@ -379,7 +398,7 @@ Hooks.once("i18nInit", () => {
   prototype.drawStatusBadges = async function (...args) {
     await drawStatusBadges.apply(this, args);
     for (const { _pmStatus: status } of this.statusBadges?.children ?? []) {
-      if (!["Shin", "Bloodfeast"].includes(status?.name)) continue;
+      if (!LIVE.includes(status?.name)) continue;
       const item = status.representative;
       if (status.name === "Shin") Object.defineProperty(status, "name", { get: () => shinTitle(item.actor) });
       Object.defineProperty(status, "description", { get: () => item.system.description });

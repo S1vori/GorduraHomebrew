@@ -929,6 +929,11 @@ async function testOverclaw(failures, { load }) {
   await f.start(); check("skills de Ammo", f.bonus.attacker.attackPower, 2, f.bonus.attacker.attackMax, 3, a.statuses.Charge, 3, a.statuses.Ammo, 2);
   await f.end(); check("Unload Magazine y Resupply", v(b, "hp"), 46, a.statuses.Ammo, 5);
 
+  // Maximo de Ammo
+  const most = (...kit) => { [a, b] = pair(kit); return fight(a, b).claw.ammoLimit(a); };
+  check("maximo de Ammo", most(gun({ "[Ammo] Cylinder": 1 })), 6, most(gun({ "[Ammo] Cylinder": 1 }), gun({ "[R] Internal Magazine": 2 })), 16, most(gun({ "[Ammo] Cylinder": 1 }), gun()), 7, most(["weapon", { "[M] Ballistic (Variant)": 1 }]), 6);
+  check("sin maximo de Ammo", most(gun()), 0, most(["weapon", {}]), 0, most(gun({ "[Ammo] Cylinder": 1, "[R] Energy Cells": 1 })), 0, most(), 0);
+
   // Ammo al empezar el combate
   const loaded = async (kit, had = 0, later = 0) => {
     [a, b] = pair(kit, { statuses: { Ammo: had } }); f = fight(a, b); f.claw.combatBegins({ combatants: [{ actor: a }] });
@@ -1312,6 +1317,34 @@ async function testMain(failures, { load }) {
   return { hooks };
 }
 
+/** main.js no deja pasar el maximo de Ammo. */
+async function testAmmoLimit(failures, hooks) {
+  const old = { CONFIG: globalThis.CONFIG, game: globalThis.game };
+  class Actor {
+    stacks = { Ammo: 0, Poise: 0 }; waiting = 0;
+    getStatusStacks(name) { return this.stacks[name]; }
+    getPendingStatusStacks() { return this.waiting; }
+    async _commitAddStatusStacks({ canonicalName, add }) { this.stacks[canonicalName] += add; }
+    async _commitAddPendingStatusStacks({ add }) { this.waiting += add; }
+  }
+  let on = true;
+  try {
+    globalThis.CONFIG = { ...old.CONFIG, Actor: { documentClass: Actor } };
+    globalThis.game = { settings: { get: () => on } };
+    hooks.get("i18nInit").find((fn) => /ammoLimit/.test(fn)).call(null);
+    const actor = new Actor();
+    const weapon = (effects) => ({ type: "weapon", system: { equipped: true, weaponType: "ranged", effects: effects.map((name) => ({ name, stack: 1, mode: "positive" })) } });
+    actor.items = [weapon(["[Ammo] Cylinder"])];
+    const gain = async (add, canonicalName = "Ammo") => { await actor._commitAddStatusStacks({ canonicalName, add }); return actor.stacks[canonicalName]; };
+    const pairs = [await gain(5), 5, await gain(1), 6, await gain(1), 6, await gain(9, "Poise"), 9];
+    actor.stacks.Ammo = 2; await actor._commitAddPendingStatusStacks({ canonicalName: "Ammo", add: 9 }); pairs.push(actor.waiting, 4);
+    actor.stacks.Ammo = 9; pairs.push(await gain(1), 9);
+    actor.items = [weapon([])]; pairs.push(await gain(1), 10);
+    actor.items = [weapon(["[Ammo] Cylinder"])]; on = false; pairs.push(await gain(1), 11);
+    compare(failures, "main.js, maximo de Ammo", pairs);
+  } catch (error) { failures.push(`main.js, maximo de Ammo: ${error.stack}`); } finally { Object.assign(globalThis, old); }
+}
+
 /** main.js arma la descripcion de Shin y Bloodfeast al leerla, sin guardarla. */
 async function testLiveText(failures, hooks) {
   const old = { CONFIG: globalThis.CONFIG, game: globalThis.game, canvas: globalThis.canvas, foundry: globalThis.foundry };
@@ -1341,6 +1374,10 @@ async function testLiveText(failures, hooks) {
     const pairs = [shin.prepared, true, /<strong>Conditions/.test(read(shin)), true, read(loose), "<p>Original.</p>", read(one), "<p><strong>Bloodfeast Pool (everyone): 13</strong></p><p>Original.</p>",
       shin._source.system.description, "<p>Original.</p>", change(shin), undefined, change(loose), "x"];
     actors[3].stacks.Bloodfeast = 1; pairs.push(/everyone\): 5</.test(read(one)), true);
+    const ammo = make("Ammo", "e", 3); ammo._source.system.description = "<p>Resource. There is no limit to the [[/status Ammo]] Pool.</p>"; ammo.prepareData();
+    pairs.push(read(ammo), ammo._source.system.description);
+    ammo.actor.items.push({ type: "weapon", system: { equipped: true, effects: [{ name: "[Ammo] Cylinder", stack: 1 }] } });
+    pairs.push(read(ammo), "<p><strong>Max Ammo (equipped weapons): 6</strong></p><p>Resource.</p>");
     // El nombre, en la bandeja, en la ficha y en el token
     class Token { async drawStatusBadges() { this.statusBadges = { children: [shin, one].map((item) => ({ _pmStatus: { name: item.name, description: "vieja", representative: item } })) }; } }
     globalThis.CONFIG.Token = { objectClass: Token };
@@ -1690,6 +1727,10 @@ async function main() {
   const { hooks } = await testMain(failures, scripts);
   await testMysteryCost(failures, hooks);
   await testLiveText(failures, hooks);
+  await testAmmoLimit(failures, hooks);
+  for (const name of ["_commitAddStatusStacks", "_commitAddPendingStatusStacks"]) {
+    if (!fs.readFileSync(path.join(systemDir, "module/actor/actor.js"), "utf8").includes(`async ${name}({ canonicalName, add`)) failures.push(`El sistema cambio ${name}: revisar el maximo de Ammo`);
+  }
   scripts.clean();
   const effects = await testEffects({ load, parse, execute, executeAlwaysActive }, failures);
   if (warnings.length) console.log(`Avisos del sistema:\n- ${[...new Set(warnings)].join("\n- ")}`);
