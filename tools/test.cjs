@@ -931,21 +931,25 @@ async function testOverclaw(failures, { load }) {
 
   // Maximo de Ammo
   const most = (...kit) => { [a, b] = pair(kit); return fight(a, b).claw.ammoLimit(a); };
-  check("maximo de Ammo", most(gun({ "[Ammo] Cylinder": 1 })), 6, most(gun({ "[Ammo] Cylinder": 1 }), gun({ "[R] Internal Magazine": 2 })), 16, most(gun({ "[Ammo] Cylinder": 1 }), gun()), 7, most(["weapon", { "[M] Ballistic (Variant)": 1 }]), 6);
+  check("maximo de Ammo", most(gun({ "[Ammo] Cylinder": 1 })), 6, most(gun({ "[Ammo] Cylinder": 1 }), gun({ "[R] Internal Magazine": 2 })), 16, most(gun({ "[Ammo] Cylinder": 1 }), gun()), 7, most(["weapon", { "[M] Ballistic (Variant)": 1, "[Ammo] Cylinder": 1 }]), 6);
   check("sin maximo de Ammo", most(gun()), 0, most(["weapon", {}]), 0, most(gun({ "[Ammo] Cylinder": 1, "[R] Energy Cells": 1 })), 0, most(), 0);
 
-  // Ammo al empezar el combate
-  const loaded = async (kit, had = 0, later = 0) => {
-    [a, b] = pair(kit, { statuses: { Ammo: had } }); f = fight(a, b); f.claw.combatBegins({ combatants: [{ actor: a }] });
-    if (later) a.addStatusStacks("Ammo", later);
-    await f.claw.hooks.combatStart({ actor: a }); return a.statuses.Ammo;
-  };
-  check("Ammo inicial sin cargador", await loaded([gun()]), 1); check("Ammo inicial de Cylinder", await loaded([gun({ "[Ammo] Cylinder": 1 })]), 6);
-  check("Ammo inicial de Internal Magazine", await loaded([gun({ "[R] Internal Magazine": 2 })]), 10);
-  check("Ammo inicial de dos armas", await loaded([gun({ "[Ammo] Cylinder": 1 }), gun({ "[R] Big Bore": 3 })]), 8);
-  check("Ammo que sobro", await loaded([gun({ "[Ammo] Cylinder": 1 })], 4), 6); check("Ammo Reserves se suma aparte", await loaded([gun({ "[Ammo] Cylinder": 1 })], 4, 8), 14);
-  check("Ammo inicial con otro recurso", await loaded([gun({ "[Ammo] Cylinder": 1, "[R] Energy Cells": 1 })]), 0); check("Ammo inicial cuerpo a cuerpo", await loaded([["weapon", {}]]), 0);
-  check("Ammo inicial de Ballistic", await loaded([["weapon", { "[M] Ballistic (Variant)": 1 }]]), 6);
+  // Reload
+  const ways = () => f.claw.reloads(a).map((one) => `${one.single ? "una" : one.amount}/${one.cost}/${one.why ?? "si"}`).join();
+  const ready = (kit, sheet, reactions = 3, actions = 1) => { [a, b] = pair(kit, sheet); f = fight(a, b); Object.assign(a.system.attributes, { reactions: { value: reactions }, actions: { value: actions } }); return a.kit[0]; };
+  const cylinder = gun({ "[Ammo] Cylinder": 1 });
+  let g = ready([cylinder]); check("formas de recargar", ways(), "6/1/si,una/0/si");
+  check("Reload", (await f.claw.reload(a, g)).ok, true, a.statuses.Ammo, 6, a.system.attributes.reactions.value, 2, f.sys.log.procs[0].procName, "Discard", f.sys.log.procs[0].binds.amount, 1);
+  g = ready([cylinder]); await f.claw.reload(a, g, { single: true });
+  check("una bala por turno", a.statuses.Ammo, 1, a.system.attributes.reactions.value, 3, (await f.claw.reload(a, g, { single: true })).ok, false, a.statuses.Ammo, 1);
+  f.combat.turn = 7; check("otra bala en otro turno", (await f.claw.reload(a, g, { single: true })).ok, true, a.statuses.Ammo, 2);
+  ready([cylinder], { statuses: { Ammo: 6 } }); check("ya llena", /máximo/.test(ways()), true);
+  g = ready([gun({ "[R] External Magazine": 2 })], {}, 1, 0); check("sin reacciones", ways(), "20/2/No alcanzan las reacciones", (await f.claw.reload(a, g)).ok, false, a.statuses.Ammo ?? 0, 0);
+  check("sin cobrar", (await f.claw.reload(a, g, { pay: false })).ok, true, a.statuses.Ammo, 20, a.system.attributes.reactions.value, 1);
+  g = ready([gun({ "[R] External Magazine": 2 })], {}, 1, 1); await f.claw.reload(a, g); check("una accion completa el Discard", a.statuses.Ammo, 20, a.system.attributes.reactions.value, 0, a.system.attributes.actions.value, 0);
+  g = ready([gun({ "[R] Internal Magazine": 2 }), ["augment", { "Slight of Hand": 1 }]]); check("Slight of Hand", ways(), "10/1/si,una/0/si");
+  ready([gun({ "[R] Big Bore": 3 })]); check("Big Bore", ways(), "2/3/si");
+  ready([gun(), ["weapon", { "[M] Ballistic (Variant)": 1 }], gun({ "[Ammo] Cylinder": 1, "[R] Energy Cells": 1 })]); check("sin cargador no hay Reload", ways(), "");
 
   // Combo
   const combos = async (kit, wins, sheet = {}) => { [a, b] = pair([["weapon", {}], ...kit], { statuses: { Combo: 2 }, ...sheet }); f = fight(a, b); for (const won of wins) { await f.start(); await f.end(won ? a : b); } return a.statuses.Combo; };
@@ -1007,7 +1011,7 @@ async function testOverclaw(failures, { load }) {
     return { ally, amount: await f.claw.beforeHeal(target, amount, { op: "heal", pool: "hp", healer: a }) };
   };
   const skill = (effects) => [["skill", effects]];
-  let g = await cure([]); check("Healing Efficiency", g.amount, 13, a.statuses["Healing Efficiency"], 0);
+  g = await cure([]); check("Healing Efficiency", g.amount, 13, a.statuses["Healing Efficiency"], 0);
   g = await cure([], { answers: ["keep"] }); check("Healing Efficiency guardada", g.amount, 5, a.statuses["Healing Efficiency"], 8);
   g = await cure([["augment", { "Long-term Treatment": 1 }]], { answers: ["use4"] }); check("Long-term Treatment", g.amount, 9, a.statuses["Healing Efficiency"], 4);
   g = await cure([["augment", { "Flesh Behemoth": 1 }]], { stacks: 10, answers: ["use10"] }); check("Flesh Behemoth", g.amount, 15, a.statuses.Frenzy, 2);
@@ -1343,6 +1347,36 @@ async function testAmmoLimit(failures, hooks) {
     actor.items = [weapon(["[Ammo] Cylinder"])]; on = false; pairs.push(await gain(1), 11);
     compare(failures, "main.js, maximo de Ammo", pairs);
   } catch (error) { failures.push(`main.js, maximo de Ammo: ${error.stack}`); } finally { Object.assign(globalThis, old); }
+}
+
+/** Reload en el menu de acciones, con el codigo real del sistema que arma y ejecuta esas filas. */
+async function testReloadMenu(failures, hooks, systemUrl) {
+  const old = { game: globalThis.game, foundry: globalThis.foundry, ui: globalThis.ui };
+  let on = true;
+  try {
+    globalThis.foundry = { ...old.foundry, utils: { ...old.foundry?.utils, Collection: Map } };
+    globalThis.game = { ...old.game, combat: null, combats: { contents: [] }, settings: { get: () => on }, i18n: { localize: (key) => key, format: (key) => key } };
+    globalThis.ui = { notifications: { warn() {} } };
+    const actions = await import(`${systemUrl}/module/action-economy/custom-actions.js`);
+    globalThis.game.projectmoonttrpg = { actions };
+    hooks.get("ready").find((fn) => /registerActionProvider/.test(fn)).call(null);
+    const actor = { uuid: "Actor.z", name: "z", system: { attributes: {} }, getStatusStacks: () => 2 };
+    const weapon = (id, ...effects) => ({ id, uuid: `Actor.z.Item.${id}`, name: id, img: "x.webp", type: "weapon", documentName: "Item", flags: {}, getFlag: () => undefined, system: { equipped: true, weaponType: "ranged", effects: effects.map((name) => ({ name, stack: 1, mode: "positive" })) } });
+    actor.items = [weapon("Revolver", "[Ammo] Cylinder"), weapon("Rifle", "[R] Big Bore")];
+    const context = { actor, combat: null, combatant: null, consume: true };
+    const rows = async () => actions.buildCustomActionMenuRows(await actions.collectProvidedActions(context), context);
+    const [row, ...others] = await rows();
+    const pairs = [others.length, 0, row?.label, "Reload", row?.categoryId, "equipment", row?.disabled, false, row?.variantCount, 3, row?.id, "custom-family|pmttrpg-private-homebrew.reload"];
+    actor.getStatusStacks = () => 8; pairs.push((await rows())[0].disabled, true);
+    const labels = [];
+    const input = (name, value) => ({ name, value, closest: () => ({ querySelector: () => { const label = { textContent: "Free" }; labels.push(label); return label; } }) });
+    const list = [input("actionId", row.id), ...(await actions.collectProvidedActions(context)).map((one) => input("customVariant", one.identity))];
+    hooks.get("renderDialogV2")[0]({}, { querySelectorAll: () => list });
+    pairs.push(labels.map((label) => label.textContent).join(), "Discard,1 Reaction,Free,1 Reaction");
+    actor.items = [weapon("Pistola")]; pairs.push((await rows()).length, 0);
+    actor.items = [weapon("Revolver", "[Ammo] Cylinder")]; on = false; pairs.push((await rows()).length, 0);
+    compare(failures, "main.js, Reload en el menu", pairs);
+  } catch (error) { failures.push(`main.js, Reload en el menu: ${error.stack}`); } finally { Object.assign(globalThis, old); }
 }
 
 /** main.js arma la descripcion de Shin y Bloodfeast al leerla, sin guardarla. */
@@ -1728,6 +1762,7 @@ async function main() {
   await testMysteryCost(failures, hooks);
   await testLiveText(failures, hooks);
   await testAmmoLimit(failures, hooks);
+  await testReloadMenu(failures, hooks, pathToFileURL(systemDir.replace(/[\\/]$/, "")).href);
   for (const name of ["_commitAddStatusStacks", "_commitAddPendingStatusStacks"]) {
     if (!fs.readFileSync(path.join(systemDir, "module/actor/actor.js"), "utf8").includes(`async ${name}({ canonicalName, add`)) failures.push(`El sistema cambio ${name}: revisar el maximo de Ammo`);
   }

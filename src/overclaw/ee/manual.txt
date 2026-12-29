@@ -14,10 +14,6 @@ augment/Uncontrollable Monster = Funciona con cualquier Panic, porque el sistema
 augment/Persistence = Cuenta las tiradas desde que se equipó. Para volver a 10 hay que sacar y poner el augment.
 
 ## Cada uno explica lo suyo
-weapon/[R] Break Action = scripts/overclaw.js da 2 de Ammo por esta arma al empezar el combate. Recargar va a mano: el sistema no cuenta las balas que quedan en el arma.
-weapon/[Ammo] Cylinder = scripts/overclaw.js da 6 de Ammo por esta arma al empezar el combate. Recargar va a mano: el sistema no cuenta las balas que quedan en el arma.
-weapon/[R] Internal Magazine = scripts/overclaw.js da 5 de Ammo por nivel al empezar el combate. Recargar va a mano: el sistema no cuenta las balas que quedan en el arma.
-weapon/[R] External Magazine = scripts/overclaw.js da 10 de Ammo por nivel al empezar el combate. Recargar va a mano: el sistema no cuenta las balas que quedan en el arma.
 augment/Unlock = Con Boi's activado, scripts/boi.js cuenta las skills usadas y devuelve el Light, porque su augment se llama igual. El Strength y el Endurance van a mano.
 skill/Specialty Bullets = La cantidad de balas se carga en el objeto. No hay nada que automatizar en el combate.
 
@@ -294,7 +290,6 @@ augment/Hammer Space
 augment/Right Tool for the Job
 augment/Recalling Tools
 augment/Recoverable Casings
-augment/Slight of Hand
 augment/Neglection
 augment/Quick Draw
 augment/Dug Deep

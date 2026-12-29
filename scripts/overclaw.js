@@ -24,8 +24,12 @@ const CURRENCIES = {
 };
 /** Armas a distancia oficiales que no disparan balas. */
 const NO_BULLETS = ["Smoke Cartridges", "Focus Fire", "Coagulated Bullets", "Adrenaline Ejector", "Stim Shot"].map((name) => `[R] ${name}`);
-/** Capacidad de cada cargador: [efecto, balas, si se multiplica por N]. Un arma a distancia sin cargador lleva 1. */
-const MAGAZINES = [["[R] Break Action", 2], ["[R] Big Bore", 2], ["[Ammo] Cylinder", 6], ["[M] Ballistic (Variant)", 6], ["[R] Internal Magazine", 5, true], ["[R] External Magazine", 10, true]];
+/** Cargadores: balas que entran, reacciones que cuesta llenarlo ("N" es por nivel) y si se puede meter una bala gratis por turno. */
+const MAGAZINES = {
+  "[R] Break Action": { size: 2, cost: 1, single: true }, "[Ammo] Cylinder": { size: 6, cost: 1, single: true },
+  "[R] Internal Magazine": { size: 5, perN: true, cost: "N", single: true }, "[R] External Magazine": { size: 10, perN: true, cost: "N" },
+  "[R] Big Bore": { size: 2, cost: "N" },
+};
 /** Efectos de una Lodge Tool que se repiten al empezar cada ronda sobre quien la tiene clavada. */
 const LODGED = /^\[Lodge\] (?:Inflict|Gain|Increase) (.+)$/;
 const REJUVENATE = ["HP", "ST", "SP"].map((pool) => `Rejuvenating Blood - ${pool}`);
@@ -274,26 +278,63 @@ export function createOverclaw(moduleId, sys) {
   }
 
   const usesAmmo = (weapon) => ![...NO_BULLETS, ...Object.keys(CURRENCIES)].some((name) => effectN(weapon, name));
-  /** Lo que dice el cargador del arma. 0 si no tiene. */
-  const magazine = (weapon) => Math.max(...MAGAZINES.map(([name, size, perN]) => { const n = effectN(weapon, name); return n && size * (perN ? n : 1); }));
-  /** Balas que entran en un arma. 0 si no usa Ammo. */
-  const capacity = (weapon) => (usesAmmo(weapon) ? Math.max(magazine(weapon), weapon.system?.weaponType === "ranged" ? 1 : 0) : 0);
-  const capacityOf = (actor) => kitOf(actor, "weapon").reduce((sum, weapon) => sum + capacity(weapon), 0);
-  /** Maximo de Ammo que puede tener: lo que entra en sus armas equipadas. 0 si ninguna tiene cargador, y entonces no hay maximo. */
-  const ammoLimit = (actor) => (kitOf(actor, "weapon").some((weapon) => usesAmmo(weapon) && magazine(weapon) > 0) ? capacityOf(actor) : 0);
-  /** Ammo que cada uno tenia antes de que los scripts de [On Combat Start] den el suyo (Ammo Reserves). */
-  const leftovers = new Map();
-  function combatBegins(combat) {
-    leftovers.clear();
-    for (const { actor } of combat.combatants) if (actor) leftovers.set(actor.uuid, actor.getStatusStacks("Ammo"));
+  /** El cargador mas grande del arma: { size, cost, single }, o null si no tiene. */
+  function magazine(weapon) {
+    const all = Object.entries(MAGAZINES).map(([name, { size, perN, cost, single = false }]) => {
+      const n = effectN(weapon, name);
+      return n > 0 ? { size: size * (perN ? n : 1), cost: cost === "N" ? n : cost, single } : null;
+    }).filter(Boolean);
+    return usesAmmo(weapon) && all.length ? all.reduce((best, one) => (one.size > best.size ? one : best)) : null;
   }
-  /** Al empezar el combate las armas equipadas quedan llenas; lo que sobro del anterior cuenta para llegar al maximo. */
-  function combatStart({ actor }) {
-    if (!actor) return null;
-    const full = capacityOf(actor);
-    const had = leftovers.get(actor.uuid) ?? actor.getStatusStacks("Ammo");
-    leftovers.delete(actor.uuid);
-    return add(actor, "Ammo", full - had, actor);
+  const capacity = (weapon) => magazine(weapon)?.size ?? (usesAmmo(weapon) && weapon.system?.weaponType === "ranged" ? 1 : 0);
+  /** Maximo de Ammo que puede tener: lo que entra en sus armas equipadas. 0 si ninguna tiene cargador, y entonces no hay maximo. */
+  function ammoLimit(actor) {
+    const weapons = kitOf(actor, "weapon");
+    return weapons.some(magazine) ? weapons.reduce((sum, weapon) => sum + capacity(weapon), 0) : 0;
+  }
+
+  /** Marca del turno en curso, para lo que se puede hacer una vez por turno. "" fuera de combate. */
+  function turnMark(actor) {
+    const combat = sys.combatOf(actor);
+    return combat ? `${combat.id}:${combat.round}:${combat.turn}` : "";
+  }
+  /** Como se paga un Discard: primero reacciones; cada accion vale por 2. null si no alcanza. */
+  function discardPayment(actor, cost) {
+    const reactions = Math.min(cost, value(actor, "reactions"));
+    const actions = Math.ceil((cost - reactions) / 2);
+    return actions <= value(actor, "actions") ? { reactions, actions } : null;
+  }
+  /**
+   * Formas de recargar cada arma equipada: { weapon, single, amount, cost, why }. "why" dice por que ahora no se puede.
+   * Con pay en false no mira el costo.
+   */
+  function reloads(actor, { pay = true } = {}) {
+    const room = Math.max(0, ammoLimit(actor) - actor.getStatusStacks("Ammo"));
+    const mark = turnMark(actor);
+    return kitOf(actor, "weapon").flatMap((weapon) => {
+      const mag = magazine(weapon);
+      if (!mag) return [];
+      const cost = mag.cost >= 2 && augmentN(actor, "Slight of Hand") ? mag.cost - 1 : mag.cost;
+      const full = room ? null : "Ya tiene el máximo de Ammo";
+      const all = [{ weapon, single: false, amount: mag.size, cost, why: full ?? (pay && mark && !discardPayment(actor, cost) ? "No alcanzan las reacciones" : null) }];
+      if (mag.single) all.push({ weapon, single: true, amount: 1, cost: 0, why: full ?? (mark && sys.flag(weapon, "loadedOne") === mark ? "Ya cargó una bala en este turno" : null) });
+      return all;
+    });
+  }
+  /** Recarga un arma. El tope del estado hace que la que tenia balas quede llena y no de mas. */
+  async function reload(actor, weapon, { single = false, pay = true } = {}) {
+    const way = reloads(actor, { pay }).find((one) => one.weapon.id === weapon.id && one.single === single);
+    if (!way || way.why) return { ok: false, reason: way?.why ?? "gone" };
+    const mark = turnMark(actor);
+    if (single && mark) await sys.mark(weapon, { set: { loadedOne: mark } });
+    if (way.cost && pay && mark) {
+      const { reactions, actions } = discardPayment(actor, way.cost);
+      if (reactions) await sys.run(actor, "applyRuntimeResource", { nounId: "reaction", mode: "remove", amount: reactions });
+      if (actions) await sys.run(actor, "applyRuntimeResource", { nounId: "action", mode: "remove", amount: actions });
+      await sys.proc({ procName: "Discard", focusActor: actor, proccer: actor, target: actor, binds: { amount: way.cost } });
+    }
+    await add(actor, "Ammo", way.amount, actor);
+    return { ok: true };
   }
 
   async function payAmmo(plan, other) {
@@ -998,7 +1039,7 @@ export function createOverclaw(moduleId, sys) {
   }
 
   return {
-    facts, beforeHeal, beforeDamage, damageTaken, useActionSkill, isActionSkill, combatBegins, ammoLimit,
+    facts, beforeHeal, beforeDamage, damageTaken, useActionSkill, isActionSkill, ammoLimit, reloads, reload,
     hooks: {
       actorAction: ({ actor, clash, attacker, defender, kind }) => {
         begin({ clash, attacker, defender });
@@ -1011,7 +1052,7 @@ export function createOverclaw(moduleId, sys) {
         if (current) current.skills = { attacker: payload.attackerSkill, defender: payload.defenderSkill };
         return clashStarted(payload);
       },
-      clashResolved, procTriggered, statusGained, statusLost, startOfTurn, combatStart,
+      clashResolved, procTriggered, statusGained, statusLost, startOfTurn,
       tokenMoved: ({ actor, moved }) => (actor && moved?.squares > 0 ? tally(actor, "moved", Math.round(moved.squares), sys.round(actor)) : null),
     },
     attackRolled,

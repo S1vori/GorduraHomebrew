@@ -26,6 +26,7 @@ import { SheetError } from "./sheet-reader.js";
 
 const MODULE_ID = "pmttrpg-private-homebrew";
 const SYSTEM_ID = "projectmoonttrpg";
+const RELOAD_ICON = "systems/projectmoonttrpg/assets/icons/limbus_assets/Basic%20Effects/Ammo/Reload.webp";
 
 /** Homebrews del modulo. El id coincide con el del menu Homebrew del sistema cuando ya tiene uno reservado. */
 const HOMEBREWS = [
@@ -304,7 +305,6 @@ function clawAsGM(step, combat) {
 Hooks.on("projectmoonttrpg.onAttackRoll", ({ payload }) => { if (isOn("overclaw")) overclaw.attackRolled(payload); });
 Hooks.on("updateCombat", (combat, changed, options) => {
   if (changed.round === undefined || Number(options.direction) < 0) return;
-  if (changed.round === 1) overclaw.combatBegins(combat);
   clawAsGM(() => overclaw.gm.newRound(combat), combat);
 });
 Hooks.on("createItem", (item) => { if (item.type === "status" && item.actor) clawAsGM(() => overclaw.gm.statusCreated(item.actor, item.name), combatOf(item.actor)); });
@@ -321,6 +321,39 @@ Hooks.once("i18nInit", () => {
       if (!limit) return commit.call(this, order);
       return commit.call(this, { ...order, add: Math.min(order.add, Math.max(0, limit - this.getStatusStacks("Ammo") - held(this))) });
     };
+  }
+});
+const RELOAD = `${MODULE_ID}.reload`;
+const many = (n) => `${n} Reaction${n === 1 ? "" : "s"}`;
+/** Reload en el menu de acciones: una opcion por arma con cargador, y otra para meter una sola bala. */
+Hooks.once("ready", () => {
+  const { registerActionProvider, registerCustomActionExecutor } = game.projectmoonttrpg?.actions ?? {};
+  if (!registerActionProvider || !registerCustomActionExecutor) return;
+  const wayOf = ({ source, executor: { data } }, { actor, consume }) => overclaw.reloads(actor, { pay: consume !== false }).find((one) => one.weapon.id === source?.id && one.single === data.single);
+  registerCustomActionExecutor(RELOAD, {
+    availability(descriptor, context) {
+      const way = wayOf(descriptor, context);
+      return { available: !!way && !way.why, reason: way?.why };
+    },
+    execute: ({ source, executor: { data } }, { actor, consume }) => overclaw.reload(actor, source, { single: data.single, pay: consume !== false }),
+  });
+  registerActionProvider({
+    id: RELOAD,
+    getActions: ({ actor }) => (actor && isOn("overclaw") ? overclaw.reloads(actor).map(({ weapon, single, amount, cost }) => ({
+      id: single ? "one" : `full-${cost}`, sourceUuid: weapon.uuid, source: weapon, label: "Reload", img: weapon.img, category: "equipment", order: 90,
+      economy: { type: "action", cost: 0 }, timing: single ? "ownTurn" : "anytime",
+      family: { key: RELOAD, label: "Reload", img: RELOAD_ICON }, variant: { key: single ? "one" : "full", label: weapon.name, img: weapon.img },
+      detail: single ? "Load 1 Ammo (once per turn)" : `Discard ${many(cost)}: load up to ${amount} Ammo`,
+      executor: { type: RELOAD, data: { single } },
+    })) : []),
+  });
+});
+// El menu solo sabe de costos en acciones y a estas las muestra como "Free": se pone el costo de verdad.
+Hooks.on("renderDialogV2", (app, element) => {
+  for (const input of element.querySelectorAll(`input[name="actionId"][value$="${RELOAD}"], input[name="customVariant"][value^="${RELOAD}|"]`)) {
+    const label = input.closest("label")?.querySelector(".action-menu-option__cost");
+    const cost = Number(input.value.match(/\|full-(\d+)$/)?.[1]) || 0;
+    if (label && (cost || input.name === "actionId")) label.textContent = cost ? many(cost) : "Discard";
   }
 });
 // Las Action Skills se usan desde la ficha: el sistema solo dispara [On Use] de una skill dentro de un clash.

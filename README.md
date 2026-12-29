@@ -106,6 +106,9 @@ delante del sistema 0.1.5, que todavía **no** acepta `{ }`, `for each`, `count 
 - **Máximo de Ammo:** es la suma de lo que entra en las armas equipadas, y ningún efecto lo pasa, tampoco Ammo Feed, Bandolier
   o Ammo Reserves. Si ninguna tiene cargador (Cylinder, Internal Magazine, etc.) no hay máximo. Al cambiar a un arma con
   menos capacidad no se pierde Ammo, pero tampoco se gana hasta bajar del máximo.
+- **Reload:** las armas empiezan descargadas. En el menú de acciones, *Reload* llena un arma con cargador por las reacciones
+  que pide su efecto (si no alcanzan, cada acción vale por 2) o le mete una bala gratis, una vez por turno. Cuenta como
+  Discard. Si un efecto dice que se recarga gratis, hay que destildar el costo en ese menú.
 - **Bloodfeast total:** al lado de la bandeja de estados hay un cartel con la suma de todos los personajes del combate, o de
   la escena si no hay combate. Lo ven todos; el GM ve además cuánto tiene cada uno al pasar el mouse. La descripción del
   estado también dice el total.
