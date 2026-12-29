@@ -342,7 +342,7 @@ Hooks.once("ready", () => {
     getActions: ({ actor }) => (actor && isOn("overclaw") ? overclaw.reloads(actor).map(({ weapon, single, amount, cost }) => ({
       id: single ? "one" : `full-${cost}`, sourceUuid: weapon.uuid, source: weapon, label: "Reload", img: weapon.img, category: "equipment", order: 90,
       economy: { type: "action", cost: 0 }, timing: single ? "ownTurn" : "anytime",
-      family: { key: RELOAD, label: "Reload", img: RELOAD_ICON }, variant: { key: single ? "one" : "full", label: weapon.name, img: weapon.img },
+      family: { key: RELOAD, label: "Reload", img: RELOAD_ICON }, variant: { key: single ? "one" : "full", label: `${weapon.name}: ${amount} Ammo`, img: weapon.img },
       detail: single ? "Load 1 Ammo (once per turn)" : `Discard ${many(cost)}: load up to ${amount} Ammo`,
       executor: { type: RELOAD, data: { single } },
     })) : []),
@@ -355,6 +355,14 @@ Hooks.on("renderDialogV2", (app, element) => {
     const cost = Number(input.value.match(/\|full-(\d+)$/)?.[1]) || 0;
     if (label && (cost || input.name === "actionId")) label.textContent = cost ? many(cost) : "Discard";
   }
+});
+// Lo mismo en el mensaje del chat, que sale antes de pagar.
+Hooks.on("preCreateChatMessage", (message) => {
+  const { free, itemId, customActionLabel = "" } = message.flags?.[SYSTEM_ID]?.actionFeedback ?? {};
+  if (!free || !/^Reload · .*: \d+ Ammo$/.test(customActionLabel) || customActionLabel.endsWith(": 1 Ammo")) return;
+  const actor = ChatMessage.getSpeakerActor(message.speaker);
+  const way = actor && overclaw.reloads(actor).find((one) => one.weapon.id === itemId && !one.single);
+  if (way?.cost) message.updateSource({ content: message.content.replace(/(action-feedback__economy">)[^<]*/, (_, start) => `${start}${many(way.cost)}`) });
 });
 // Las Action Skills se usan desde la ficha: el sistema solo dispara [On Use] de una skill dentro de un clash.
 Hooks.once("i18nInit", () => {

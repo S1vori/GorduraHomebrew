@@ -1351,7 +1351,7 @@ async function testAmmoLimit(failures, hooks) {
 
 /** Reload en el menu de acciones, con el codigo real del sistema que arma y ejecuta esas filas. */
 async function testReloadMenu(failures, hooks, systemUrl) {
-  const old = { game: globalThis.game, foundry: globalThis.foundry, ui: globalThis.ui };
+  const old = { game: globalThis.game, foundry: globalThis.foundry, ui: globalThis.ui, ChatMessage: globalThis.ChatMessage };
   let on = true;
   try {
     globalThis.foundry = { ...old.foundry, utils: { ...old.foundry?.utils, Collection: Map } };
@@ -1373,6 +1373,14 @@ async function testReloadMenu(failures, hooks, systemUrl) {
     const list = [input("actionId", row.id), ...(await actions.collectProvidedActions(context)).map((one) => input("customVariant", one.identity))];
     hooks.get("renderDialogV2")[0]({}, { querySelectorAll: () => list });
     pairs.push(labels.map((label) => label.textContent).join(), "Discard,1 Reaction,Free,1 Reaction");
+    // El costo en el mensaje del chat
+    globalThis.ChatMessage = { getSpeakerActor: () => actor };
+    const said = (itemId, customActionLabel, free = true) => {
+      const message = { flags: { projectmoonttrpg: { actionFeedback: { free, itemId, customActionLabel } } }, content: '<span class="action-feedback__economy">Free</span>', updateSource(changes) { Object.assign(this, changes); } };
+      for (const fn of hooks.get("preCreateChatMessage")) fn(message);
+      return message.content.replace(/<[^>]*>/g, "");
+    };
+    pairs.push(said("Revolver", "Reload · Revolver: 6 Ammo"), "1 Reaction", said("Revolver", "Reload · Revolver: 1 Ammo"), "Free", said("Revolver", "Otra cosa"), "Free", said("Revolver", "Reload · Revolver: 6 Ammo", false), "Free");
     actor.items = [weapon("Pistola")]; pairs.push((await rows()).length, 0);
     actor.items = [weapon("Revolver", "[Ammo] Cylinder")]; on = false; pairs.push((await rows()).length, 0);
     compare(failures, "main.js, Reload en el menu", pairs);
