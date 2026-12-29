@@ -1,4 +1,4 @@
-# PMTTRPG Homebrew
+# Gordura Unida Homebrew
 
 Módulo de Foundry VTT con compendios de homebrew para [Project Moon TTRPG](https://github.com/Leetram519/Project-Moon-TTRPG).
 No oficial y sin fines comerciales.
