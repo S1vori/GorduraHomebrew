@@ -1401,8 +1401,9 @@ async function testImporter(failures, { load }, { parse }) {
   await failsWith("pide iniciar sesion", async () => (await R.openLink(url, async () => reply("<html>", { type: "text/html" }))).read("1"), /compartila/);
   await failsWith("no existe", async () => (await R.openLink(url, async () => reply("", { ok: false }))).read("1"), /compartila/);
   await failsWith("archivo que no es Excel", () => R.openFile(new ArrayBuffer(100)), /no es un Excel/);
-  await failsWith("otra planilla", async () => R.parseSheet({ char: [["Gastos", "Enero"]] }), /V1\.6/);
-  await failsWith("otra Bio", async () => R.parseSheet({ char: sheetRows(blankSheet()), bio: [["x"]] }), /Bio/);
+  await failsWith("otra planilla", async () => R.parseSheet({ char: [["Gastos", "Enero"]] }), /CharSheet/);
+  const strange = await build().plan({ sheet: R.parseSheet({ char: sheetRows(blankSheet()), bio: [["x"]] }), catalog });
+  check("con otra Bio importa el resto y avisa", strange.warnings.some((w) => /Bio.*no conozco/.test(w)), true, strange.fields["system.attributes.level.value"], 0);
   const page = 'items.push({name: "BioSheet", pageUrl: "x", gid: "7",initialSheet: ("7" == gid)});items.push({name: "Jun \\x26 co", pageUrl: "x", gid: "8",initialSheet: 1});items.push({name: "Homebrewed Effects", pageUrl: "x", gid: "9",a: 1});';
   const tabs = (await R.openLink(url, async () => reply(page))).tabs;
   check("lista de hojas", j(tabs.map((t) => `${t.name}/${t.key}`)), j(["BioSheet/7", "Jun & co/8", "Homebrewed Effects/9"]), R.pickTabs({ tabs, gid: "7" }).char.key, "8");
@@ -1474,7 +1475,10 @@ async function testImporter(failures, { load }, { parse }) {
   const q = await build().plan({ sheet, catalog, answers });
   check("usa las respuestas", get("Tatuajes", q).system.effects.map(said).slice(0, 4).join(), "Inflict Bleed/1/positive/win/attack,Terror Resistance/2/negative/none/none,Overcharged Drive [Strength]/1/positive/none/none,Bleed Bonus/1/positive/none/attack", /\[Clash Win with Attack\]\ninflict 1 Bleed/.test(get("Tatuajes", q).system.easyEffects), true);
 
-  // ── Volver a importar ──
+  const why = p.questions.find((one) => one.id.endsWith("Tatuajes/Inflict Bleed/resultado"));
+  check("la pregunta trae contexto", why.title, "Tatuajes (augment): Inflict Bleed ×1, versión positiva", j(why.context), j(["Qué hace: Inflict Bleed", "La ficha dice: «On Atk»."]));
+  check("texto de un efecto", I.effectText("<p>Apply [N] [[/status Bleed]] to A &amp; B, [N+2] or [2*N].&nbsp;</p>", 3), "Apply 3 Bleed to A & B, 5 or 6.", I.effectText("@UUID[Item.x]{Boost} [N-1] [Type]", 2), "Boost 1 [Type]");
+
   const store = (plan) => {
     const actor = { type: "character", flags: { m: { sheet: structuredClone(plan.flags), access: { ego: true } } }, items: plan.create.map((data, i) => ({ id: `i${i}`, ...structuredClone(data) })) };
     apply(actor, plan);
@@ -1486,8 +1490,41 @@ async function testImporter(failures, { load }, { parse }) {
     for (const { _id, ...change } of plan.update) { const one = actor.items.find((i) => i.id === _id); one.name = change.name; Object.assign(one.system, structuredClone(change.system)); Object.assign(one.flags.m, structuredClone(change.flags.m)); }
     actor.flags.m.sheet = structuredClone(plan.flags);
   }
-  const redo = (actor, next = sheet, given = null) => build().plan({ sheet: next, catalog, actor, answers: given });
   const quiet = (plan) => [Object.keys(plan.fields).length, plan.create.length, plan.update.length, plan.remove.length].join();
+
+  // ── Ficha V1.5: la Bio empieza una columna antes, no hay condiciones y varias formulas dan error ──
+  const oldCells = { ...cells, AO5: "#N/A", AG55: "#N/A", AK28: "#REF!", H873: "Charge - Burn", M53: "Inflict Bleed", M54: -2, T51: "Inflict Bleed 2 - On Clash Win\nOtra cosa" };
+  for (const ref of ["H52", "O52", "H54", "AH475", "F564", "J874", "D871", "V873", "F875", "H874", "J874"]) delete oldCells[ref];
+  oldCells.H874 = 1;
+  const old = R.parseSheet({ char: sheetRows(oldCells), bio: sheetRows({ ...bioCells, F26: "150k" }, 60).map((row) => row.slice(1)), homebrewed: [] });
+  check("V1.5: la Bio", old.name, "Ana", old.bio.height, "1.70", old.bio.relationships, sheet.bio.relationships, old.bio.ahn, 150000);
+  check("V1.5: errores y muestras de la plantilla", old.max.hp, null, old.items.find((i) => i.name === "Foto").text, "", old.items.some((i) => i.type === "awakened"), false);
+  const oldPlan = await build().plan({ sheet: old, catalog });
+  const both = oldPlan.questions.filter((one) => /^weapon\/Espada\/Inflict Bleed\/resultado/.test(one.id));
+  check("V1.5: distingue la version positiva de la negativa", both.map((one) => one.title).join(), "Espada (arma): Inflict Bleed ×2, versión positiva,Espada (arma): Inflict Bleed ×2, versión negativa",
+    both[0].context.slice(1).join(" "), "La ficha no dice cuándo se activa. En la descripción: «Inflict Bleed 2 - On Clash Win»", oldPlan.warnings.some((w) => /Espada: usa/.test(w)), false);
+  for (const [text, value] of [["1,500", 1500], ["150k", 150000], ["1.5M Ahn", 1500000], ["2 millones", 2000000], ["-300", -300], ["nada", 0]]) check(`Ahn ${text}`, R.parseSheet({ char: sheetRows(blankSheet()), bio: sheetRows({ ...blankBio(), F26: text }, 60) }).bio.ahn, value);
+
+  // ── Sin nombre ──
+  const blank = structuredClone(cells);
+  for (const ref of ["B49", "B293", "D561", "B30", "D883"]) delete blank[ref];
+  blank.BB160 = "Swift"; delete blank.B160; for (const ref of ["L162", "L163", "S162", "S163", "Z162"]) delete blank[ref];
+  const unnamed = R.parseSheet({ char: sheetRows(blank), bio: sheetRows({ ...bioCells, G4: "" }, 60) });
+  const u = await build().plan({ sheet: unnamed, catalog });
+  check("pide los nombres que faltan", u.names.map((n) => n.id).join(), "nombre/personaje,nombre/weapon-1,nombre/outfit-1,nombre/tool-1,nombre/skill-1,nombre/permanent-1", u.names[1].label, "Arma 1 (Inflict Bleed 2, Inflict [Type] Fragile 1, Dice Max ↑ 1)", u.names[2].label, "Outfit 1 (Swift)");
+  check("sin contestar usa el generico", u.fields.name, "Personaje importado", !!get("Arma 1", u), true, !!get("Outfit 1", u), true, p.names.length, 0);
+  const given = { "nombre/personaje": " Beto ", "nombre/weapon-1": "Filo", "nombre/tool-1": "" };
+  const w = await build().plan({ sheet: unnamed, catalog, answers: given });
+  check("usa los nombres escritos", w.fields.name, "Beto", !!get("Filo", w), true, !!get("Tool 1", w), true, w.questions.map((one) => one.id).join(), u.questions.map((one) => one.id).join());
+  const beto = store(w);
+  const again = await build().plan({ sheet: unnamed, catalog, actor: beto });
+  check("al reimportar recuerda los nombres", quiet(again), "0,0,0,0", again.names.find((n) => n.id === "nombre/weapon-1").value, "Filo", again.names.some((n) => n.id === "nombre/personaje"), false);
+  beto.items.find((i) => i.name === "Skill 1").name = "Tajo";
+  const renamed = await build().plan({ sheet: unnamed, catalog, actor: beto });
+  check("respeta el nombre puesto en Foundry", renamed.questions.some((one) => /Foundry/.test(one.label)), false, renamed.update.map((one) => one.name).join(), "Tajo");
+
+  // ── Volver a importar ──
+  const redo = (actor, next = sheet, given = null) => build().plan({ sheet: next, catalog, actor, answers: given });
   let actor = store(q);
   let r = await redo(actor);
   check("sin cambios no toca nada y recuerda las respuestas", quiet(r), "0,0,0,0", r.now, null, r.statuses.length, 0, r.questions.map((one) => one.value).join(), Object.values(answers).sort((a, z) => r.questions.findIndex((o) => o.value === a) - r.questions.findIndex((o) => o.value === z)).join());

@@ -49,6 +49,7 @@ const FIELDS = {
   ...Object.fromEntries(Object.entries({ occupation: "Occupation", age: "Age", height: "Height", birthplace: "Birthplace", residence: "Residence", description: "Description", background: "Background", personality: "Personality", ahn: "Ahn", relationships: "Relationships", notes: "Notes", notableHistory: "Notable History" })
     .map(([key, label]) => [`system.details.biography.${key}`, label])),
 };
+const KINDS = { weapon: "arma", outfit: "outfit", tool: "tool", augment: "augment", skill: "skill", awakened: "Awakened", inventory: "inventario" };
 const read = (object, path) => path.split(".").reduce((o, key) => o?.[key], object);
 
 /** Huella corta de un texto (FNV-1a). */
@@ -58,7 +59,16 @@ function hash(text) {
   return (h >>> 0).toString(36);
 }
 const plain = (text) => String(text ?? "").replace(/<[^>]*>/g, " ").replace(/&\w+;/g, " ").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+const flatten = (text) => String(text ?? "").replace(/\s+/g, " ").trim();
 const list = (value) => (Array.isArray(value) ? value : Object.values(value ?? {}));
+
+/** Texto de un efecto para leerlo en la ventana: sin etiquetas ni enlaces y con los stacks puestos en lugar de N. */
+export function effectText(text, stack) {
+  return String(text ?? "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&")
+    .replace(/\[\[\/\w+\s+([^\]]+)\]\](?:\{([^}]*)\})?/g, (_, name, label) => label ?? name).replace(/@\w+\[[^\]]*\]\{([^}]*)\}/g, "$1")
+    .replace(/\[(?:(\d+)\s*\*\s*)?N(?:\s*\*\s*(\d+))?(?:\s*([+-])\s*(\d+))?\]/g, (_, before = 1, after = 1, sign, plus = 0) => String(stack * before * after + (sign === "-" ? -plus : +plus)))
+    .replace(/\s+/g, " ").replace(/ ([.,;:)])/g, "$1").trim();
+}
 
 /** Lo que define a un objeto. Equipar, prender, gastar usos o cambiar la imagen no cuenta como editarlo. */
 export function fingerprint(item, moduleId) {
@@ -133,8 +143,15 @@ export function createBuilder(sys) {
     const [result, choice, procOn] = WHEN[e.when] ?? [null, null, "alwaysActive"];
     const match = matchEffect(catalog, host, e.name, e.when);
     let { doc } = match;
+    // Lo que ayuda a contestar una pregunta: si es la version positiva o negativa, que hace y que escribio la persona.
+    const about = (mode, texts) => ({
+      title: `${item.name} (${KINDS[item.type]}): ${e.name} ×${stack}, versión ${mode === "negative" ? "negativa" : "positiva"}`,
+      context: [...texts, e.when ? `La ficha dice: «${e.when}».` : "La ficha no dice cuándo se activa.",
+        ...String(item.text ?? "").split("\n").filter((line) => norm(line).includes(norm(e.name))).slice(0, 3).map((line) => `En la descripción: «${line.trim().slice(0, 200)}»`)],
+    });
+    const key = `${item.type}/${item.key ?? item.name}/${e.name}`;
     if (match.options) {
-      const picked = ask(`${item.type}/${item.name}/${e.name}/variante`, { label: `${where}: ¿qué variante es?`, options: [["", "Sin elegir (queda solo el texto)"], ...match.options.map((o) => [o.name, o.name])] });
+      const picked = ask(`${key}/variante`, { ...about(negative ? "negative" : "positive", match.options.map((o) => `${o.name}: ${effectText(negative ? o.system.negative : o.system.positive, stack)}`)), label: "¿Qué variante es?", options: [["", "Sin elegir (queda solo el texto)"], ...match.options.map((o) => [o.name, o.name])] });
       doc = match.options.find((o) => o.name === picked);
     }
     const entry = {
@@ -173,11 +190,12 @@ export function createBuilder(sys) {
     entry.procResult = fixed ? s.procResult : usesResult || clash ? result ?? "none" : "none";
     entry.procResultLocked = s.procResultLocked ?? (clash && !!fixed);
     entry.procChoice = s.procChoice && s.procChoice !== "none" ? s.procChoice : choice ?? "none";
+    const does = [effectText(entry[entry.mode], stack)].filter(Boolean).map((text) => `Qué hace: ${text}`);
     if (usesResult && entry.procResult === "none") {
-      entry.procResult = ask(`${item.type}/${item.name}/${e.name}/resultado`, { label: `${where}: la ficha dice «${e.when || "sin condición"}». ¿Se aplica al ganar o al perder el clash?`, options: [["", "Sin elegir (no se automatiza)"], ["win", "Clash Win"], ["lose", "Clash Lose"]] }) || "none";
+      entry.procResult = ask(`${key}/resultado`, { ...about(entry.mode, does), label: "¿Se aplica al ganar o al perder el clash?", options: [["", "Sin elegir (no se automatiza)"], ["win", "Clash Win"], ["lose", "Clash Lose"]] }) || "none";
     }
     if (entry.procChoice === "none" && code.split("\n").some((line) => /\bCHOICE\b/.test(line) && !/^\s*\[/.test(line))) {
-      entry.procChoice = ask(`${item.type}/${item.name}/${e.name}/tirada`, { label: `${where}: ¿vale para atacar o para defender?`, options: [["", "Sin elegir (no se automatiza)"], ["attack", "Attack"], ["defense", "Defense"]] }) || "none";
+      entry.procChoice = ask(`${key}/tirada`, { ...about(entry.mode, does), label: "¿Vale para atacar o para defender?", options: [["", "Sin elegir (no se automatiza)"], ["attack", "Attack"], ["defense", "Defense"]] }) || "none";
     }
     return entry;
   }
@@ -189,7 +207,7 @@ export function createBuilder(sys) {
     const lines = [item.text];
     const flags = { sheet: { slot: item.slot } };
     if (mystery) Object.assign(flags, { section: "ego", mystery });
-    if (item.points?.[1] > item.points?.[0]) warn(`${item.name}: usa ${item.points[1]} puntos y el máximo es ${item.points[0]}.`);
+    if (item.points?.[0] > 0 && item.points[1] > item.points[0]) warn(`${item.name}: usa ${item.points[1]} puntos y el máximo es ${item.points[0]}.`);
 
     let data;
     let before = "";
@@ -306,7 +324,7 @@ export function createBuilder(sys) {
 
   /**
    * Todo lo que hay que hacer para importar, sin tocar nada. answers son las respuestas ya dadas.
-   * Devuelve { questions, warnings, fields, create, update, remove, kept, statuses, now, flags }.
+   * Devuelve { names, questions, warnings, fields, create, update, remove, kept, statuses, now, flags }.
    */
   async function plan({ sheet, catalog, actor = null, type = "character", source = {}, answers: given = null }) {
     const saved = own(actor, moduleId).sheet ?? null;
@@ -317,11 +335,11 @@ export function createBuilder(sys) {
     const warnings = [];
     const warn = (text) => { if (!warnings.includes(text)) warnings.push(text); };
     const counts = {};
-    const ask = (key, { label, options, initial = "" }) => {
+    const ask = (key, { options, initial = "", ...question }) => {
       counts[key] = (counts[key] ?? 0) + 1;
       const id = counts[key] > 1 ? `${key}/${counts[key]}` : key;
       const value = options.some(([option]) => option === answers[id]) ? answers[id] : initial;
-      questions.push({ id, label, options, value });
+      questions.push({ id, ...question, options, value });
       if (value !== "" || given?.[id] !== undefined) used[id] = value;
       return value;
     };
@@ -333,12 +351,30 @@ export function createBuilder(sys) {
     };
     const context = { catalog, homebrewed: new Map(sheet.homebrewed.map((e) => [norm(e.name), e])), ask, warn };
     checkPools(sheet, warn);
+    for (const text of sheet.notices ?? []) warn(text);
     for (const [title] of sheet.loose) warn(`${title}: el sistema no tiene esa sección. Queda en Notes, en la Bio.`);
 
+    // Lo que la ficha dejo sin nombre: se pide, y si no se escribe nada queda el generico ("Arma 1").
+    const names = [];
+    const askName = (id, label, fallback) => {
+      const value = String(answers[id] ?? "").trim();
+      names.push({ id, label, placeholder: fallback, value });
+      if (value) used[id] = value;
+      return value || fallback;
+    };
+    const fields = buildFields(sheet);
+    if (!sheet.name && !actor) fields.name = askName("nombre/personaje", "Personaje", "Personaje importado");
+    const named = sheet.items.map((item) => {
+      if (!item.unnamed) return item;
+      const before = [...(actor?.items ?? [])].find((i) => own(i, moduleId).sheet?.slot === item.slot);
+      const hint = item.effects.map((e) => `${e.name} ${e.stack}`).join(", ") || flatten(item.text) || item.form || item.damage?.join(", ");
+      return { ...item, key: item.name, name: askName(`nombre/${item.slot}`, `${item.name}${hint ? ` (${hint.slice(0, 80)})` : ""}`, before?.name ?? item.name) };
+    });
+
     // Un objeto del inventario con el nombre de una Tool de la ficha es esa misma Tool.
-    const tools = new Map(sheet.items.filter((i) => i.type === "tool").map((i) => [norm(i.name), i]));
-    const wanted = sheet.items.filter((i) => i.type !== "inventory" || !tools.has(norm(i.name))).map((i) => {
-      const bag = i.type === "tool" && sheet.items.find((o) => o.type === "inventory" && norm(o.name) === norm(i.name));
+    const tools = new Map(named.filter((i) => i.type === "tool").map((i) => [norm(i.name), i]));
+    const wanted = named.filter((i) => i.type !== "inventory" || !tools.has(norm(i.name))).map((i) => {
+      const bag = i.type === "tool" && named.find((o) => o.type === "inventory" && norm(o.name) === norm(i.name));
       return bag ? { ...i, tag: bag.tag, quantity: bag.quantity, text: [i.text, bag.text].filter(Boolean).join("\n") } : i;
     });
     const target = actor ?? { type, items: [], flags: {} };
@@ -405,15 +441,15 @@ export function createBuilder(sys) {
     }
 
     // ── Datos del personaje ──
-    const fields = {};
+    const changes = {};
     const prints = {};
     const text = (value) => String(value ?? "").replace(/\r\n?/g, "\n").trim();
     const replaced = [];
-    for (const [path, value] of Object.entries(buildFields(sheet))) {
+    for (const [path, value] of Object.entries(fields)) {
       const before = actor ? read(actor._source ?? actor, path) : undefined;
       const print = imported[path];
       prints[path] = hash(text(value));
-      if (!actor) { fields[path] = value; continue; }
+      if (!actor) { changes[path] = value; continue; }
       if (text(before) === text(value)) continue;
       if (print === undefined) {
         if (text(value) === "") { delete prints[path]; continue; }
@@ -422,7 +458,7 @@ export function createBuilder(sys) {
         const answer = askNow(`dato/${path}`, { label: `${FIELDS[path]}: se cambió en Foundry${print === prints[path] ? "" : " y también en la ficha"}.`, options: both, initial: "keep" });
         if (answer === "keep") { prints[path] = print; continue; }
       }
-      fields[path] = value;
+      changes[path] = value;
     }
     if (replaced.length) warn(`Se reemplaza lo que el personaje ya tenía en: ${replaced.join(", ")}.`);
 
@@ -432,7 +468,7 @@ export function createBuilder(sys) {
       const found = catalog.statuses.get(norm(status.name))?.find((s) => s.active);
       if (found) statuses.push({ name: found.name, stacks: status.stacks }); else warn(`Estado ${status.name} ×${status.stacks}: no está en los compendios activos. No se aplica.`);
     }
-    return { questions, warnings, fields, create, update, remove, kept, statuses, now: actor ? null : sheet.now, flags: { ...source, answers: Object.entries(used), fields: Object.entries({ ...imported, ...prints }) } };
+    return { names, questions, warnings, fields: changes, create, update, remove, kept, statuses, now: actor ? null : sheet.now, flags: { ...source, answers: Object.entries(used), fields: Object.entries({ ...imported, ...prints }) } };
   }
 
   return { plan, buildItem, buildEffect };
@@ -491,7 +527,7 @@ export function createImporter(sys, ui) {
   }
 
   const names = (items) => { const total = new Map(); for (const { name } of items) total.set(name, (total.get(name) ?? 0) + 1); return [...total].map(([name, n]) => (n > 1 ? `${name} ×${n}` : name)).join(", "); };
-  function preview(sheet, plan, answer) {
+  function preview(sheet, plan, answer, rename = answer) {
     const line = (label, text) => text && el("p", {}, el("strong", { text: `${label}: ` }), text);
     const groups = Object.entries(TYPE_NAMES).map(([type, label]) => line(label, names(plan.create.filter((i) => i.type === type)))).filter(Boolean);
     const section = (title, ...children) => children.some(Boolean) && el("fieldset", {}, el("legend", { text: title }), ...children);
@@ -499,11 +535,13 @@ export function createImporter(sys, ui) {
     const a = sheet.abilities;
     const first = plan.now !== null;
     return el("div", { class: "pmhb-import-preview" },
-      section(sheet.name || "Personaje sin nombre", el("p", { text: `Nivel ${sheet.level} (${sheet.exp} EXP) · Fortitude ${a.for}, Prudence ${a.pru}, Justice ${a.jus}, Charm ${a.cha}, Insight ${a.ins}, Temperance ${a.tem}` }),
+      section(plan.fields.name || sheet.name || "Personaje", el("p", { text: `Nivel ${sheet.level} (${sheet.exp} EXP) · Fortitude ${a.for}, Prudence ${a.pru}, Justice ${a.jus}, Charm ${a.cha}, Insight ${a.ins}, Temperance ${a.tem}` }),
         !first && line("Datos que cambian", changed.join(", ")), first && line("Estados", plan.statuses.map((s) => `${s.name} ${s.stacks}`).join(", "))),
       section(first ? "Objetos" : "Objetos nuevos", ...groups),
       section("Objetos que ya tiene", line("Se actualizan", names(plan.update)), line("Se borran", names(plan.remove)), line("No se tocan", names(plan.kept.map((name) => ({ name }))))),
-      section("Para decidir", ...plan.questions.map((q) => el("div", { class: "pmhb-import-question" }, el("label", { text: q.label }), select(q.options, q.value, (value) => answer(q.id, value))))),
+      section("Sin nombre en la ficha", plan.names.length > 0 && el("p", { class: "hint", text: "Escribí cómo se llaman. Lo que dejes vacío queda con el nombre en gris." }),
+        ...plan.names.map((n) => el("div", { class: "pmhb-import-question" }, el("label", { text: n.label }), el("input", { type: "text", value: n.value, placeholder: n.placeholder, on: { input: (event) => rename(n.id, event.target.value) } })))),
+      section("Para decidir", ...plan.questions.map((q) => el("div", { class: "pmhb-import-question" }, q.title && el("strong", { text: q.title }), ...(q.context ?? []).map((text) => el("p", { class: "hint", text })), el("label", { text: q.label }), select(q.options, q.value, (value) => answer(q.id, value))))),
       section(`Para revisar (${plan.warnings.length})`, plan.warnings.length > 0 && el("ul", {}, ...plan.warnings.map((text) => el("li", { text })))));
   }
 
@@ -520,7 +558,9 @@ export function createImporter(sys, ui) {
     const make = () => builder.plan({ sheet, catalog, actor, type, answers, source: { id: book.id ?? own(actor, sys.moduleId).sheet?.id ?? null, char: name(tabs.char), bio: name(tabs.bio) } });
     let plan = await make();
     const body = el("div", { class: "pmhb-import" });
-    const draw = () => body.replaceChildren(preview(sheet, plan, async (id, value) => { answers[id] = value; plan = await make(); draw(); }));
+    const draw = () => body.replaceChildren(preview(sheet, plan, async (id, value) => { answers[id] = value; plan = await make(); draw(); },
+      // Sin redibujar: se perderia el cursor.
+      (id, value) => { answers[id] = value; }));
     draw();
     const image = actor ? null : ui.imagePicker();
     const content = el("div", {}, image && row("Imagen (opcional)", image, "El retrato de Google Sheets es un dibujo pegado y no se puede leer."), body);

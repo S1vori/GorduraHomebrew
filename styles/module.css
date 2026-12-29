@@ -20,4 +20,6 @@
 .pmhb-import-preview p { margin: 4px 0; }
 .pmhb-import-preview ul { margin: 0; padding-left: 18px; }
 .pmhb-import-question { display: flex; flex-direction: column; gap: 4px; margin: 6px 0 10px; }
-.pmhb-import-question select { width: 100%; }
+.pmhb-import-question select, .pmhb-import-question input { width: 100%; }
+.pmhb-import-question .hint { margin: 0; }
+.pmhb-import-question + .pmhb-import-question { border-top: 1px solid rgb(128 128 128 / 35%); padding-top: 10px; }

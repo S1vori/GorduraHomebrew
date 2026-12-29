@@ -196,11 +196,11 @@ cambia la ficha.
 
 ## Importar fichas de Google Sheets
 
-Pasa a Foundry una ficha de personaje V1.6 completa: stats, Bio, armas, outfits, tools, augments, skills, inventario, Mysteries y estados.
+Pasa a Foundry una ficha de personaje completa (V1.6 o V1.5): stats, Bio, armas, outfits, tools, augments, skills, inventario, Mysteries y estados.
 
 1. En la pestaña **Actors**, **Importar ficha**. Para actualizar un personaje que ya existe, la misma opción está en el menú de la ventana de su ficha.
 2. Pegá el link, con la ficha compartida como «Cualquier persona con el enlace», o elegí el archivo de Archivo > Descargar > Microsoft Excel (.xlsx).
-3. Revisá la vista previa. **Para decidir** pregunta lo que la ficha no aclara, por ejemplo si un efecto «On Atk» se aplica al ganar o al perder. **Para revisar** lista lo que no coincide o queda a mano.
+3. Revisá la vista previa. **Para decidir** pregunta lo que la ficha no aclara, por ejemplo si un efecto «On Atk» se aplica al ganar o al perder. Muestra qué hace el efecto, si es la versión positiva o la negativa y qué dice la descripción del objeto. Si el personaje o algún objeto no tiene nombre, se puede escribir ahí. **Para revisar** lista lo que no coincide o queda a mano.
 
 El GM puede crear personajes y enemigos. Un jugador importa sobre su propia ficha, o crea una si Foundry le permite crear actores.
 

@@ -2,7 +2,8 @@
  * Lee la ficha de personaje de Google Sheets (por link o como .xlsx) y la pasa a datos simples, sin nada de Foundry.
  *
  * Las celdas se buscan por posicion. En CharSheet las columnas ocultas BT, BU y BV marcan cada bloque (tipo, fila dentro
- * del bloque y numero), asi que se encuentran aunque la plantilla agregue filas. Lo prueba test.cjs.
+ * del bloque y numero), asi que se encuentran aunque la plantilla agregue filas. Se probo con las plantillas V1.5.1 y
+ * V1.6.1: en la vieja, la Bio empieza una columna antes y los efectos no dicen cuando se activan. Lo prueba test.cjs.
  */
 
 /** Error para mostrarle a la persona tal cual. */
@@ -140,12 +141,13 @@ export function pickTabs({ tabs, gid }) {
 
 // ── De las celdas a los datos ────────────────────────────────────────────────
 
-const PLACEHOLDER = /^(-{2,}|\((weapon|outfit|tool|augmentation|skill|awakening|permanent|manifested|technique|special item) name\)|\d+ (effect )?slots)$/i;
+const PLACEHOLDER = /^(-{2,}|\((weapon|outfit|tool|augmentation|skill|awakening|permanent|manifested|technique|special item) name\)|\d+ (effect )?slots|loading\.\.\.|#(n\/a|ref!|value!|name\?|div\/0!|num!|null!|error!))$/i;
 const flat = (text) => text.replace(/\s+/g, " ").trim();
 const number = (text) => Number(String(text).replace(",", ".")) || 0;
 
-function grid(rows) {
-  const at = (column, row) => String(rows[row - 1]?.[typeof column === "number" ? column : columnIndex(column)] ?? "").trim();
+/** Las celdas por letra de columna. `shift` corre todas: cuantas columnas mas a la derecha estan. */
+function grid(rows, shift = 0) {
+  const at = (column, row) => String(rows[row - 1]?.[(typeof column === "number" ? column : columnIndex(column)) + shift] ?? "").trim();
   const value = (column, row) => { const text = at(column, row); return PLACEHOLDER.test(text) ? "" : text; };
   return { at, value, line: (column, row) => flat(value(column, row)), num: (column, row) => number(at(column, row)), checked: (column, row) => at(column, row).toUpperCase() === "TRUE", length: rows.length };
 }
@@ -185,7 +187,7 @@ const BLOCKS = {
   S: { label: ["R", "Light"], shifts: [0, 32], read: (s, r, c) => ({ type: "skill", name: s.line(c("D"), r), light: s.num(c("T"), r), kind: s.line(c("AA"), r), effects: readEffects(s, [c("D"), c("K")], r + 2, 10),
     text: s.value(c("R"), r + 2), rank: rankOf(s.at(c("AH"), r + 3)), points: points(s, c("AH"), r + 6) }) },
 };
-const NOUN = { weapon: "Arma", outfit: "Outfit", tool: "Tool", augment: "Augment", skill: "Skill" };
+const NOUN = { weapon: "Arma", outfit: "Outfit", tool: "Tool", augment: "Augment", skill: "Skill", inventory: "Objeto" };
 
 /** Maxo's: la etiqueta de la columna B dice que es cada bloque de doce filas. */
 function readMysteries(s, from) {
@@ -235,18 +237,27 @@ function readInventory(s, name, text, from, to, tag) {
     const [title, description] = [s.line(name, r), s.value(text, r)];
     if (!title && !description) continue;
     const [, bare, times] = title.match(/^(.+?)\s*[x×]\s*(\d+)$/i) ?? [null, title, 1];
-    list.push({ type: "inventory", tag, name: bare || flat(description).slice(0, 40), quantity: Math.max(1, Number(times)), text: description, attachment: tag === "tool" && s.checked("AC", r), effects: [] });
+    list.push({ type: "inventory", tag, name: bare, quantity: Math.max(1, Number(times)), text: description, attachment: tag === "tool" && s.checked("AC", r), effects: [] });
   }
   return list;
 }
 
 const BIO = { occupation: ["G", 5], age: ["F", 6], height: ["N", 6], birthplace: ["F", 7], residence: ["N", 7], description: ["F", 8], background: ["F", 14], personality: ["F", 20], notes: ["F", 28], notableHistory: ["F", 40] };
 
+/** Dinero escrito a mano: "1,500", "150k", "1.5M". */
+function readMoney(text) {
+  const [, amount, unit] = text.match(/([\d.,]*\d)\s*(k|m|mil|mill[oó]n(?:es)?)\b/i) ?? [];
+  const sign = /^\s*-/.test(text) ? -1 : 1;
+  if (unit) return sign * Math.round(number(amount) * (/^(k|mil)$/i.test(unit) ? 1e3 : 1e6));
+  return sign * Number(text.replace(/\D/g, "")) || 0;
+}
+
+/** Nombre y Bio, o null si la hoja no es la de la ficha. */
 function readBio(rows) {
-  const s = grid(rows);
-  if (!/^occupation$/i.test(s.at("B", 5)) || !/^background$/i.test(s.at("B", 14))) throw new SheetError("La hoja de Bio no tiene el formato de la ficha V1.6: no encuentro Occupation y Background en su lugar.");
+  const s = [0, -1].map((shift) => grid(rows, shift)).find((one) => /^occupation$/i.test(one.at("B", 5)) && /^background$/i.test(one.at("B", 14)));
+  if (!s) return null;
   const bio = Object.fromEntries(Object.entries(BIO).map(([key, [column, row]]) => [key, s.value(column, row)]));
-  bio.ahn = Number(s.at("F", 26).replace(/[^\d-]/g, "")) || 0;
+  bio.ahn = readMoney(s.value("F", 26));
   // La clave de letras esta debajo de la tabla: S = Support, F = Family...
   const end = Array.from({ length: s.length }, (_, i) => i + 1).find((r) => /^interaction reading key$/i.test(s.at("AH", r))) ?? 44;
   const key = (letter, meaning) => new Map(Array.from({ length: 10 }, (_, i) => [s.at(letter, end + 3 + i), s.at(meaning, end + 3 + i)]).filter(([k, v]) => k && v));
@@ -281,20 +292,24 @@ export function parseSheet({ char, bio = null, homebrewed = null }) {
     return block && s.at(block.label[0], r) === block.label[1];
   });
   if (!/^fortitude$/i.test(s.at("R", 7)) || !/^exp$/i.test(s.at("R", 23)) || !/^health$/i.test(s.at("AG", 5)) || !first.length) {
-    throw new SheetError("La hoja elegida no tiene el formato de la ficha V1.6 (CharSheet): no encuentro Fortitude, EXP y Health en su lugar.");
+    throw new SheetError("La hoja elegida no tiene el formato de la ficha (CharSheet): no encuentro Fortitude, EXP y Health en su lugar.");
   }
-  const profile = bio ? readBio(bio) : { name: "", bio: null };
+  const profile = (bio && readBio(bio)) ?? { name: "", bio: null };
+  const notices = bio && !profile.bio ? ["La hoja de Bio tiene un formato que no conozco. Se importa todo lo demás."] : [];
   const exp = Math.max(0, Math.trunc(s.num("U", 23)));
   const amount = (column, row) => (/^-?\d+(\.\d+)?$/.test(s.at(column, row)) ? s.num(column, row) : null);
 
   const items = [];
   const seen = {};
   const add = (item) => {
-    const noun = NOUN[item.type] ?? "Mystery";
+    const noun = item.mystery ? "Mystery" : NOUN[item.type];
     const group = item.mystery ?? (item.type === "inventory" ? `inventory-${item.tag}` : item.type);
     const slot = (seen[group] = (seen[group] ?? 0) + 1);
-    if (!item.name && !item.effects.length && !item.text) return;
-    items.push({ ...item, name: item.name || `${noun} ${slot}`, slot: `${group}-${slot}` });
+    // El Awakened vacio ya trae un tipo elegido y, en la V1.5, un efecto de muestra.
+    const sample = item.type === "awakened" && item.effects.every((e) => e.name === "Charge - Burn" && e.stack === 1);
+    const filled = item.type === "awakened" ? !sample || item.damage.length : item.effects.length || item.form || item.damage?.length;
+    if (!item.name && !item.text && !filled) return;
+    items.push({ ...item, name: item.name || `${noun} ${slot}`, unnamed: !item.name, slot: `${group}-${slot}` });
   };
   for (const row of first) {
     const { shifts, read } = BLOCKS[s.at("BT", row)];
@@ -308,7 +323,7 @@ export function parseSheet({ char, bio = null, homebrewed = null }) {
   const statuses = [];
   for (let r = 14; r <= 23; r++) for (const [name, stacks] of [["AG", "AO"], ["AR", "AZ"]]) if (s.line(name, r)) statuses.push({ name: s.line(name, r), stacks: Math.max(1, s.num(stacks, r)) });
   return {
-    name: profile.name, bio: profile.bio, exp, level: Math.floor(exp / 8), xp: exp % 8, rank: s.num("U", 21),
+    name: profile.name, bio: profile.bio, notices, exp, level: Math.floor(exp / 8), xp: exp % 8, rank: s.num("U", 21),
     abilities: { for: s.num("R", 13), pru: s.num("W", 13), jus: s.num("AB", 13), cha: s.num("R", 20), ins: s.num("W", 20), tem: s.num("AB", 20) },
     max: { hp: amount("AO", 5), st: amount("AZ", 5), sp: amount("AO", 7), light: amount("AZ", 7) },
     now: { hp: amount("AL", 5), st: amount("AW", 5), sp: amount("AL", 7), light: amount("AW", 7) },
