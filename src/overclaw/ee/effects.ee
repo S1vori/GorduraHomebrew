@@ -2148,9 +2148,69 @@ require (target.status.Poison) >= 20 and (target.claw.took.Poison) >= 2 then inf
 require (target.status.Poison) >= 20 and (target.claw.took.Poison) >= 2 then gain (min(4, target.claw.took.Poison //f 2)) Strength next round on self;
 
 === skill/Pooling Poison
-#? {n:2} | Clash Win | {} | {statuses:{Poison:6}} | t.statuses.Poison, 2, c.said.length, 1
+#? {n:2} | Clash Win | {} | {statuses:{Poison:6}} | t.statuses.Poison, 2, t.binds.Hazard.squares, 2, t.binds.Hazard.Toxic_Fumes, 1
 [Clash RESULT]
-require (target.status.Poison) >= (2*N) then lose (2*N) Poison on target and message "(self.name): place N Toxic Fume hazards within 2 SQR. They last until the end of the next round." on self;
+require (target.status.Poison) >= (2*N) then lose (2*N) Poison on target and proc Hazard on target with (N) as squares, (2) as range, (2) as rounds, (1) as Toxic_Fumes;
+
+=== skill/Blazing
+#? {n:2} | Clash Win | {claw:{inflicting:{Burn:5}}} | {} | t.binds.Hazard.squares, 4, t.binds.Hazard.Exposed_Fire, 1
+#? {n:2} | Clash Win | {claw:{inflicting:{Burn:4}}} | {} | t.binds, undefined
+[Clash RESULT]
+require (self.claw.inflicting.Burn) >= (3+N) then proc Hazard on target with (2*N) as squares, (2) as range, (2) as rounds, (1) as Exposed_Fire;
+
+=== skill/Slippery
+#? {n:2} | Clash Win | {claw:{inflicting:{Frostbite:3}}} | {} | t.binds.Hazard.squares, 3, t.binds.Hazard.range, 4, t.binds.Hazard.Difficult_Terrain, 1
+[Clash RESULT]
+require (self.claw.inflicting.Frostbite) >= 1 then proc Hazard on target with (self.claw.inflicting.Frostbite) as squares, (2*N) as range, (2) as rounds, (1) as Difficult_Terrain;
+
+=== skill/W-w-w-whats this???
+#? {} | Clash Win | {statuses:{Combo:13}} | {} | s.binds.Hazard.squares, 5, s.binds.Hazard.any, 1, s.binds.Hazard.combo, 2
+#? {} | Clash Win | {statuses:{Combo:1}} | {} | s.binds, undefined
+[Clash RESULT]
+require (self.status.Combo) >= 2 then proc Hazard on self with (min(5, self.status.Combo //f 2)) as squares, (4) as range, (2) as rounds, (2) as combo, (1) as any;
+
+=== augment/Forbidden Knowledge
+#? {} | Clash Win | {} | {statuses:{Frenzy:3}} | t.binds.Hazard.squares, 1, t.binds.Hazard.frenzy, 3, t.binds.Hazard.Cognitohazard, 1
+[Clash RESULT]
+require (target.status.Frenzy) >= 3 then proc Hazard on target with (1) as squares, (1) as range, (2) as rounds, (3) as frenzy, (1) as Cognitohazard;
+
+=== skill/Start the Fire
+#? {} | On Use, On Clash Start | {claw:{resonance:1}} | {statuses:{Burn:5}} | s.binds.Hazard.renew, 2, t.binds.Hazard.radius, 3, t.binds.Hazard.Exposed_Fire, 1
+#? {} | On Clash Start | {claw:{resonance:1}} | {statuses:{Burn:4}} | t.binds, undefined
+[On Use]
+proc Hazard on self with (2) as renew, (1) as Exposed_Fire;
+
+[On Clash Start]
+require (self.claw.resonance) == 1 and (target.status.Burn) >= 5 then proc Hazard on target with (3) as radius, (2) as rounds, (1) as Exposed_Fire;
+
+=== skill/Chilling Synths
+#? {} | On Use, On Clash Start | {claw:{resonance:1}} | {statuses:{Frostbite:5}} | s.binds.Hazard.renew, 2, t.binds.Hazard.radius, 3, t.binds.Hazard.Chilling_Frost, 1
+[On Use]
+proc Hazard on self with (2) as renew, (1) as Chilling_Frost;
+
+[On Clash Start]
+require (self.claw.resonance) == 1 and (target.status.Frostbite) >= 5 then proc Hazard on target with (3) as radius, (2) as rounds, (1) as Chilling_Frost;
+
+=== skill/Natural Symphony
+#? {n:2} | On Clash Start | {claw:{resonance:1}} | {statuses:{Rupture:6}} | s.binds.Hazard.squares, 2, s.binds.Hazard.mends, 1, s.binds.Hazard.Wild_Thicket, 1
+[On Clash Start]
+require (self.claw.resonance) == 1 and (target.status.Rupture) >= 6 then proc Hazard on self with (N) as squares, (3) as range, (2) as rounds, (1) as mends, (1) as Wild_Thicket;
+
+=== skill/The Feast's Celebration
+#? {} | On Dialog Answer mv2, Clash Win | {statuses:{Rhythm:2}, claw:{blood:24}} | {} | s.binds.Drink.amount, 24, s.binds.Hazard.cross, 3, s.binds.Hazard.Red_Mist, 1
+#? {} | On Dialog Answer mv2, Clash Win | {statuses:{Rhythm:2}, claw:{blood:23}} | {} | s.binds, undefined
+@movement mv
+
+[Clash RESULT]
+require IN_MOVEMENT(mv) and (self.claw.blood) >= 24 then proc Drink on self with (24) as amount and proc Hazard on self with (3) as cross, (2) as rounds, (1) as Red_Mist;
+
+=== skill/Festive Fog
+#? {} | On Dialog Answer mv2, Clash Win | {statuses:{Rhythm:2}} | {claw:{inside:{Toxic_Fumes:1}, gained:{Poison:6}}} | t.next["Stagger Impair"], 6
+#? {} | On Dialog Answer mv2, Clash Win | {statuses:{Rhythm:2}} | {claw:{inside:{Toxic_Fumes:0}, gained:{Poison:6}}} | t.next["Stagger Impair"], undefined
+@movement mv
+
+[Clash RESULT]
+require IN_MOVEMENT(mv) and (target.claw.inside.Toxic_Fumes) == 1 and (target.claw.gained.Poison) >= 1 then inflict (target.claw.gained.Poison) "Stagger Impair" next round on target;
 
 === skill/Oil Spill
 #? {n:1} | Clash Win | {} | {statuses:{Poison:6}} | t.statuses.Poison, 2, t.statuses.Burn, 2
@@ -2534,11 +2594,11 @@ require PAID and (self.status.Combo) >= 1 then gain (self.status.Combo) movement
 require (self.status.Combo) >= 2 then range up 1;
 
 === skill/Slide Head
-#? {n:2} | On Use, Clash Win with Attack | {statuses:{Combo:3}} | {} | t.binds.Area.Bind, 4, t.binds.Area.nextRound, 1
+#? {n:2} | On Use, Clash Win with Attack | {statuses:{Combo:3}} | {} | t.binds.Area.Bind, 4, t.binds.Area.nextRound, 1, t.binds.Hazard.radius, 2, t.binds.Hazard.Difficult_Terrain, 1
 @pay 3 Combo
 
 [Clash Win with Attack]
-require PAID then proc Area on target with (N) as range, (1) as everyone, (1) as center, (2*N) as Bind, (1) as nextRound and message "(self.name): Difficult Terrain within N SQR of the Target for 2 rounds." on self;
+require PAID then proc Area on target with (N) as range, (1) as everyone, (1) as center, (2*N) as Bind, (1) as nextRound and proc Hazard on target with (N) as radius, (2) as rounds, (1) as Difficult_Terrain;
 
 === skill/Headlock
 #? {} | On Use, Clash Win with Attack | {statuses:{Combo:5}} | {} | s.statuses.Combo, 1, c.said.length, 1
@@ -2624,8 +2684,9 @@ proc Frenzy on self;
 proc Area on self with (N) as range, (1) as foes, (2 * $rage) as hurt_sp;
 
 === skill/Meteoric Impact
-#? {n:2} | On Dialog Answer oskillmeteoricimpactYes | {statuses:{Style:25}} | {} | s.statuses.Style, 13, t.binds.Area.Bind, 4
-@offer [Clash Win] (self.status.Style) >= 24 => "spend 12 Style?": spend 12 Style to message "(self.name): Difficult Terrain within N SQR of the Target until the end of the next round. Bind doubles if airborne." on self;
+#? {n:2} | On Dialog Answer oskillmeteoricimpactYes | {statuses:{Style:25}} | {} | s.statuses.Style, 13, t.binds.Area.Bind, 4, t.binds.Hazard.radius, 2, t.binds.Hazard.immune, 1
+@offer [Clash Win] (self.status.Style) >= 24 => "spend 12 Style?": spend 12 Style to message "(self.name): Bind doubles if airborne." on self;
+proc Hazard on target with (N) as radius, (2) as rounds, (1) as immune, (1) as Difficult_Terrain;
 proc Area on target with (N) as range, (1) as everyone, (1) as center, (2*N) as Bind;
 
 === skill/Curveball

@@ -46,7 +46,7 @@ const HARMONIES = [["harmonyStrength", "Strength", "Feeble"], ["harmonyEndurance
 const STATUS_FAMILIES = ["[Type] Protection"];
 
 /**
- * sys: lo mismo que recibe boi.js, mas distance(a, b), combatOf(actor), fighters(actor) (todos los del combate o la escena),
+ * sys: lo mismo que recibe boi.js, mas hazards (hazards.js), distance(a, b), combatOf(actor), fighters(actor) (todos los del combate o la escena),
  *      isTurnOf(actor), hasActed(actor), proc(datos), isOn(homebrew).
  */
 export function createOverclaw(moduleId, sys) {
@@ -129,6 +129,17 @@ export function createOverclaw(moduleId, sys) {
   // ── Datos para los scripts ─────────────────────────────────────────────────
 
   const took = (actor, name) => num(actor, `took:${name}`);
+  /** "[3+N]", "2*N": sumas y productos con N. */
+  const formula = (text, n) => text.split("+").reduce((sum, part) => sum + part.split("*").reduce((all, one) => all * (one.trim() === "N" ? n : Number(one) || 0), 1), 0);
+  /** Stacks de un estado que aplica este ataque segun el texto de los efectos de su arma, su skill y sus augments. */
+  function inflicting(actor, status) {
+    const link = new RegExp(`(?:Inflict|Apply) \\[?([\\dN+* ]+)\\]? (?:stacks of )?\\[\\[/status ${status}\\]\\]`, "gi");
+    return [...(current?.used?.[sideOf(actor)] ?? []), ...kitOf(actor, "augment")].flatMap((item) => item.system?.effects ?? []).filter((e) => e.mode !== "negative").reduce((sum, e) => {
+      const n = effectN({ system: { effects: [e] } }, e.name);
+      const found = [...String(e.positive ?? "").replace(/<[^>]+>/g, " ").matchAll(link)];
+      return sum + (found.length ? found.reduce((all, [, text]) => all + formula(text, n), 0) : e.name === `Inflict ${status}` ? n : 0);
+    }, 0);
+  }
   /** "Hunger" y los augments que cambian su condicion: 0 no se cumple, 1 da 2N, 2 da 2+2N. */
   function hunger(actor) {
     const other = rival(actor);
@@ -215,6 +226,11 @@ export function createOverclaw(moduleId, sys) {
       get cigar() { return num(actor, "cigar"); },
       /** Activaciones que todavia no bajan el estado: keep.Shock, keep.Terror, keep.Frenzy, keep.Rhythm. */
       keep: new Proxy({}, { get: (_, name) => (typeof name === "string" ? num(actor, `keep${name}`) : undefined) }),
+      /** Dentro de ese Hazard: inside.Toxic_Fumes. */
+      inside: new Proxy({}, { get: (_, name) => (typeof name === "string" ? sys.hazards?.inside(actor, name.replace(/_/g, " ")) ?? 0 : undefined) }),
+      /** Stacks recibidos en la ronda. Solo se cuenta Poison. */
+      gained: new Proxy({}, { get: (_, name) => (typeof name === "string" ? count(`gained${name}`) : undefined) }),
+      inflicting: new Proxy({}, { get: (_, name) => (typeof name === "string" ? inflicting(actor, name) : undefined) }),
       took: new Proxy({}, { get: (_, name) => (typeof name === "string" ? took(actor, name) : undefined) }),
     };
   }
@@ -361,6 +377,7 @@ export function createOverclaw(moduleId, sys) {
     const work = [];
     const actor = payload[side];
     current.stance = payload.retaliationType;
+    (current.used ??= {})[side] = [payload[`${side}Item`], payload[`${side}Skill`]].filter(Boolean);
     // Delayed Dice Max y Relentless: lo que dejo un clash anterior.
     const later = num(actor, "delayedMax");
     if (later) {
@@ -475,6 +492,8 @@ export function createOverclaw(moduleId, sys) {
   /** Golden Time I, Burst y Dragon Punch: cambian el dano del ataque antes de las resistencias. */
   function beforeDamage(actor, amount, options) {
     if (!options.fromAttack || !(amount > 0)) return amount;
+    // [R] Trailblazer: el ataque deja un Hazard en vez de hacer dano.
+    if (same(current?.defender, actor) && current.used?.attacker?.some((item) => effectN(item, "[R] Trailblazer") > 0)) return 0;
     return Math.max(0, amount - num(actor, "guard")) * Math.max(1, num(actor, "hurtTimes"));
   }
 
@@ -775,6 +794,7 @@ export function createOverclaw(moduleId, sys) {
   async function procTriggered(payload) {
     const { procName, focus, proccer, proc, target, attacker } = payload;
     const amount = Number(proc.binds.amount) || 0;
+    if (procName === "Burn") return funnel(focus);
     if (procName === "Drink") return drink(focus, amount);
     if (procName === "Area") return area(payload);
     if (procName === "Shock" && num(focus, "staticRound") === sys.round(focus)) return add(focus, "Shock", num(focus, "static"), proccer ?? focus, true);
@@ -846,6 +866,15 @@ export function createOverclaw(moduleId, sys) {
     }
   }
 
+  /** Flame Funnel: al activarse Burn en quien tiene clavada la herramienta. */
+  function funnel(actor) {
+    for (const tool of lodgedIn(actor)) {
+      if (!tool.flames) continue;
+      const owner = fighters(actor).find((a) => a.uuid === tool.by) ?? actor;
+      sys.hazards?.soon(() => sys.hazards.place({ actor: owner, focus: actor, types: ["Exposed Fire"], title: "Flame Funnel", count: 2 * tool.flames, range: 2, rounds: 2 }));
+    }
+  }
+
   /** Una Lodge Tool que gana el clash queda clavada: actua ya y al empezar cada una de las 3 rondas siguientes. */
   async function lodge({ attacker, defender, attackerItem, appliedTool }) {
     const bullet = attackerItem?.system?.weaponType === "ranged";
@@ -854,13 +883,14 @@ export function createOverclaw(moduleId, sys) {
       const name = /^\[Lodge\] Regen (HP|ST|SP)$/.test(e.name) ? e.name.slice(8) : LODGED.exec(e.name)?.[1];
       return name && !STATUS_FAMILIES.includes(name) ? [name, effectN({ system: { effects: [e] } }, e.name)] : null;
     }).filter(Boolean);
+    const flames = effectN(appliedTool, "[Lodge] Flame Funnel");
     const [round, outfits] = [sys.round(defender), kitOf(defender, "outfit")];
     const first = num(defender, "lodgedRound") !== round;
     const twice = first && sumN(outfits, "Tearaway Fabric", "negative") > 0;
     if (first) await sys.mark(defender, { set: { lodgedRound: round } });
     if (first && sumN(outfits, "Thick Plates")) { await sys.say(defender, `no deja que ${appliedTool.name} se le clave (Thick Plates).`); return; }
     const left = (bullet ? 2 : 3) + effectN(appliedTool, "[Lodge] Lingering") - effectN(appliedTool, "[Lodge] Lingering", "negative");
-    const tool = { name: appliedTool.name, by: attacker.uuid, left, effects };
+    const tool = { name: appliedTool.name, by: attacker.uuid, left, effects, ...(flames ? { flames } : {}) };
     await sys.mark(defender, { set: { lodged: JSON.stringify([...lodgedIn(defender), tool]) } });
     await add(defender, "Lodge", 1, attacker);
     // Las balas recien actuan al empezar la ronda siguiente.
@@ -997,6 +1027,7 @@ export function createOverclaw(moduleId, sys) {
         }
       } finally { grounding = false; }
     }
+    if (statusName === "Poison") await tally(actor, "gainedPoison", amount, sys.round(actor));
     if (statusName === "Healing Efficiency") await tally(actor, "efficiency", amount, sys.round(actor));
     if (statusName === "Healing Inefficiency" && augmentN(actor, "Electroshock Therapy")) await add(actor, "Charge", amount, actor);
     if (statusName === "Tremor" && augmentN(actor, "Kinetic Dynamo")) await add(actor, "Charge", Math.floor(amount / 2), actor);

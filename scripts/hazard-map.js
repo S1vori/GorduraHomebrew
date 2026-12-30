@@ -68,7 +68,8 @@ export function createHazardMap(moduleId, { tokenOf, actingUser, fail, rules }) 
     if (!token || !actor || !(user?.isGM || actor.testUserPermission(user, "OWNER"))) throw new Error("No se puede colocar ese Hazard.");
     if (!rules().available().includes(order.type) || ![order.until, order.value, order.cap].every(isCount)) throw new Error("Hazard desconocido.");
     if (order.renew) {
-      const now = zones(token).filter((z) => z.type === order.type && z.until > 0 && z.combat === order.combat && z.until < order.until);
+      const combat = { id: order.combat, round: game.combats?.get(order.combat)?.round ?? 0 };
+      const now = zones(token).filter((z) => !rules().expired([z], combat).length && z.type === order.type && z.until > 0 && z.combat === order.combat && z.until < order.until);
       for (const zone of now) await zone.region.behaviors.get(zone.id).update({ "system.until": order.until });
       return true;
     }

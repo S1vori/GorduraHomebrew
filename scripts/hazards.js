@@ -66,7 +66,9 @@ const BULLETS = {
 const STATUS_QUO = [["Status Quo Rank 1", 4, 2], ["Status Quo Rank 2", 3, 3]];
 const CONVERTIBLE = ["Burn", "Frostbite", "Frenzy", "Poison", "Bleed", "Shock", "Terror", "Smoke"];
 /** Lo que no es un tipo de Hazard en "proc Hazard on ... with". */
-const OPTIONS = ["squares", "range", "radius", "cross", "rounds", "die", "value", "immune", "cap", "mends", "any", "renew"];
+const OPTIONS = ["squares", "range", "radius", "cross", "rounds", "die", "value", "immune", "cap", "mends", "any", "renew", "combo", "frenzy"];
+/** Lo que se paga del personaje de "on" por cada casilla colocada. */
+const COSTS = { combo: "Combo", frenzy: "Frenzy" };
 
 export const key = ({ i, j }) => `${i},${j}`;
 /** Casillas entre una y un grupo: 0 si es una de ellas, 1 si toca alguna (en diagonal tambien). */
@@ -113,7 +115,9 @@ export function createHazards(moduleId, sys) {
   const using = (actor, type) => [...(actor?.items ?? [])].filter((i) => i.type === type && (type === "augment" ? i.system?.active === true : i.system?.equipped === true));
   const augment = (actor, name) => (sys.isOn("overclaw") ? using(actor, "augment").find((i) => effectN(i, name) > 0) ?? null : null);
   const exists = (type) => hasOwn(type) && (!HAZARDS[type].claw || sys.isOn("overclaw"));
-  const zonesFor = (actor, token) => (token ? sys.zones(token).filter((z) => exists(z.type) && !z.immune.includes(actor.uuid)) : []);
+  /** El GM borra los vencidos un rato despues de que cambia la ronda: mientras tanto ya no cuentan. */
+  const lasting = (actor, token, round) => { const combat = sys.combatOf(actor); return sys.zones(token).filter((z) => !combat || !expired([z], { id: combat.id, round: round ?? combat.round }).length); };
+  const zonesFor = (actor, token, round) => (token ? lasting(actor, token, round).filter((z) => exists(z.type) && !z.immune.includes(actor.uuid)) : []);
 
   // ── Que ya se aplico en este turno (solo lo sabe el GM que lo procesa) ─────
 
@@ -218,7 +222,7 @@ export function createHazards(moduleId, sys) {
         if (step.has(zone.type)) continue;
         step.add(zone.type);
         // Los que no son por casilla cuentan al entrar, una vez por turno.
-        if (kind && (log.has(zone.type) || hits.has(zone.type) || before.cells.some((cell) => zone.has(cell, before)))) continue;
+        if (kind && (log.has(zone.type) || kind === "cleanse" && cleansed(actor) || hits.has(zone.type) || before.cells.some((cell) => zone.has(cell, before)))) continue;
         if (kind) marks.push(zone.type);
         const hit = hits.get(zone.type) ?? hits.set(zone.type, [zone, 0]).get(zone.type);
         hit[1] += 1;
@@ -243,17 +247,18 @@ export function createHazards(moduleId, sys) {
     if (cells.length) await create({ actor, token, type: "Difficult Terrain", cells: unique(cells), rounds: 2 });
   }
 
-  const here = (actor, token, at = token && sys.standing(token)) => (at ? zonesFor(actor, token).filter((z) => at.cells.some((cell) => z.has(cell, at))) : []);
+  const here = (actor, token, round, at = token && sys.standing(token)) => (at ? zonesFor(actor, token, round).filter((z) => at.cells.some((cell) => z.has(cell, at))) : []);
   const oneEach = (zones) => [...new Map([...zones].reverse().map((z) => [z.type, z])).values()].reverse();
-  async function turnEnded(actor) {
+  /** round: la del turno que termino, que puede ser la anterior a la actual. */
+  async function turnEnded(actor, round) {
     const token = sys.tokenOf(actor);
     if (!token) return;
-    const zones = oneEach(here(actor, token)).filter((z) => HAZARDS[z.type].status);
+    const zones = oneEach(here(actor, token, round)).filter((z) => HAZARDS[z.type].status);
+    const [around, near] = [lasting(actor, token, round), new Map()];
     if (zones.length) await apply(actor, zones.map((z) => [z, 1]), { moving: false });
     // Natural Symphony: cura a los aliados que terminan pegados.
     const { cells } = sys.standing(token);
-    const near = new Map();
-    for (const zone of sys.zones(token)) {
+    for (const zone of around) {
       if (!zone.mends || !sys.alliesOf(actor).some((a) => a.uuid === zone.by)) continue;
       for (const cell of zone.cells) if (gap(cell, cells) === 1) near.set(key(cell), zone);
     }
@@ -263,11 +268,13 @@ export function createHazards(moduleId, sys) {
     await sys.report(actor, [`Natural Symphony: ${plural(near.size)} al lado, cura ${roll.total} HP.`], [roll]);
     await sys.run(actor, "applyDamage", { amount: roll.total, options: { op: "heal", pool: "hp", sourceLabel: "Natural Symphony" } });
   }
+  // Queda anotado en el personaje: el inicio de turno lo procesa quien paso el turno, y el movimiento el GM.
+  const cleansed = (actor) => !!sys.combatOf(actor) && sys.flag(actor, "cleansed") === turnMark(actor);
   async function turnStarted(actor) {
     const token = sys.tokenOf(actor);
     const zones = token ? oneEach(here(actor, token)).filter((z) => HAZARDS[z.type].kind === "cleanse") : [];
     if (!zones.length) return;
-    seenBy(token, turnMark(actor)).add("Cleansing Gas");
+    await sys.mark(actor, { set: { cleansed: turnMark(actor) } });
     await apply(actor, zones.map((z) => [z, 1]), { moving: false });
   }
   /** 1 si esta dentro de un Hazard de ese tipo. */
@@ -291,7 +298,7 @@ export function createHazards(moduleId, sys) {
 
   // ── Crear ──────────────────────────────────────────────────────────────────
 
-  async function create({ actor, token, type, cells, rounds = 0, renewing = false, ...more }) {
+  async function create({ actor, token, type, cells, rounds = 0, ...more }) {
     const combat = sys.combatOf(actor);
     const until = combat && rounds > 0 ? combat.round + rounds - 1 : 0;
     return sys.create({ actor, token, type, cells, until, combat: until ? combat.id : "", ...more });
@@ -338,7 +345,8 @@ export function createHazards(moduleId, sys) {
   /**
    * proc Hazard on self with (4) as squares, (2) as range, (2) as rounds, (1) as Exposed_Fire: "on" es desde donde se mide.
    * radius o cross los pone solos alrededor. Con varios tipos (o any) se elige. immune: no afecta a quien lo usa.
-   * renew: en vez de crear, estira los que ya estan hasta dentro de esas rondas.
+   * renew: en vez de crear, estira los que ya estan hasta dentro de esas rondas. combo y frenzy: cuantos stacks saca de "on" por
+   * cada casilla que se coloque.
    */
   function fromProc({ proccer, focus, proc, sourceItem }) {
     const actor = proccer ?? focus;
@@ -349,14 +357,17 @@ export function createHazards(moduleId, sys) {
     if (n("renew")) return soon(() => renew(actor, types[0], n("renew")));
     const shape = n("radius") ? "radius" : n("cross") ? "cross" : "cells";
     if (shape === "cells" && !n("squares")) return null;
-    return soon(() => place({
-      actor, focus, types, shape, size: n("radius") || n("cross") || 1, around: shape !== "cells", count: n("squares"), range: n("range") || 1, title: sourceItem?.name ?? "",
-      rounds: n("rounds"), value: n("value"), die: n("die") ? `1d${n("die")}` : "", immune: n("immune") ? [actor.uuid] : [], cap: n("cap"), mends: n("mends") ? `${n("mends")}d6` : "",
-    }));
+    return soon(async () => {
+      const placed = await place({
+        actor, focus, types, shape, size: n("radius") || n("cross") || 1, around: shape !== "cells", count: n("squares"), range: n("range") || 1, title: sourceItem?.name ?? "",
+        rounds: n("rounds"), value: n("value"), die: n("die") ? `1d${n("die")}` : "", immune: n("immune") ? [actor.uuid] : [], cap: n("cap"), mends: n("mends") ? `${n("mends")}d6` : "",
+      });
+      for (const [name, statusName] of Object.entries(COSTS)) if (placed && n(name)) await sys.run(focus, "removeStatusStacks", { statusName, amount: placed * n(name) });
+    });
   }
   async function renew(actor, type, rounds) {
     const [token, combat] = [sys.tokenOf(actor), sys.combatOf(actor)];
-    if (!token || !combat || !sys.zones(token).some((z) => z.type === type && z.until > 0 && z.combat === combat.id)) return;
+    if (!token || !combat || !lasting(actor, token).some((z) => z.type === type && z.until > 0 && z.combat === combat.id)) return;
     if (await sys.renew({ actor, token, type, combat: combat.id, until: combat.round + rounds })) await sys.say(actor, `${type}: dura hasta el fin de la ronda ${combat.round + rounds}.`);
   }
 

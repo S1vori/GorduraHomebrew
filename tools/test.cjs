@@ -929,6 +929,20 @@ async function testOverclaw(failures, { load }) {
   await f.start(); check("skills de Ammo", f.bonus.attacker.attackPower, 2, f.bonus.attacker.attackMax, 3, a.statuses.Charge, 3, a.statuses.Ammo, 2);
   await f.end(); check("Unload Magazine y Resupply", v(b, "hp"), 46, a.statuses.Ammo, 5);
 
+  // Hazards
+  const said = (positive, n = 1) => ({ name: "x", stack: n, mode: "positive", positive });
+  [a, b] = pair([["weapon", {}], ["skill", {}], ["augment", { "Inflict Burn": 2 }]]); f = fight(a, b);
+  a.kit[0].system.effects = [said("<p>Apply [N] [[/status Burn]] to the target</p>", 3)]; a.kit[1].system.effects = [said("Inflict [2*N+1] [[/status Burn]] and Gain 5 [[/status Burn]]", 2), said("Inflict 2 [[/status Frostbite]]")];
+  await f.start(); check("lo que aplica el ataque", f.claw.facts(a).inflicting.Burn, 10, f.claw.facts(a).inflicting.Frostbite, 2, f.claw.facts(b).inflicting.Burn, 0);
+  [a, b] = pair([["weapon", { "[R] Trailblazer": 1 }]]); f = fight(a, b); await f.start();
+  check("Trailblazer no hace dano", f.claw.beforeDamage(b, 9, { fromAttack: true }), 0, f.claw.beforeDamage(b, 9, {}), 9, f.claw.beforeDamage(a, 9, { fromAttack: true }), 9);
+  [a, b] = pair([["weapon", {}], ["skill", {}]]); f = fight(a, b, { extra: { appliedTool: { name: "Dardo", system: { effects: [{ name: "Lodge", stack: 1, mode: "positive" }, { name: "[Lodge] Flame Funnel", stack: 2, mode: "positive" }] } } } });
+  const laid = []; f.sys.hazards = { soon: (step) => step(), place: async (order) => laid.push(order), inside: (who, type) => (type === "Toxic Fumes" ? 1 : 0) };
+  await f.start(); await f.end(); await f.proc("Burn", b); await f.proc("Burn", a);
+  check("Flame Funnel", laid.length, 1, laid[0].count, 4, laid[0].actor.name, "bueno", laid[0].focus.name, "malo", laid[0].range, 2);
+  await f.claw.hooks.statusGained({ actor: b, statusName: "Poison", amount: 4 }); check("Poison ganado en la ronda y estar adentro", f.claw.facts(b).gained.Poison, 4, f.claw.facts(b).inside.Toxic_Fumes, 1, f.claw.facts(b).inside.Red_Mist, 0);
+  f.combat.round = 2; check("Poison de otra ronda", f.claw.facts(b).gained.Poison, 0);
+
   // Maximo de Ammo
   const most = (...kit) => { [a, b] = pair(kit); return fight(a, b).claw.ammoLimit(a); };
   check("maximo de Ammo", most(gun({ "[Ammo] Cylinder": 1 })), 6, most(gun({ "[Ammo] Cylinder": 1 }), gun({ "[R] Internal Magazine": 2 })), 16, most(gun({ "[Ammo] Cylinder": 1 }), gun()), 7, most(["weapon", { "[M] Ballistic (Variant)": 1, "[Ammo] Cylinder": 1 }]), 6);
@@ -1160,10 +1174,13 @@ async function testHazards(failures, { load }) {
   t = set([], [zone("Cleansing Gas", "0,1 0,2", { value: 2 })], { dice: [6, 14], sheet: { st: 30 } }); t.a.system.abilities.for = { value: 1 };
   await t.walk("0,0", "0,1", "0,2"); check("Cleansing Gas al entrar", t.log.formulas.join(), "2d6 - 1,4d6", t.a.system.attributes.st.value, 16);
   await t.walk("0,2", "0,3", "0,2"); check("Cleansing Gas una vez por turno", t.log.formulas.length, 2);
-  t = set([], [zone("Cleansing Gas", "0,0")], { dice: [8, 5] }); await t.hz.turnStarted(t.a); check("Cleansing Gas al empezar el turno", t.log.formulas[1], "2d6", t.hz.longStagger(t.a), true, t.hz.inside(t.a, "Cleansing Gas"), 1);
+  t = set([], [zone("Cleansing Gas", "0,0")], { dice: [8, 5] }); await t.hz.turnStarted(t.a); check("Cleansing Gas al empezar el turno", t.log.formulas[1], "2d6", (await t.walk("0,1", "0,0"), t.log.formulas.length), 2, t.hz.longStagger(t.a), true, t.hz.inside(t.a, "Cleansing Gas"), 1);
   t = set([], [zone("Cleansing Gas", "0,0")], { dice: [10] }); await t.hz.turnStarted(t.a); check("Cleansing Gas con Success", t.log.formulas.length, 1);
 
   // Vencimiento
+  t = set([], [zone("Exposed Fire", "0,0", { until: 1 })], { combat: { id: "c", round: 2, turn: 0 }, dice: [4, 4] });
+  await t.walk("0,1", "0,0"); await t.hz.turnEnded(t.a, 2); check("vencido no aplica", t.log.reports.length, 0, t.hz.inside(t.a, "Exposed Fire"), 0);
+  await t.hz.turnEnded(t.a, 1); check("el ultimo turno de su ronda si", t.a.statuses.Burn, 4);
   const timed = [zone("Exposed Fire", "0,0", { until: 2 }), zone("Broken Glass", "0,0"), zone("Wild Thicket", "0,0", { until: 1, combat: "otro" })];
   const due = (round, over) => t.hz.expired(timed, { id: "c", round }, over).map((z) => z.type).join();
   check("vencen al pasar su ultima ronda", due(2), "", due(3), "Exposed Fire", due(1, true), "Exposed Fire");
@@ -1181,7 +1198,7 @@ async function testHazards(failures, { load }) {
   t = set([], [], { answers: ["type1", null], picks: ["0,1"] }); await run(t, { squares: 2, range: 1, Exposed_Fire: 1, Broken_Glass: 1 }); check("proc Hazard con tipo a eleccion", t.log.made.map((m) => m.type).join(), "Broken Glass", t.log.asked.length, 2);
   t = set([], [], { on: [] }); await run(t, { squares: 2, Toxic_Fumes: 1 }); check("proc Hazard sin overCLAW", t.log.made.length, 0);
   t = set([], []); let wrong = ""; try { t.hz.fromProc({ proccer: t.a, focus: t.a, proc: { binds: { squares: 1, Fuego: 1 } } }); } catch (error) { wrong = error.message; } check("proc Hazard con un tipo que no existe", /Fuego/.test(wrong), true);
-  t = set([], [zone("Exposed Fire", "0,0", { until: 1 })], { combat: { id: "c", round: 3, turn: 0 } }); await run(t, { renew: 2, Exposed_Fire: 1 }); check("estirar los que ya estan", t.log.renewed[0].until, 5);
+  t = set([], [zone("Exposed Fire", "0,0", { until: 3 })], { combat: { id: "c", round: 3, turn: 0 } }); await run(t, { renew: 2, Exposed_Fire: 1 }); check("estirar los que ya estan", t.log.renewed[0].until, 5);
   t = set([], []); await run(t, { renew: 2, Exposed_Fire: 1 }); check("nada que estirar", t.log.renewed.length, 0);
 
   // Objetos y municion

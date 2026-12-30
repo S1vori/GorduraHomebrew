@@ -38,7 +38,6 @@ augment/Forerunner [Meager]
 augment/Sidestep [Meager]
 augment/Escape Artist [Meager]
 augment/Parkour [Meager]
-augment/Careful Footwork [Meager]
 augment/Fluid Steps [Meager]
 augment/Jet Afterburners [Meager]
 augment/Keelhaul [Meager]
@@ -46,7 +45,6 @@ augment/Explosive Leap [Meager]
 augment/Coyote Time [Minor]
 augment/Double Time [Minor]
 augment/Hyper Armor [Minor]
-augment/Rampant Growth [Minor]
 augment/Stalwart [Minor]
 augment/Slide [Minor]
 augment/Lifting Others [Minor]
@@ -88,22 +86,9 @@ skill/Corner
 skill/[R] Curve the Bullet
 skill/[AS] Borscht dynamite
 
-## Crea terreno, paredes o Hazards en casillas que hay que elegir en el mapa.
-weapon/[R] Trailblazer
-augment/Forbidden Knowledge
+## Crea paredes, copias o zonas que no son un Hazard del mapa.
 augment/Wall Shifter
-augment/Status Quo Rank 1
-augment/Status Quo Rank 2
-augment/Center of Attention
 augment/Coagulated Echo
-skill/Blazing
-skill/Slippery
-skill/W-w-w-whats this???
-skill/Start the Fire
-skill/Chilling Synths
-skill/The Feast's Celebration
-skill/Festive Fog
-skill/Natural Symphony
 skill/Soundscape Manifestation
 
 ## Da ataques, acciones o reacciones de más, o cambia los golpes y objetivos del ataque. Un script no puede volver a atacar.
@@ -345,7 +330,6 @@ skill/[Lodge] Wind Up
 skill/[Lodge] Buffering
 skill/[Lodge] Gain [Type] Protection
 skill/[Lodge] Impact Detonation
-skill/[Lodge] Flame Funnel
 skill/[Lodge] Shatter Impact
 skill/[Lodge] Glacial Spread
 skill/[Lodge] Controlling

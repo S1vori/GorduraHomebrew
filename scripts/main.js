@@ -257,11 +257,20 @@ Hooks.on("moveToken", (token, movement) => {
   // Un movimiento que se frena y sigue (por un ataque de oportunidad) es el mismo.
   hazardAsGM(() => hazards.moved({ actor, token, path, move: movement.chain?.[0] ?? movement.id }));
 });
-// El sistema avisa en un solo cliente: el que paso el turno.
-Hooks.on("pmttrpg.endOfTurn", ({ actor }) => { if (actor) hazards.turnEnded(actor).catch(fail("Hazards")); });
+// El sistema avisa en un solo cliente: el que paso el turno. Antes de procesar el fin de la ronda espera a que terminen.
+let turnEnd = Promise.resolve();
+Hooks.on("pmttrpg.endOfTurn", ({ actor, previous }) => { if (actor) turnEnd = hazards.turnEnded(actor, previous?.round).catch(fail("Hazards")); });
+Hooks.once("ready", () => {
+  const macros = game.projectmoonttrpg?.statusMacros;
+  if (!macros?.emitEndOfRound) return;
+  const { emitEndOfRound } = macros;
+  macros.emitEndOfRound = async function (payload) { await turnEnd; return emitEndOfRound.call(this, payload); };
+});
 Hooks.on("pmttrpg.turnStart", ({ actor }) => { if (actor) hazards.turnStarted(actor).catch(fail("Hazards")); });
 Hooks.on("updateCombat", (combat, changed, options) => {
-  if (changed.round !== undefined && !(Number(options.direction) < 0)) hazardAsGM(() => hazardMap.clear(combat));
+  if (changed.round === undefined || Number(options.direction) < 0) return;
+  // El ultimo de la ronda todavia tiene que recibir los que vencen con ella; para los demas ya no cuentan.
+  setTimeout(() => { if (game.combats.has(combat.id)) hazardAsGM(() => hazardMap.clear(combat)); }, 4000);
 });
 Hooks.on("deleteCombat", (combat) => hazardAsGM(() => hazardMap.clear(combat, true)));
 Hooks.on("pmttrpg.clashStarted", (payload) => hazards.clashStarted(payload));

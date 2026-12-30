@@ -665,6 +665,7 @@ const PROCS = {
   Area: "reparte lo que sigue entre los personajes que estén a esa distancia.", Drink: "consume Bloodfeast de la reserva de todos.",
   Awakened: "crea un Awakened Mystery de un solo uso.", Discard: "anota las Reactions descartadas.", Taunt: "aplica Taunted a nombre de quien corresponde.", Shove: "empuja en el mapa y daña por lo que no se pudo mover.",
   Fall: "tira el daño de caída.", Remix: "pregunta qué estado convertir en otro.", DriveIn: "activa las Lodge Tools que tiene clavadas.",
+  Hazard: "coloca Hazards o terreno en el mapa.",
   Relodge: "pasa una Lodge Tool clavada a otro personaje.", Pool: "junta lo de todos los aliados en uno solo.",
   SpreadTruth: "baja el Frenzy propio como un Reduce Status y se lo pasa a un enemigo.", "Electric Justice": "da Charge según el estado más alto del objetivo.",
 };
@@ -678,6 +679,7 @@ const FACTS = {
   discarded: "Reactions descartadas en este clash", discards: "Reactions descartadas en la ronda", discardsLast: "Reactions descartadas en la ronda anterior",
   distance: "casillas hasta el rival", efficiencyLast: "Healing Efficiency ganada en la ronda anterior", emptied: "1 si un Discard lo dejó sin Reactions en la ronda anterior",
   enemySmoke: "Smoke que suman los enemigos", guarded: "1 si el rival se defiende con Block o Evade", hunger: "1 o 2 si se cumple la condición de Hunger",
+  inside: "1 si está dentro de ese Hazard", gained: "stacks de ese estado que ganó en la ronda", inflicting: "stacks de ese estado que aplica este ataque",
   keep: "activaciones en las que el estado no baja", lastDiscard: "Reactions del último Discard", marked: "1 si el rival tiene una marca de este personaje",
   misses: "acciones de la ronda en las que no consumió 8 o más de Bloodfeast", moved: "casillas movidas en la ronda", movedLast: "casillas movidas en la ronda anterior",
   natural: "número que salió en el dado del ataque", naturalMax: "1 si el dado del ataque salió al máximo", nearest: "casillas hasta el personaje más cercano",

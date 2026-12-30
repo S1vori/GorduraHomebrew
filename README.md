@@ -113,9 +113,36 @@ delante del sistema 0.1.5, que todavía **no** acepta `{ }`, `for each`, `count 
   la escena si no hay combate. Lo ven todos; el GM ve además cuánto tiene cada uno al pasar el mouse. La descripción del
   estado también dice el total.
 
+### Hazards y Difficult Terrain
+
+Un Hazard es una Region de Foundry con el comportamiento *Hazard*. Se ve con el color de su tipo y un ícono en cada casilla.
+
+- **Colocarlos (GM):** botón *Hazards* (triángulo) en los controles de Regions. Se elige tipo, forma, dado, rondas y a quién no
+  afecta, y después el lugar. El mismo botón los quita todos. También se puede agregar el comportamiento a una Region dibujada a
+  mano, o borrar uno solo como cualquier Region.
+- **Colocarlos (jugadores):** solo con sus efectos y objetos. Clic marca o desmarca una casilla, *Listo* o Enter termina y Escape
+  cancela. Tiene que haber un GM conectado.
+- **Aplicar:** 1d6 del estado por casilla pisada, y 1d6 más por terminar el turno adentro. Cada casilla afecta a cada personaje
+  una vez por turno. El movimiento forzado cuenta; un teletransporte, solo la casilla de llegada. Un token grande recibe una
+  aplicación por paso. Fuera de combate cada arrastre cuenta como un turno.
+- **Altura:** ocupan 1 SQR desde el suelo, así que volar por encima no los activa. Se cambia en la elevación de la Region.
+- **Aparecer encima de alguien** no aplica nada en el momento.
+- **Duración:** la ronda en que se crea cuenta como la primera. Dejan de contar al terminar la última y se borran
+  solos unos segundos después, o con el combate. Los que
+  no tienen rondas quedan hasta que alguien los borre.
+- **Difficult Terrain y Sticky Floor:** suman 1 SQR de costo por casilla. Dos encimados cuestan lo mismo que uno.
+- **Tear Gas:** resta X a las Reactions de quien está adentro. La reducción por resistir Exhaust Fumes (Rank 2 a 4) va a mano: no
+  hay forma de saber quién la tiene.
+- **Cleansing Gas:** tira Fortitude al entrar o al empezar el turno. Quedar Staggered adentro dura una ronda más. No calcula paredes.
+- **Thick Fog:** solo avisa la desventaja en Insight.
+- **Granadas, Molotov, Cleanser y Caltrops:** al usarlas piden dónde va el área. El alcance es 3 + Fortitude o Justice (la mayor), o
+  15 con un Grenade Launcher en mano. La tirada de ataque sigue a mano. Los Caltrops se levantan borrando la Region.
+- **Hazard Ammo:** el tipo se elige la primera vez que se dispara y queda anotado en esa munición. Dura hasta el fin de la próxima ronda.
+- **Heavy Duty Boots:** cuentan si están equipadas. Con Rank 2 o más en el objeto valen como T2.
+
 ### Por qué hay efectos que siguen a mano
 
-- Mueven, agarran o lanzan personajes a un lugar que hay que elegir en el mapa, o crean paredes, Hazards y terreno.
+- Mueven, agarran o lanzan personajes a un lugar que hay que elegir en el mapa, o crean paredes.
 - Dan ataques, reacciones o turnos de más, o reemplazan el ataque por varios.
 - Dependen de una decisión del GM, de la narración o de objetos y brazos que la ficha no registra.
 - Cambian una regla del sistema que no avisa (empates, dados repetidos, tablas de Panic, Weaknesses).

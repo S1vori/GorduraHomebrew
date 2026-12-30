@@ -11,8 +11,8 @@ augment/Less Space
 augment/Impassable
 augment/Concealing
 augment/Blockade
-augment/Hazard
-augment/Difficult
+augment/Hazard = El GM coloca las casillas con el botón Hazards de los controles de Regions: [tamaño total del Fathom ÷ 5]*N, redondeado para abajo. Una vez en el mapa funcionan solas.
+augment/Difficult = El GM coloca las casillas con el botón Hazards de los controles de Regions, tipo Difficult Terrain: [tamaño total del Fathom ÷ 5]*N, redondeado para abajo. Una vez en el mapa funcionan solas.
 
 ## Depende de lo que se acuerde con el GM o de una elección que la ficha no registra.
 augment/Authority+
