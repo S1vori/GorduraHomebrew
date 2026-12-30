@@ -15,8 +15,8 @@ https://github.com/S1vori/GorduraHomebrew/releases/latest/download/module.json
 
 | Homebrew | Compendios | Estado |
 | --- | --- | --- |
-| overCLAW 1.1 | Estados, Efectos, Objetos, Reglas | Contenido completo; automatizados 904 de 1266 efectos |
-| Boi's Homebrew Effects List | Estados, Efectos, Reglas | Completo salvo Ammo; automatizados 156 de 169 efectos |
+| overCLAW 1.1 | Estados, Efectos, Objetos, Reglas | Contenido completo; automatizados 943 de 1266 efectos |
+| Boi's Homebrew Effects List | Estados, Efectos, Reglas | Completo salvo Ammo; automatizados 157 de 169 efectos |
 | Maxo's Abnormal Mystery Research | Efectos, Plantillas de Mystery, Enemigos, Reglas | Contenido completo; automatizados 27 de 41 efectos |
 
 Los efectos oficiales que el sistema ya trae no se duplican. El detalle está en
@@ -126,6 +126,27 @@ efectos del sistema base*. Si una versión nueva del sistema automatiza alguno, 
 - **[R] Charge Ammo:** sin 2 Charge avisa y dispara con desventaja.
 - **Script propio:** si alguien ya había escrito uno para estos efectos, se aplicaría dos veces. Hay que borrarlo o apagar la opción.
 - **Sistema 0.1.5:** Trading Wounds y las dos Conversion necesitan un aviso que quizá esa versión no tenga; con el 0.2.0 funcionan.
+
+### Attack Replacement y ataques de más
+
+Los efectos que cambian un ataque por varios, por un área o por una línea sacan una tarjeta por ataque, tanto los del sistema como los de
+overCLAW y Boi's. También en fichas que ya existen. La lista está en
+[docs/efectos-automatizados.md](docs/efectos-automatizados.md). Se apaga en *Configuración > PMTTRPG Private Homebrew > Automatizar Attack
+Replacement*. Las reglas están en `scripts/replacements.js` y el flujo en `scripts/attack-flow.js`; se prueban en `tools/test-attacks.cjs`.
+
+- **Cómo se usa:** se ataca como siempre. Si hay que elegir, quien ataca marca el área, la línea o los objetivos en el mapa; cancelar deja
+  un solo ataque, sin el -2. Al resolverse el primero salen los demás: todos juntos, o uno detrás de otro en Multi-hit.
+- **Cada ataque es un clash aparte:** quien se defiende paga cada respuesta. Los que no son el principal no gastan Action ni Light, usan
+  los bonos del primero, aplican los estados a la mitad y no le dan nada a quien ataca. El Critical de quien ataca va solo en el principal.
+- **Principal de un área:** quien esté en el centro; si no hay nadie, el objetivo elegido al atacar. En una línea, el primero.
+- **Sin la condición del efecto** (Haste, Charge, Combo...) es un ataque común, sin el -2.
+- **Paredes y aliados:** las líneas se frenan en las paredes, no en los personajes. No se ataca a aliados, salvo que el efecto lo diga.
+- **Counter con Multi-hit contra un Multi-hit:** repetir ese Counter no gasta otra Reaction ni Light, hasta la cantidad de golpes que tenga.
+- **Killzone, Striker Stance y Feel The Heat** preguntan cuando se cumple la condición. **Losing Grip** está en el menú de acciones.
+- **Límites:** las áreas, líneas y alcances necesitan casillas cuadradas; sin mapa, los objetivos se eligen de una lista. Si quien atacó se
+  desconecta antes de que se resuelva el primero, los demás no salen. Lo que un efecto pregunta en un diálogo no se repite en los secundarios.
+- **Efectos que reaccionan al daño aplicado** (*On Dealing Damage* y parecidos, como Bloodthirst): se activan enteros en cada ataque, porque
+  el sistema los corre recién al apretar el botón de daño.
 
 ### Estados con límites conocidos
 

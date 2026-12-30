@@ -367,7 +367,14 @@ function writeAutomatedDoc() {
       const names = auto.filter((e) => e.appliesTo === kind).map((e) => e.name);
       if (names.length) out.push(`- **${label} (${names.length}):** ${names.join(", ")}.`);
     }
-    if (id === "base") continue; // el resto de los del sistema no son de este modulo
+    if (id === "base") {
+      // Estos ya traen script en el sistema; el modulo suma los ataques que pedian hacer a mano.
+      const { effects } = readJson(path.join(SRC, "srd-index.json"));
+      const names = fs.readFileSync(path.join(ROOT, "scripts", "replacements.js"), "utf8");
+      const system = effects.filter((e) => e.name === "Striker Stance" || (e.appliesTo === "skill" && (names.includes(`"${e.name}": {`) || names.includes(`\n  ${e.name}: {`)))).map((e) => e.name);
+      out.push(`- **Ataques de más (${system.length}):** ${system.join(", ")}.`);
+      continue; // el resto de los del sistema no son de este modulo
+    }
     out.push("", `### ${title}: siguen a mano`, "");
     for (const [kind, label] of kinds) {
       const names = all.filter((e) => e.appliesTo === kind && !auto.includes(e)).map((e) => e.name);
