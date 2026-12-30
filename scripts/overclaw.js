@@ -225,6 +225,7 @@ export function createOverclaw(moduleId, sys) {
       get playedAll() { return num(actor, "playedAll"); },
       get rhythmSkip() { return num(actor, "rhythmSkip"); },
       get cigar() { return num(actor, "cigar"); },
+      get byHand() { return sys.attacksOn?.() ? 0 : 1; },
       /** Activaciones que todavia no bajan el estado: keep.Shock, keep.Terror, keep.Frenzy, keep.Rhythm. */
       keep: new Proxy({}, { get: (_, name) => (typeof name === "string" ? num(actor, `keep${name}`) : undefined) }),
       /** Dentro de ese Hazard: inside.Toxic_Fumes. */
@@ -356,6 +357,22 @@ export function createOverclaw(moduleId, sys) {
     return { ok: true };
   }
 
+  /** Cuantas balas le quedan con esa arma. Infinity si no gasta. */
+  function shots(actor, weapon) {
+    if (weapon?.system?.weaponType !== "ranged" || NO_BULLETS.some((name) => effectN(weapon, name))) return Infinity;
+    const [status, rate] = currencies().find(([name]) => effectN(weapon, name))?.[1] ?? ["Ammo", 1];
+    return Math.floor((status === "Bloodfeast" ? blood(actor) : actor.getStatusStacks(status)) / rate);
+  }
+  /** Gasta balas para los ataques de mas de una skill. Devuelve si alcanzaron. Con [R] Burst Fire cada ataque gasta tambien esas. */
+  async function shoot(actor, weapon, amount) {
+    const left = shots(actor, weapon);
+    if (left === Infinity) return true;
+    if (left < amount) return false;
+    const [status, rate] = currencies().find(([name]) => effectN(weapon, name))?.[1] ?? ["Ammo", 1];
+    const spent = Math.min(left, amount * (1 + effectN(weapon, "[R] Burst Fire")));
+    await payAmmo({ actor, status, amount: spent * rate, spent, recycled: 0 }, null);
+    return true;
+  }
   async function payAmmo(plan, other) {
     const { actor, status, amount, spent, recycled } = plan;
     if (status === "Bloodfeast") await drink(actor, amount);
@@ -375,6 +392,12 @@ export function createOverclaw(moduleId, sys) {
     begin(payload);
     const { side } = payload;
     if (side !== "attacker" && side !== "defender" || !payload[side]) return null;
+    // Los ataques de mas de una skill usan los bonos del primero: attack-flow.js los repone.
+    if (side === "attacker" && payload.clash.pmhbExtra) {
+      current.stance = payload.retaliationType;
+      (current.used ??= {}).attacker = [payload.attackerItem, payload.attackerSkill].filter(Boolean);
+      return null;
+    }
     const bonuses = (payload.clash.bonuses[side] ??= {});
     const bump = (key, n) => { if (n) bonuses[key] = (Number(bonuses[key]) || 0) + n; };
     const work = [];
@@ -429,7 +452,7 @@ export function createOverclaw(moduleId, sys) {
   async function clashResolved(payload) {
     if (current?.clash !== payload.clash) return;
     const { attacker, defender, winner } = payload;
-    for (const side of ["attacker", "defender"]) {
+    for (const side of payload.clash.pmhbExtra ? ["defender"] : ["attacker", "defender"]) {
       const [actor, other] = side === "attacker" ? [attacker, defender] : [defender, attacker];
       const plan = current.plan[side];
       if (plan && other && same(winner, actor)) {
@@ -1073,7 +1096,7 @@ export function createOverclaw(moduleId, sys) {
   }
 
   return {
-    facts, beforeHeal, beforeDamage, damageTaken, useActionSkill, isActionSkill, ammoLimit, reloads, reload,
+    facts, beforeHeal, beforeDamage, damageTaken, useActionSkill, isActionSkill, ammoLimit, reloads, reload, shots, shoot, drink,
     hooks: {
       actorAction: ({ actor, clash, attacker, defender, kind }) => {
         begin({ clash, attacker, defender });

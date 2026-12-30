@@ -177,7 +177,8 @@ export function createBoi(moduleId, sys) {
     if (side !== "attacker" && side !== "defender") return null;
     if (side === "attacker" || current?.clash !== payload.clash) current = { ...payload, forced: new Set(), tilted: {}, mang: {} };
     const actor = payload[side];
-    if (!actor) return null;
+    // En los ataques de mas de una skill (attack-flow.js) quien ataca ya uso todo en el primero.
+    if (!actor || side === "attacker" && payload.clash.pmhbExtra) return null;
     const bonuses = (payload.clash.bonuses[side] ??= {});
     const power = (n, ...dice) => { for (const die of dice) bonuses[`${die}Power`] = (Number(bonuses[`${die}Power`]) || 0) + n; };
     const work = [];
@@ -217,7 +218,7 @@ export function createBoi(moduleId, sys) {
         await hurt(actor, "sp", mang * (half ? 5 : 10), { sourceLabel: "Mang" });
         await sys.run(actor, "removeStatusStacks", { statusName: "Mang", amount: mang });
       }
-      const plus = effectN(skills[side], "Tilted+");
+      const plus = side === "attacker" && payload.clash.pmhbExtra ? 0 : effectN(skills[side], "Tilted+");
       for (const who of plus ? ["attacker", "defender"] : []) {
         if (tilted(payload[who]) > (current.tilted[who] ?? 0)) {
           const now = payload[who].getStatusStacks("Tilted") > 0;

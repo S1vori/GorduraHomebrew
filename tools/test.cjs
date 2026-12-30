@@ -45,7 +45,7 @@ console.error = (...args) => note(args.map((a) => a?.stack ?? (typeof a === "str
 class FakeActor {
   constructor({ core = {}, hp = 50, sp = 20, st = 30, rank = 2, pru = 3, spMax = 20, hpMax = 50, statuses = {}, light = 5, claw = {}, mystery = {} } = {}) {
     // Lo que calcula scripts/overclaw.js; un dato que el caso no da avisa.
-    this.claw = { took: {}, keep: { Shock: 0, Terror: 0, Frenzy: 0, Rhythm: 0 }, venom: 0, rhythmSkip: 0, panicking: 0, reactingWith: "", attacking: 1, provoked: 0, played: 0, playedAll: 0, cigar: 0, ...claw };
+    this.claw = { took: {}, keep: { Shock: 0, Terror: 0, Frenzy: 0, Rhythm: 0 }, venom: 0, rhythmSkip: 0, panicking: 0, reactingWith: "", attacking: 1, provoked: 0, played: 0, playedAll: 0, cigar: 0, byHand: 1, ...claw };
     this.core = { charge: 0, toward: 0, lone: 0, fallen: 0, stances: 0, poise: 0, poiseGain: 0, ruin: 0, ruinGain: 0, turbulence: 0, halved: 0, ...core }; // scripts/base.js
     this.mystery = { speed: 0, halfHp: 25, halfSt: 15, halfSp: 10, ...mystery }; // scripts/maxo.js
     this.name = "Prueba";
@@ -1889,6 +1889,111 @@ async function testMain(failures, { load }) {
   return { hooks };
 }
 
+/** Attack Replacement conectado de verdad: los avisos de main.js, con los documentos y el chat de mentira. */
+async function testAttacksMain(failures, hooks) {
+  const old = { CONFIG: globalThis.CONFIG, game: globalThis.game, foundry: globalThis.foundry, canvas: globalThis.canvas, ui: globalThis.ui, ChatMessage: globalThis.ChatMessage };
+  const run = (name, pattern, ...args) => hooks.get(name).filter((fn) => pattern.test(fn)).map((fn) => fn(...args));
+  try {
+    let on = true;
+    class Item { prepareData() { this.system = structuredClone(this._source.system); } }
+    class Actor {
+      uuid = "Actor.x"; id = "x"; name = "x"; isOwner = true; system = { attributes: { hp: { value: 9 }, st: { value: 9 } } }; got = []; items = Object.assign([], { get: (id) => this.items.find((i) => i.id === id) });
+      prepareData() {} getStatusStacks() { return 0; } async applyDamage(amount) { return { amount }; }
+      async addStatusStacks(name, n) { this.got.push(`${name} ${n}`); return [name]; } async addPendingStatusStacks(name, n) { this.got.push(`luego ${name} ${n}`); return []; } async promotePendingStatuses() {}
+    }
+    class Roll { data = {}; async evaluate() { Object.assign(this, { _evaluated: true, _total: 14, terms: [] }); return this; } }
+    class Term { constructor(data) { Object.assign(this, data); } }
+    const set = (object, key, value) => { const at = key.split("."); const last = at.pop(); at.reduce((o, k) => (o[k] ??= {}), object)[last] = value; };
+    const messages = new Map();
+    globalThis.CONFIG = { ...old.CONFIG, Item: { documentClass: Item }, Actor: { documentClass: Actor } };
+    globalThis.canvas = { ready: false };
+    globalThis.foundry = { ...old.foundry, dice: { Roll, terms: { OperatorTerm: Term, NumericTerm: Term } }, utils: { ...old.foundry?.utils, getProperty: (object, key) => (key in object ? object[key] : key.split(".").reduce((o, k) => o?.[k], object)) } };
+    const actors = new Map();
+    const registered = [];
+    globalThis.game = { user: { id: "gm" }, users: { activeGM: null }, actors, messages: Object.assign(messages, { contents: [] }), scenes: [], combat: null, combats: { contents: [] },
+      settings: { get: (_, id) => (["attackReplacement", "baseEffects"].includes(id) ? on : false), register: (_, id) => registered.push(id) } };
+    await Promise.all(run("init", /"attackReplacement"/));
+    run("init", /fixRoll/);
+    run("i18nInit", /base\.supplement/);
+    const [ana, malo] = ["ana", "malo"].map((id) => { const actor = Object.assign(new Actor(), { id, uuid: `Actor.${id}`, name: id }); actors.set(id, actor); return actor; });
+    const add = (id, type, system) => { const item = Object.assign(new Item(), { id, uuid: `Item.${id}`, name: id, type, actor: ana, flags: {}, _source: { system } }); item.prepareData(); ana.items.push(item); return item; };
+    const script = "[On Use]\nlose 1 Charge;\n\n[Clash Win]\ninflict 3 Burn;";
+    add("W", "weapon", { equipped: true, weaponType: "melee", range: 1 });
+    const skill = add("S", "skill", { easyEffects: script, effects: [{ name: "Multi-hit", stack: 1, mode: "positive" }] });
+    const post = (id, state, attack = null) => {
+      const message = { id, isAuthor: true, content: "", flags: { projectmoonttrpg: { clashState: { attackMessageId: id, attackerActorId: "ana", attackerItemId: "W", attackerSkillId: "S", targetActorId: "malo", targetName: "malo", ...state } }, ...(attack ? { "pmttrpg-private-homebrew": { attack } } : {}) },
+        async update(changes) { for (const [key, value] of Object.entries(changes)) set(this, key.replace("pmttrpg-private-homebrew", "MOD"), value); if (this.flags.MOD) this.flags["pmttrpg-private-homebrew"] = this.flags.MOD; } };
+      messages.set(id, message);
+      return message;
+    };
+    const main = post("m1", { phase: "pending" });
+    run("updateChatMessage", /attacks\./, main);
+    await new Promise((done) => { setTimeout(done, 10); });
+    const saved = main.flags["pmttrpg-private-homebrew"]?.attack;
+    const pairs = [registered.join(), "attackReplacement", saved?.name, "Multi-hit", saved?.targets.length, 1];
+    const sub = post("m2", { phase: "rolling", retaliatorActorId: "malo" }, { role: "sub", main: "m1", index: 0, count: "2/2", name: "Multi-hit", mode: "half", bag: null });
+    run("updateChatMessage", /attacks\./, sub);
+    const short = skill.system.easyEffects;
+    pairs.push(/On Use/.test(short), false, /pmhb-extra\|Item\.S\|0/.test(short), true);
+    const change = { system: { easyEffects: short } };
+    run("preUpdateItem", /attacks\.leaks/, skill, change);
+    pairs.push("easyEffects" in change.system, false);
+    skill.prepareData();
+    pairs.push(skill.system.easyEffects, short);
+    // Mientras corre el clash, el estado llega a la mitad por el camino de siempre.
+    const clash = { bonuses: { attacker: {}, defender: {} } };
+    const payload = { clash, attacker: ana, defender: malo, attackerItem: ana.items[0], attackerSkill: skill, side: "attacker", retaliationType: "block" };
+    run("pmttrpg.clashStarted", /attacks\./, payload);
+    pairs.push(clash.pmhbExtra, "half");
+    await malo.addStatusStacks("pmhb-half|Burn", 3); await malo.addPendingStatusStacks("pmhb-half|Haste", 5); await malo.addStatusStacks("pmhb-half|Bleed", 1);
+    pairs.push(malo.got.join(), "Burn 1,luego Haste 2");
+    run("pmttrpg.clashEnded", /attacks\./, { clash, winner: malo, attacker: ana, retaliationType: "block" });
+    pairs.push(skill.system.easyEffects, script);
+    const roll = new Roll(); roll.data = { pmhbTotal: 9 }; await roll.evaluate();
+    const plain = await new Roll().evaluate();
+    pairs.push(roll._total, 9, plain._total, 14);
+    pairs.push(run("preCreateChatMessage", /attacks\.byHand/, { content: "[Attack Replacement / Multi-Hit] Press [T]", flags: {} })[0], false, run("preCreateChatMessage", /attacks\.byHand/, { content: "hola", flags: {} })[0], true);
+    on = false;
+    const off = post("m3", { phase: "pending" });
+    run("updateChatMessage", /attacks\./, off);
+    pairs.push(off.flags["pmttrpg-private-homebrew"], undefined);
+    compare(failures, "main.js, Attack Replacement", pairs);
+  } catch (error) { failures.push(`main.js, Attack Replacement: ${error.stack}`); } finally { Object.assign(globalThis, old); }
+}
+
+/** El selector del mapa con clics de mentira: objetivos, areas y lineas con quiebres. */
+async function testMapPicker(failures, { load }) {
+  const { createHazardMap } = await load("hazard-map.js");
+  const old = { canvas: globalThis.canvas, document: globalThis.document, window: globalThis.window, ui: globalThis.ui, Hooks: globalThis.Hooks };
+  try {
+    const presses = new Set();
+    const element = () => ({ listeners: {}, append() {}, remove() {}, addEventListener(name, fn) { this.listeners[name] = fn; } });
+    const buttons = [];
+    let painted = [];
+    globalThis.Hooks = { on() {}, off() {} };
+    globalThis.window = { addEventListener() {}, removeEventListener() {} };
+    globalThis.document = { createElement: (tag) => { const one = element(); if (tag === "button") buttons.push(one); return one; }, body: element() };
+    globalThis.canvas = { ready: true, grid: { isGridless: false, getTopLeftPoint: ({ i, j }) => ({ x: j, y: i }), getOffset: (at) => at },
+      interface: { grid: { clearHighlightLayer() { painted = []; }, highlightPosition(_, { x, y }) { painted.push(`${y},${x}`); }, destroyHighlightLayer() {}, addHighlightLayer() {} } },
+      stage: { on() {}, off() {}, addEventListener(name, fn) { if (name === "pointerdown") presses.add(fn); }, removeEventListener(name, fn) { presses.delete(fn); } } };
+    const map = createHazardMap("m", { tokenOf: () => null, actingUser: () => null, fail: () => () => {}, rules: () => ({}) });
+    const click = (i, j) => { for (const fn of presses) fn({ button: 0, type: "pointerdown", stopImmediatePropagation() {}, getLocalPosition: () => ({ i, j }) }); };
+    const groups = [{ id: "a", cells: [{ i: 1, j: 1 }] }, { id: "b", cells: [{ i: 2, j: 2 }, { i: 2, j: 3 }] }, { id: "c", cells: [{ i: 4, j: 4 }] }];
+    const start = (order) => { buttons.length = 0; return map.choose({ type: "Prueba", color: "#ffffff", text: "x", ...order }); };
+    const pairs = [];
+    let work = start({ groups, count: 2 }); click(1, 1); click(9, 9); click(1, 1); click(2, 3); click(4, 4); pairs.push((await work).join(), "b,c", presses.size, 0);
+    work = start({ groups, count: 2 }); click(1, 1); buttons[0].listeners.click(); pairs.push((await work).join(), "a");
+    work = start({ groups, count: 2 }); click(1, 1); buttons[1].listeners.click(); pairs.push(await work, null);
+    const area = (points) => points.map(({ i, j }) => ({ i, j: j + 1 }));
+    work = start({ area, from: [{ i: 0, j: 0 }], range: 2 }); click(0, 5); click(0, 2); const one = await work; pairs.push(one.cells[0].j, 3, one.points.length, 1);
+    work = start({ area, steps: 3 }); click(0, 1); click(0, 2); pairs.push(painted.length > 0, true); buttons[0].listeners.click(); pairs.push((await work).points.length, 2);
+    compare(failures, "hazard-map.js, elegir en el mapa", pairs);
+  } catch (error) { failures.push(`hazard-map.js, elegir en el mapa: ${error.stack}`); } finally {
+    // Sin "document" el sistema sabe que no hay pantalla: no puede quedar definido.
+    for (const [name, value] of Object.entries(old)) if (value === undefined) delete globalThis[name]; else globalThis[name] = value;
+  }
+}
+
 /** main.js no deja pasar el maximo de Ammo. */
 async function testAmmoLimit(failures, hooks) {
   const old = { CONFIG: globalThis.CONFIG, game: globalThis.game };
@@ -2337,11 +2442,14 @@ async function main() {
   await testRegen(failures, scripts, { parse, execute });
   await testHazardMap(failures, scripts);
   const baseSummary = await testBase(failures, scripts, { load, parse });
+  const attacksSummary = await require("./test-attacks.cjs")(failures, { scripts, load, compare, Holder, fakeTools });
   const { hooks } = await testMain(failures, scripts);
   await testMysteryCost(failures, hooks);
   await testLiveText(failures, hooks);
   await testAmmoLimit(failures, hooks);
   await testBaseMain(failures, hooks);
+  await testAttacksMain(failures, hooks);
+  await testMapPicker(failures, scripts);
   await testBaseMenu(failures, hooks, pathToFileURL(systemDir.replace(/[\\/]$/, "")).href);
   await testReloadMenu(failures, hooks, pathToFileURL(systemDir.replace(/[\\/]$/, "")).href);
   for (const name of ["_commitAddStatusStacks", "_commitAddPendingStatusStacks"]) {
@@ -2351,7 +2459,7 @@ async function main() {
   const effects = await testEffects({ load, parse, execute, executeAlwaysActive }, failures);
   if (warnings.length) console.log(`Avisos del sistema:\n- ${[...new Set(warnings)].join("\n- ")}`);
   if (failures.length) { console.log(`Pruebas fallidas:\n- ${failures.join("\n- ")}`); process.exitCode = 1; return; }
-  console.log(`Estados: ${CASES.length} casos correctos sobre ${all.length} scripts\n${effects}\n${formsSummary}\n${vengeanceSummary}\n${boiSummary}\n${baseSummary}`);
+  console.log(`Estados: ${CASES.length} casos correctos sobre ${all.length} scripts\n${effects}\n${formsSummary}\n${vengeanceSummary}\n${boiSummary}\n${baseSummary}\n${attacksSummary}`);
 }
 
 main().catch((error) => { console.log(error.stack); process.exitCode = 1; });

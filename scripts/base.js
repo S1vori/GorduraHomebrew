@@ -19,6 +19,8 @@ const HOSTS = ["weapon", "outfit", "augment", "skill", "tool"];
 export const MARKS = ["Aid", "Analysis", "Assassination", "Encirclement", "Exploitation", "Fanaticism", "Subjugation", "Tending"];
 const FRIENDLY = ["Aid", "Tending"];
 const STANCES = ["Slasher Stance", "Slayer Stance"];
+/** La del ataque extra (attack-flow.js). Stance Swap no la elige. */
+const STRIKER = "Striker Stance";
 const PANICS = ["Fight", "Flight", "Fawn", "Freeze"];
 const TYPES = ["Blunt", "Slash", "Pierce"];
 /** Lo que Fanaticism no deja bajar. */
@@ -283,7 +285,7 @@ export function createBase(moduleId, sys) {
   // ── Posturas ───────────────────────────────────────────────────────────────
 
   async function takeStance(actor, name) {
-    for (const other of [...STANCES, "Striker Stance"]) if (other !== name) await lose(actor, other, actor.getStatusStacks(other));
+    for (const other of [...STANCES, STRIKER]) if (other !== name) await lose(actor, other, actor.getStatusStacks(other));
     if (!actor.getStatusStacks(name)) await add(actor, name, 1, actor);
   }
 
@@ -408,7 +410,8 @@ export function createBase(moduleId, sys) {
     current.stance = payload.retaliationType;
     current.used[side] = [payload[`${side}Item`], payload[`${side}Skill`]].filter(Boolean);
     const work = [];
-    const weapon = side === "attacker" ? payload.attackerItem : payload.retaliationType === "counter" ? payload.defenderItem : null;
+    const extra = side === "attacker" && !!clash.pmhbExtra;
+    const weapon = extra ? null : side === "attacker" ? payload.attackerItem : payload.retaliationType === "counter" ? payload.defenderItem : null;
     // overclaw.js ya cobra el Charge junto con el resto del Ammo.
     if (weapon && nOf(weapon, CHARGE_AMMO) && !sys.isOn("overclaw")) {
       const actor = payload[side];
@@ -418,7 +421,7 @@ export function createBase(moduleId, sys) {
         work.push(lose(actor, "Charge", 2));
       } else work.push(sys.say(actor, `no tiene 2 Charge para disparar ${weapon.name}.`));
     }
-    if (side === "attacker") {
+    if (side === "attacker" && !extra) {
       const saved = protectedBy(clash, defender);
       if (saved && marksOn(defender, saved, "Aid")) work.push(heal(saved, "hp", 5, "Target for Aid", defender));
       if (current.points) work.push(write(attacker, "ranAt", { turn: turnKey(attacker), at: current.points - 1 }));
@@ -436,6 +439,8 @@ export function createBase(moduleId, sys) {
   }
 
   async function clashResolved({ winner, loser, attacker, retaliationType, clash }) {
+    // Los ataques de mas de una skill no repiten lo de quien ataca.
+    if (clash?.pmhbExtra && same(winner, attacker)) return;
     if (marksOn(winner, loser, "Subjugation")) {
       await hurt(loser, "sp", 2, winner, "Target for Subjugation");
       await heal(winner, "sp", 2, "Target for Subjugation");
@@ -446,7 +451,8 @@ export function createBase(moduleId, sys) {
     if (mark.type ? mark.type === type : POOLS.some((pool) => sys.resist(loser, pool, type.toLowerCase()).multiplier > 1)) await add(loser, `${type} Fragile`, 2, winner, true);
   }
 
-  async function attackConnected({ attacker, defender }) {
+  async function attackConnected({ attacker, defender, clash }) {
+    if (clash?.pmhbExtra && same(attacker, current?.attacker)) return;
     if (marksOn(attacker, defender, "Exploitation")) await add(attacker, "Charge", 2, attacker);
     await assassinate(attacker, defender);
   }
@@ -585,7 +591,7 @@ export function createBase(moduleId, sys) {
         why: fighters(actor).length < 2 ? "No hay a quién marcar" : null,
         run: async () => { const list = markable(actor, kind); const aimed = (sys.targeted?.() ?? []).filter((a) => list.some((b) => same(a, b))); const target = aimed.length === 1 ? aimed[0] : await pickOne(actor, list, `Target for ${kind}: ¿a quién marcar?`); if (target) await place(actor, kind, target); return !!target; } });
     }
-    for (const name of STANCES) {
+    for (const name of [...STANCES, STRIKER]) {
       const item = source(name);
       if (item) list.push({ id: name, family: "Stance", label: name, item, reaction: 1, detail: "Spend 1 Reaction", why: actor.getStatusStacks(name) ? "Ya está activa" : short,
         run: async () => { if (!(await pay(actor, consume))) return false; await takeStance(actor, name); return true; } });

@@ -29,6 +29,7 @@ import { createCatalog, createImporter } from "./importer.js";
 import { SheetError } from "./sheet-reader.js";
 import { createHazards } from "./hazards.js";
 import { createHazardMap } from "./hazard-map.js";
+import { createAttackFlow, fixRoll } from "./attack-flow.js";
 import { resolveActingUser } from "../../../systems/projectmoonttrpg/module/acting-user.js";
 
 const MODULE_ID = "pmttrpg-private-homebrew";
@@ -231,6 +232,128 @@ function listen(homebrew, handlers, active = () => isOn(homebrew)) {
 
 Hooks.on("pmttrpg.procTriggered", (payload) => { if (payload.procName === "Give") give(payload).catch(fail("Give")); });
 
+// ── Attack Replacement y ataques de más ──────────────────────────────────────
+
+/** Lo del sistema que usa attack-flow.js. Se carga aparte: si a una versión le falta algo, el resto del módulo sigue igual. */
+let attackSystem = null;
+const attacksOn = () => !!attackSystem && game.settings.get(MODULE_ID, "attackReplacement") !== false;
+Hooks.once("init", async () => {
+  game.settings.register(MODULE_ID, "attackReplacement", {
+    name: "Automatizar Attack Replacement", scope: "world", config: true, type: Boolean, default: true, requiresReload: true,
+    hint: "Multi-hit, ataques en área, en línea o a varios objetivos: pide a quiénes alcanzan y saca una tarjeta por ataque. También ofrece los ataques de más (Killzone, Striker Stance, Losing Grip, Feel The Heat).",
+  });
+  try {
+    const from = (path) => import(`../../../systems/projectmoonttrpg/module/${path}`);
+    const [clashing, chat, parser, interpreter, rolls, ammunition] = await Promise.all(
+      ["combat/clashing.js", "combat/clash-chat.js", "easy-effects/parser.js", "easy-effects/interpreter.js", "combat/clash-rolls.js", "item/ammunition.js"].map(from));
+    const found = {
+      initiateAttack: clashing.initiateAttack, updateAttackCard: chat.updateAttackCard, parse: parser.parse, execute: interpreter.execute,
+      attackDice: (...args) => rolls.buildOffensiveDiceParts(...args).formula, consumeAmmo: (ammo, actor) => ammunition.consumeAmmunitionCharge(ammo, { actor }),
+    };
+    if (!rolls.buildOffensiveDiceParts || !ammunition.consumeAmmunitionCharge || Object.values(found).some((one) => typeof one !== "function")) throw new Error("Esta versión del sistema no tiene lo que hace falta.");
+    attackSystem = found;
+  } catch (error) { fail("Attack Replacement")(error); }
+});
+const attacks = createAttackFlow(MODULE_ID, {
+  ...tools, fail, enabled: attacksOn,
+  get system() { return attackSystem; },
+  mine: (message) => message.isAuthor, message: (id) => game.messages.get(id), messages: () => game.messages.contents,
+  canAct: (actor) => actor.isOwner, warn: (text) => ui.notifications.warn(text),
+  resolve: (actorId, tokenId) => (tokenId ? sceneToken(tokenId)?.actor ?? null : game.actors.get(actorId) ?? null),
+  /** Objetivo con los datos que espera el sistema. */
+  target(actor, tokenId, actorId) {
+    const token = tokenId ? sceneToken(tokenId) : null;
+    const to = token?.actor ?? (tokenId ? null : game.actors.get(actorId));
+    if (!to) return null;
+    const combatant = combatOf(to)?.combatants.find((one) => (token ? one.tokenId === token.id : one.actor?.uuid === to.uuid)) ?? null;
+    return { targetActor: to, targetActorId: to.id, targetToken: token, targetTokenId: token?.id ?? null, targetCombatant: combatant, targetCombatantId: combatant?.id ?? null,
+      targetName: combatant?.name ?? token?.name ?? to.name, targetImg: token?.texture?.src ?? to.img };
+  },
+  shots: (actor, weapon) => overclaw.shots(actor, weapon), shoot: (actor, weapon, amount) => (isOn("overclaw") ? overclaw.shoot(actor, weapon, amount) : false),
+  drink: (actor, amount) => overclaw.drink(actor, amount),
+  resist: (actor, pool, type) => resolveResistance(actor, pool, type),
+  map: {
+    ready: (token) => !!token && globalThis.canvas?.ready === true && canvas.scene?.id === token.parent?.id && token.parent.grid.isSquare === true,
+    standing: (token) => hazardMap.standing(token), choose: (order) => hazardMap.choose(order), pick: (order) => hazardMap.pick(order),
+    units: (token) => token.parent.tokens.filter((one) => one.actor && !one.hidden && !one.combatant?.defeated).map((one) => ({
+      id: one.id, actor: one.actor, name: one.name, distance: one === token ? 0 : tokenDistanceSquares(token, one) ?? Infinity, cells: token.parent.grid.isSquare ? hazardMap.standing(one).cells : [] })),
+    /** Si una pared corta el paso entre dos casillas vecinas. */
+    blocked(token) {
+      const { grid } = token.parent;
+      return (from, to) => token.object?.checkCollision(grid.getCenterPoint(to), { origin: grid.getCenterPoint(from), type: "move", mode: "any" }) === true;
+    },
+  },
+  /** Lleva el token a una casilla sin gastar movimiento ni provocar Opportunity Attacks. */
+  async move(actor, cell) {
+    const token = tokenOf(actor);
+    const { x, y } = token.parent.grid.getTopLeftPoint(cell);
+    const result = await executeMovementPlan(beginPendingMovement(createMovementPlan({
+      nature: MOVEMENT_NATURES.FORCED, movementActionId: foundry.utils.randomID(),
+      source: { kind: MODULE_ID, actorUuid: actor.uuid, tokenUuid: token.uuid }, mover: { tokenUuid: token.uuid, actorUuid: actor.uuid, combatantId: token.combatant?.id ?? null },
+      reference: { type: "document", uuid: token.uuid }, pathMode: "direct", distanceMode: "upTo", distance: Math.ceil(Math.max(Math.abs(x - token.x) / token.parent.grid.sizeX, Math.abs(y - token.y) / token.parent.grid.sizeY)), landing: "none",
+      report: { force: false }, collision: { surfaces: "stop", transitions: "stop" }, animation: "straight",
+      destination: { x, y, elevation: Number(token.elevation) || 0 }, expectedOrigins: { [token.uuid]: snapshotTokenOrigin(token) },
+    })));
+    if (!result?.ok) await say(actor, "no se pudo mover solo: movelo a mano.");
+  },
+});
+function sceneToken(id) {
+  for (const scene of [globalThis.canvas?.scene, game.combat?.scene, ...game.scenes]) if (scene?.tokens.has(id)) return scene.tokens.get(id);
+  return null;
+}
+// Antes que los avisos de cada homebrew: les dice si el ataque es uno de los secundarios.
+Hooks.on("pmttrpg.clashStarted", (payload) => { if (attacksOn()) attacks.clashFirst(payload); });
+Hooks.on("pmttrpg.clashEnded", (payload) => attacks.clashEnded(payload));
+Hooks.on("pmttrpg.attackConnected", (payload) => attacks.attackConnected(payload));
+Hooks.on("updateChatMessage", (message) => { attacks.updated(message); });
+Hooks.on("preCreateChatMessage", (message) => {
+  if (attacks.byHand(message.content)) return false;
+  attacks.creating(message);
+  return true;
+});
+Hooks.on("renderChatMessageHTML", (message, html) => {
+  const text = attacks.note(message);
+  if (!text) return;
+  const line = document.createElement("p");
+  line.className = "pmhb-attack-note";
+  line.textContent = text;
+  (html.querySelector(".clash-card__header, .clash-result-card__vs") ?? html.querySelector(".message-content")?.firstElementChild)?.after(line);
+});
+Hooks.on("pmttrpg.procTriggered", ({ procName, focus, item }) => {
+  if (procName === "Critical" && item && focus) attacks.critical(focus, attacks.armOf(focus)).catch(fail("Striker Stance"));
+});
+Hooks.on("pmttrpg.turnStart", ({ actor }) => { if (actor) attacks.turnStarted(actor).catch(fail("Bombardment")); });
+Hooks.on("updateCombat", (combat, changed, options) => {
+  if (changed.round === undefined || Number(options.direction) < 0 || game.user !== game.users.activeGM) return;
+  // Los estados de la ronda anterior se van primero.
+  setTimeout(() => { if (game.combats.has(combat.id)) attacks.newRound(combat, crowd(combat)).catch(fail("The Finale")); }, 2000);
+});
+Hooks.once("init", () => {
+  const { prototype } = foundry.dice.Roll;
+  const { evaluate } = prototype;
+  prototype.evaluate = async function (...args) {
+    const roll = await evaluate.apply(this, args);
+    return this.data?.pmhbTotal === undefined ? roll : fixRoll(roll, foundry.dice.terms);
+  };
+});
+const GRIP = `${MODULE_ID}.grip`;
+Hooks.once("ready", () => {
+  const { registerActionProvider, registerCustomActionExecutor } = game.projectmoonttrpg?.actions ?? {};
+  if (!registerActionProvider || !registerCustomActionExecutor) return;
+  registerCustomActionExecutor(GRIP, {
+    availability(descriptor, { actor }) { const one = attacks.grip(actor); return { available: !!one && !one.why, reason: one?.why }; },
+    execute: async (descriptor, { actor }) => (await attacks.grip(actor)?.run() ? { ok: true } : { ok: false, reason: "cancelled" }),
+  });
+  registerActionProvider({
+    id: GRIP,
+    getActions({ actor }) {
+      const one = actor && isOn("overclaw") ? attacks.grip(actor) : null;
+      return one ? [{ id: "grip", sourceUuid: one.item.uuid, source: one.item, label: "Losing Grip: Attack", img: one.item.img, category: "equipment", order: 93, detail: "-2 Dice Power, no Skills, gain 2 Frenzy",
+        economy: { type: "action", cost: 0 }, timing: "ownTurn", executor: { type: GRIP, data: {} } }] : [];
+    },
+  });
+});
+
 // ── Efectos del sistema base que vienen sin script ───────────────────────────
 
 const BASE = "base";
@@ -291,13 +414,26 @@ Hooks.once("i18nInit", () => {
       const text = base.supplement(this);
       if (text !== null) this.system.easyEffects = text;
     } catch (error) { fail("Efectos del sistema")(error); }
+    attacks.prepared(this);
   };
   const { prototype: actor } = CONFIG.Actor.documentClass;
+  const prepareActor = actor.prepareData;
+  actor.prepareData = function (...args) {
+    prepareActor.apply(this, args);
+    attacks.prepared(this, this);
+  };
   // Los scripts lo leen como (self.core.dato).
   Object.defineProperty(actor, "core", { configurable: true, get() { return base.facts(this); } });
-  const { addStatusStacks, promotePendingStatuses } = actor;
+  const { addStatusStacks, addPendingStatusStacks, promotePendingStatuses } = actor;
+  actor.addPendingStatusStacks = async function (statusName, amount, ...rest) {
+    const order = await attacks.status(this, statusName, amount);
+    return order ? addPendingStatusStacks.call(this, order.name, order.amount, ...rest) : [];
+  };
   const given = (target, name, origin) => base.given(target, name, origin).catch(fail("Target for Aid"));
   actor.addStatusStacks = async function (statusName, amount, source, options = {}) {
+    const order = await attacks.status(this, statusName, amount);
+    if (!order) return [];
+    ({ name: statusName, amount } = order);
     const name = base.panicName(this, statusName);
     const result = await addStatusStacks.call(this, name, amount, name === statusName ? source : null, options);
     if (Number(amount) > 0) given(this, name, options?.originUuid ?? options?.origin?.uuid ?? options?.origin ?? source?.system?.origin);
@@ -319,6 +455,7 @@ Hooks.on("preCreateItem", (item) => {
 Hooks.on("preUpdateItem", (item, changed) => {
   const text = foundry.utils.getProperty(changed, "system.easyEffects");
   if (typeof text !== "string") return;
+  if (attacks.leaks(item, text)) { delete changed["system.easyEffects"]; delete changed.system?.easyEffects; return; }
   const clean = base.strip(text);
   if (clean === text.replace(/\r\n?/g, "\n").replace(/\s+$/, "")) return;
   if (clean === base.strip(item._source.system?.easyEffects)) { delete changed["system.easyEffects"]; delete changed.system?.easyEffects; }
@@ -326,6 +463,9 @@ Hooks.on("preUpdateItem", (item, changed) => {
   else changed["system.easyEffects"] = clean;
 });
 
+Hooks.on("preUpdateActor", (actor, changed) => {
+  if (attacks.leaks(actor, changed.system?.easyEffects)) delete changed.system.easyEffects;
+});
 Hooks.on("updateActor", (actor, changed) => {
   if (foundry.utils.hasProperty(changed, "system.attributes.hp.value") && baseOn()) base.healthChanged(actor)?.catch(fail("Trading Wounds"));
 });
@@ -528,6 +668,17 @@ Hooks.once("i18nInit", () => {
     }
     return base.turbulent(this, options ?? {}) ? base.turn(this, Number(amount) || 0, options, apply) : apply();
   };
+  // The Finale protege a quien ataca, y un golpe que tumba al objetivo puede dar otro ataque.
+  const settled = prototype.applyDamage;
+  prototype.applyDamage = async function (amount, options = {}) {
+    const order = options ?? {};
+    if (attacks.shielded(this, order)) return attacks.shield(this, Number(amount) || 0, order, (n, rest) => settled.call(this, n, rest));
+    const { hp, st } = this.system?.attributes ?? {};
+    const before = { hp: Number(hp?.value) || 0, st: Number(st?.value) || 0 };
+    const applied = await settled.call(this, amount, options);
+    attacks.struck(this, order, before).catch(fail("Killzone"));
+    return applied;
+  };
 });
 
 let boiQueue = Promise.resolve();
@@ -566,7 +717,7 @@ Hooks.on("deleteCombat", (combat) => {
 
 // ── OverCLAW ─────────────────────────────────────────────────────────────────
 
-const overclaw = createOverclaw(MODULE_ID, tools);
+const overclaw = createOverclaw(MODULE_ID, { ...tools, attacksOn });
 listen("overclaw", overclaw.hooks);
 let clawQueue = Promise.resolve();
 function clawAsGM(step, combat) {
@@ -782,6 +933,9 @@ Hooks.on("updateCombat", (combat, changed, options) => {
   if (changed.round !== undefined && !(Number(options.direction) < 0)) maxoAsGM(() => maxo.newRound(combat), combat);
 });
 Hooks.on("createItem", (item) => { if (item.type === "status" && item.actor) maxoAsGM(() => maxo.statusCreated(item.actor, item.name), true); });
+
+// Despues de todos los demas avisos del clash: es lo ultimo que cambia el dado del atacante.
+Hooks.on("pmttrpg.clashStarted", (payload) => { if (attacksOn()) attacks.clashLast(payload)?.catch(fail("Attack Replacement")); });
 
 // ── Pestañas Shin y E.G.O ────────────────────────────────────────────────────
 

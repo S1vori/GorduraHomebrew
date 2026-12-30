@@ -143,7 +143,8 @@ export function createMaxo(moduleId, sys) {
   function clashStarted({ clash, attacker, defender }) {
     if (!clash || current?.clash === clash) return;
     const plans = [];
-    for (const [actor, other] of [[attacker, defender], [defender, attacker]]) {
+    // En los ataques de mas de una skill solo cuenta quien se defiende.
+    for (const [actor, other] of [...(clash.pmhbExtra ? [] : [[attacker, defender]]), [defender, attacker]]) {
       for (const item of manifested(actor)) {
         for (const [name, [flag, list]] of Object.entries(CHOICES)) {
           const [n, status] = [effectN(item, name), list[(Number(sys.flag(item, flag)) || 0) - 1]];

@@ -399,20 +399,20 @@ export function createHazards(moduleId, sys) {
   function clashResolved({ clash, attacker, defender, winner, attackerItem, attackerSkill, defenderSkill }) {
     if (!clash || !attacker || shots.has(clash)) return null;
     shots.add(clash);
-    const attackerAmmo = loaded.get(clash);
+    const attackerAmmo = clash.pmhbExtra ? null : loaded.get(clash);
     const reach = Math.max(1, Number(attackerItem?.system?.range) || 1);
     if (sys.isOn("overclaw") && attackerAmmo?.name === "Hazard Ammo") {
       soon(async () => { const type = await typeOfAmmo(attacker, attackerAmmo); return type && place({ actor: attacker, types: [type], title: attackerAmmo.name, shape: "square", size: 2, range: reach, rounds: 2 }); });
     }
     const squares = Math.floor((Number(clash.attackerRoll) || 0) / 3);
-    if (sys.isOn("overclaw") && effectN(attackerItem, "[R] Trailblazer") > 0 && squares > 0) {
+    if (sys.isOn("overclaw") && !clash.pmhbExtra && effectN(attackerItem, "[R] Trailblazer") > 0 && squares > 0) {
       const known = BULLETS[attackerAmmo?.name];
       soon(async () => {
         const type = known ?? (attackerAmmo?.name === "Hazard Ammo" ? await typeOfAmmo(attacker, attackerAmmo) : null);
         return place({ actor: attacker, types: type ? [type] : STATUS_HAZARDS, title: "[R] Trailblazer", shape: "line", size: squares, range: Infinity, rounds: 2 });
       });
     }
-    for (const [actor, skill] of [[attacker, attackerSkill], [defender, defenderSkill]]) if (actor && skill) byproducts(actor, skill, same(winner, actor));
+    for (const [actor, skill] of [[attacker, attackerSkill], [defender, defenderSkill]]) if (actor && skill && !(clash.pmhbExtra && actor === attacker)) byproducts(actor, skill, same(winner, actor));
     return queue;
   }
   /** Charge Byproducts es un efecto del sistema, que todavia no tiene script. */

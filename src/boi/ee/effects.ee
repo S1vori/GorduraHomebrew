@@ -120,7 +120,6 @@ proc Pull on self with (N) as squares;
 #? {n:2} | Clash Win | {} | {} | c.said.length, 2 | {die:8}
 #? {n:2} | Clash Win | {} | {} | c.said.length, 1 | {die:7}
 #? {n:1} | Clash Win | {} | {} | c.said.length, 1 | {die:3}
-# El ataque repetido se hace a mano: el sistema no deja volver a atacar desde un script.
 [Clash Win with Attack]
 roll 1d10 as reroll;
 require (reroll) >= 6 then message "(self.name): Reroll-Hit ((reroll)). Repite el ataque con -2 Dice Power." on self;
@@ -132,7 +131,6 @@ require (reroll) >= 6 and (N) >= 2 and (second) >= 8 then message "(self.name): 
 #? {n:2} | Clash Win | {} | {} | c.said.length, 2 | {die:8}
 #? {n:2} | Clash Win | {} | {} | c.said.length, 1 | {die:7}
 #? {n:1} | Clash Win | {} | {} | c.said.length, 1 | {die:3}
-# El ataque repetido se hace a mano: el sistema no deja volver a atacar desde un script.
 [Clash Win with Attack]
 roll 1d10 as reroll;
 require (reroll) >= 6 then message "(self.name): Reroll-Hit ((reroll)). Repite el ataque con -2 Dice Power." on self;

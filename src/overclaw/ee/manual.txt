@@ -103,28 +103,10 @@ augment/Companion Augment
 augment/No Escape
 augment/First Impressions
 augment/Tag team!
-augment/Bombardment 2x2
-augment/Bombardment 3x3
-augment/Crowd Fighter
-augment/Crowd Fighter 2
-augment/Killzone
 skill/Delay
-skill/[M] Malevolent Flame
 skill/Assist Attack
-skill/Happy Birthday
-skill/Feel The Heat
 skill/Paint The Town Blue
-skill/[M] Thirsting Blade
-skill/[R] Piercing Blood
 skill/Bloodspray
-skill/The Finale
-skill/Discard - Kōzan [光斬]
-skill/Discard - Kōzan [光斬] (Variant)
-skill/Castigation - Multihit
-skill/[R] Rapid Fire
-skill/[R] Shifting Targets
-skill/[R] Hail of Bullets
-skill/[R] High Noon
 skill/[Ammo] Projectile Boost
 skill/[R] Requesting Support
 skill/[AS] Wulf Grapple

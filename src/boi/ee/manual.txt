@@ -2,8 +2,6 @@
 // "## motivo" vale para los de abajo. "tipo/Nombre = texto" usa ese texto. Si el efecto tiene script, el texto dice qué parte falta.
 
 ## Con script: falta una parte
-weapon/Reroll-Hit = El ataque repetido se hace a mano: un script no puede volver a atacar.
-skill/Reroll-Hit = El ataque repetido se hace a mano: un script no puede volver a atacar.
 weapon/[R] Tunnel Scope = El rango mínimo se controla a mano: el sistema no lo tiene.
 
 ## Mueve personajes o pide elegir una dirección o una distancia en el mapa.
@@ -17,7 +15,6 @@ augment/Faithful Confidence
 augment/Sudden Pressure
 
 ## Da un ataque de más o usa la acción de otro personaje.
-augment/Killzone
 augment/Target For Feasting = La marca y lo que hace cada aliado al golpear se llevan a mano.
 
 ## Depende de la narración, del GM o de algo que la ficha no registra.

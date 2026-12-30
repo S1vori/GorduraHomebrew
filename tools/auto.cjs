@@ -678,6 +678,7 @@ const FACTS = {
   acted: "1 si ya actuó en la ronda", advantage: "1 si tiró con ventaja o desventaja", ammo: "Ammo gastado en este clash",
   ammoCombat: "Ammo gastado en el combate", ammoLast: "Ammo gastado en la ronda anterior", ammoRound: "Ammo gastado en la ronda",
   attacking: "1 si es quien ataca", blood: "Bloodfeast de la reserva de todos", blooded: "1 si ganó Bloodfeast en la ronda",
+  byHand: "1 si los ataques de más se hacen a mano, porque la opción de Attack Replacement está apagada",
   bloodFeasts: "veces que consumió 32 o más de Bloodfeast en la ronda", bloodMeals: "veces que consumió 8 o más de Bloodfeast en la ronda",
   cigar: "1 si usó Aftershow Cigar", damageType: "tipo de daño del clash", debuffs: "cuántos estados negativos distintos tiene",
   discarded: "Reactions descartadas en este clash", discards: "Reactions descartadas en la ronda", discardsLast: "Reactions descartadas en la ronda anterior",

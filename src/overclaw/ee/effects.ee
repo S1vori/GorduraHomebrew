@@ -1053,7 +1053,7 @@ set flag "roundEnd" on self to 0;
 === augment/Losing Grip
 #? {} | On Dialog Answer grip | {statuses:{Frenzy:10}} | {} | s.statuses.Frenzy, 12, s.system.attributes.actions.value, 2
 [Start of Turn]
-require (self.status.Frenzy) >= 10 then create dialog "Losing Grip: one more Attack Action?":
+require (self.claw.byHand) == 1 and (self.status.Frenzy) >= 10 then create dialog "Losing Grip: one more Attack Action?":
   grip as "Attack again",
   gripNo as "Hold back"
   to self;

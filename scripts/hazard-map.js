@@ -113,19 +113,26 @@ export function createHazardMap(moduleId, { tokenOf, actingUser, fail, rules }) 
   // ── Elegir casillas ────────────────────────────────────────────────────────
 
   let cancelOpen = null;
-  /** Casillas sueltas: clic marca y desmarca, Enter o "Listo" termina. Las demas formas se colocan con un clic. */
-  function choose({ from = [], type, title = "", shape = "cells", size = 1, range = null, count = 1 }) {
+  /**
+   * Casillas sueltas: clic marca y desmarca, Enter o "Listo" termina. Las demas formas se colocan con un clic.
+   * Los ataques (attack-flow.js) pasan su color y su texto, y ademas:
+   * - area(puntos): casillas segun donde se hizo clic; steps es cuantos clics acepta. Devuelve { cells, points }.
+   * - groups [{ id, cells }]: se eligen personajes, hasta count. Devuelve sus id.
+   */
+  function choose({ from = [], type, title = "", shape = "cells", size = 1, range = null, count = 1, color = HAZARDS[type]?.color, text: how = "", area = null, steps = 1, groups = null }) {
     cancelOpen?.();
     const { grid } = canvas;
-    if (!canvas.ready || grid.isGridless) { ui.notifications.warn("Los Hazards necesitan un mapa con casillas."); return Promise.resolve(null); }
+    if (!canvas.ready || grid.isGridless) { ui.notifications.warn(`${HAZARDS[type] ? "Los Hazards necesitan" : `${type} necesita`} un mapa con casillas.`); return Promise.resolve(null); }
     const [layer, chosen] = [canvas.interface.grid, new Map()];
     const near = (cell) => range === null || !from.length || gap(cell, from) <= range;
-    const what = { cells: `marcá hasta ${count} casilla${count === 1 ? "" : "s"}`, square: `elegí dónde va el cuadrado de ${size}x${size}`, radius: `elegí el centro (radio ${size})`, line: `elegí hacia dónde va la línea de ${size}` }[shape];
+    const what = how || { cells: `marcá hasta ${count} casilla${count === 1 ? "" : "s"}`, square: `elegí dónde va el cuadrado de ${size}x${size}`, radius: `elegí el centro (radio ${size})`, line: `elegí hacia dónde va la línea de ${size}` }[shape];
     const bar = document.createElement("div");
     bar.className = "pmhb-hazard-bar";
     const [text, done, cancel] = [document.createElement("span"), document.createElement("button"), document.createElement("button")];
     for (const [button, label] of [[done, "Listo"], [cancel, "Cancelar"]]) Object.assign(button, { type: "button", textContent: label });
-    done.hidden = shape !== "cells";
+    const points = [];
+    const picked = new Set();
+    done.hidden = !groups && (area ? steps < 2 : shape !== "cells");
     bar.append(text, done, cancel);
     document.body.append(bar);
     return new Promise((resolve) => {
@@ -134,11 +141,12 @@ export function createHazardMap(moduleId, { tokenOf, actingUser, fail, rules }) 
         layer.clearHighlightLayer(LAYER);
         const fill = (cell, color, alpha) => layer.highlightPosition(LAYER, { ...grid.getTopLeftPoint(cell), color, alpha });
         // Cada casilla se pinta una sola vez: gana la primera.
-        for (const cell of chosen.values()) fill(cell, HAZARDS[type].color, 0.6);
-        const preview = !hover ? [] : shape === "cells" ? [hover] : shapeCells(shape, size, { from, at: hover });
-        for (const cell of preview) fill(cell, near(hover) ? HAZARDS[type].color : 0xff0000, 0.35);
+        for (const cell of chosen.values()) fill(cell, color, 0.6);
+        for (const group of groups ?? []) for (const cell of group.cells) fill(cell, color, picked.has(group.id) ? 0.7 : 0.25);
+        const preview = groups ? [] : area ? area(hover ? [...points, hover] : points) : !hover ? [] : shape === "cells" ? [hover] : shapeCells(shape, size, { from, at: hover });
+        for (const cell of preview) fill(cell, !hover || near(hover) ? color : 0xff0000, 0.35);
         if (range !== null && range <= 15) for (const cell of shapeCells("radius", range, { from })) fill(cell, 0xffffff, 0.1);
-        text.textContent = `${title && title !== type ? `${title} · ` : ""}${type}: ${what}${range === null ? "" : `, a ${range} SQR o menos`}${shape === "cells" ? ` (${chosen.size}/${count})` : ""}.`;
+        text.textContent = `${title && title !== type ? `${title} · ` : ""}${type}: ${what}${range === null ? "" : `, a ${range} SQR o menos`}${groups ? ` (${picked.size}/${count})` : !area && shape === "cells" ? ` (${chosen.size}/${count})` : ""}.`;
       };
       const finish = (cells) => {
         if (!cancelOpen) return;
@@ -149,8 +157,9 @@ export function createHazardMap(moduleId, { tokenOf, actingUser, fail, rules }) 
         Hooks.off("canvasTearDown", tornDown);
         layer.destroyHighlightLayer(LAYER);
         bar.remove();
-        resolve(cells?.length ? cells : null);
+        resolve(cells?.length ? cells : cells?.cells?.length ? cells : null);
       };
+      const result = () => (groups ? [...picked] : area ? { cells: area(points), points } : [...chosen.values()]);
       const cellAt = (event) => { const { i, j } = grid.getOffset(event.getLocalPosition(canvas.stage)); return { i, j }; };
       const move = (event) => { const cell = cellAt(event); if (hover && key(cell) === key(hover)) return; hover = cell; paint(); };
       // El boton derecho sigue moviendo el mapa.
@@ -159,7 +168,20 @@ export function createHazardMap(moduleId, { tokenOf, actingUser, fail, rules }) 
         event.stopImmediatePropagation();
         if (event.type !== "pointerdown" || event.button !== 0) return;
         hover = cellAt(event);
+        if (groups) {
+          const group = groups.find((one) => one.cells.some((cell) => key(cell) === key(hover)));
+          if (group && !picked.delete(group.id)) picked.add(group.id);
+          if (picked.size >= count) finish(result());
+          else paint();
+          return;
+        }
         if (!near(hover)) { paint(); return; }
+        if (area) {
+          points.push(hover);
+          if (points.length >= steps) finish(result());
+          else paint();
+          return;
+        }
         if (shape !== "cells") { finish(shapeCells(shape, size, { from, at: hover })); return; }
         if (!chosen.delete(key(hover))) chosen.set(key(hover), hover);
         if (chosen.size >= count) finish([...chosen.values()]);
@@ -169,11 +191,11 @@ export function createHazardMap(moduleId, { tokenOf, actingUser, fail, rules }) 
         if (event.key !== "Escape" && event.key !== "Enter") return;
         event.preventDefault();
         event.stopImmediatePropagation();
-        finish(event.key === "Enter" ? [...chosen.values()] : null);
+        finish(event.key === "Enter" ? result() : null);
       };
       const tornDown = () => finish(null);
       cancelOpen = () => finish(null);
-      done.addEventListener("click", () => finish([...chosen.values()]));
+      done.addEventListener("click", () => finish(result()));
       cancel.addEventListener("click", () => finish(null));
       layer.addHighlightLayer(LAYER);
       canvas.stage.on("pointermove", move);
@@ -192,7 +214,7 @@ export function createHazardMap(moduleId, { tokenOf, actingUser, fail, rules }) 
   }
   function pickHere(order) {
     if (canvas.scene?.id !== order.scene) { ui.notifications.warn(`${order.type}: abrí la escena del personaje para marcar las casillas.`); return null; }
-    if (!Object.hasOwn(HAZARDS, order.type)) return null;
+    if (!Object.hasOwn(HAZARDS, order.type) && !/^#[0-9a-f]{6}$/i.test(order.color ?? "")) return null;
     return choose(order);
   }
 
@@ -318,7 +340,7 @@ export function createHazardMap(moduleId, { tokenOf, actingUser, fail, rules }) 
   }
 
   return {
-    zones, standing, create, renew, pick, clear, register, pathOf, openDialog,
+    zones, standing, create, renew, pick, choose, clear, register, pathOf, openDialog,
     listen() {
       Hooks.on("drawRegion", (region) => drawIcons(region).catch(fail("Hazards")));
       Hooks.on("updateRegion", (region, changed) => { if (changed.shapes) redraw(region); });

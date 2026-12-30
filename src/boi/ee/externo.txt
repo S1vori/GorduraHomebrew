@@ -53,3 +53,6 @@ augment/Half-Assed = El script deja anotado el cambio. Con eso, el estado Shin b
 augment/Careless = El script deja anotado el cambio. Con eso, el módulo no reduce a la mitad el costo de SP de Mang aunque tenga Shin.
 augment/Passionate Heart = Al equiparlo se elige Burn o Frostbite. El módulo da Shin mientras el personaje tenga 9 o más de ese estado. Reemplaza la condición de Shin (心).
 augment/Shaken Heart = Al equiparlo se elige Rupture o Tremor. El módulo da Shin mientras el personaje tenga 9 o más de ese estado. Reemplaza la condición de Shin (心).
+weapon/Reroll-Hit = Al resolverse el ataque, el módulo tira el Random (6 o más; el segundo, 8 o más), pregunta a quién repetirlo y usa el mismo resultado con -2. Los mensajes del script aparecen solo si está apagada la opción de Attack Replacement.
+skill/Reroll-Hit = Al resolverse el ataque, el módulo tira el Random (6 o más; el segundo, 8 o más), pregunta a quién repetirlo y usa el mismo resultado con -2. Los mensajes del script aparecen solo si está apagada la opción de Attack Replacement.
+augment/Killzone = Si un ataque con un arma a distancia High Caliber mata o deja en Stagger, pregunta si gastar 1 Reaction para atacar a otro objetivo en rango.
