@@ -1,0 +1,328 @@
+# Scripts para efectos del sistema base que vienen sin automatizar. No son un compendio: scripts/base.js los suma en memoria.
+# El formato es el de src/overclaw/ee/effects.ee. "Clash Lose Before Results" no existe en el sistema: base.js lo cambia por "Clash Lose".
+
+=== skill/Give Critical
+#? {n:2} | Clash Win | {} | {} | s.binds.Give.Critical, 2, s.binds.Give.nextRound, undefined
+#? {n:2, result:"lose"} | Clash Lose | {} | {} | s.binds.Give.Critical, 2
+[Clash RESULT]
+proc Give on self with (N) as Critical;
+
+=== skill/Give Poise
+#? {n:2} | Clash Win | {} | {} | s.binds.Give.Poise, 2, s.binds.Give.nextRound, undefined
+#? {n:2, result:"lose"} | Clash Lose | {} | {} | s.binds.Give.Poise, 2
+[Clash RESULT]
+proc Give on self with (N) as Poise;
+
+=== skill/Give Endurance
+#? {n:2} | Clash Win | {} | {} | s.binds.Give.Endurance, 2, s.binds.Give.nextRound, 1
+#? {n:2, result:"lose"} | Clash Lose | {} | {} | s.binds.Give.Endurance, 2
+[Clash RESULT]
+proc Give on self with (N) as Endurance, (1) as nextRound;
+
+=== skill/Give Haste
+#? {n:2} | Clash Win | {} | {} | s.binds.Give.Haste, 2, s.binds.Give.nextRound, 1
+#? {n:2, result:"lose"} | Clash Lose | {} | {} | s.binds.Give.Haste, 2
+[Clash RESULT]
+proc Give on self with (N) as Haste, (1) as nextRound;
+
+=== skill/Give Strength
+#? {n:2} | Clash Win | {} | {} | s.binds.Give.Strength, 2, s.binds.Give.nextRound, 1
+#? {n:2, result:"lose"} | Clash Lose | {} | {} | s.binds.Give.Strength, 2
+[Clash RESULT]
+proc Give on self with (N) as Strength, (1) as nextRound;
+
+=== skill/Give Protection
+#? {n:2} | Clash Win | {} | {} | s.binds.Give.Protection, 4, s.binds.Give.nextRound, 1
+#? {n:2, result:"lose"} | Clash Lose | {} | {} | s.binds.Give.Protection, 4
+[Clash RESULT]
+proc Give on self with (2*N) as Protection, (1) as nextRound;
+
+=== skill/Give Stagger Protection
+#? {n:2} | Clash Win | {} | {} | s.binds.Give.Stagger_Protection, 4, s.binds.Give.nextRound, 1
+#? {n:2, result:"lose"} | Clash Lose | {} | {} | s.binds.Give.Stagger_Protection, 4
+[Clash RESULT]
+proc Give on self with (2*N) as Stagger_Protection, (1) as nextRound;
+
+=== skill/Overcharge - Refraction Strike
+#? {} | On Dialog Answer refraction3 | {statuses:{Overcharge:2}} | {} | s.statuses.Overcharge, 1, s.system.attributes.reactions.value, 0, POWER(c.bag), "2,2,2"
+#? {} | On Dialog Answer refraction1 | {statuses:{Overcharge:1}} | {} | s.statuses.Overcharge, 0, s.system.attributes.reactions.value, 1, POWER(c.bag), "1,1,1"
+#? {} | On Dialog Answer refraction1 | {} | {} | s.system.attributes.reactions.value, 2, POWER(c.bag), "0,0,0"
+[On Clash Start]
+require (self.status.Overcharge) >= 1 and (self.reactions) >= 1 then create dialog "Refraction Strike: consume 1 Overcharge and forfeit how many Reactions?":
+  refraction1 as "1",
+  refraction2 as "Up to 2",
+  refraction3 as "Up to 3",
+  refraction4 as "Up to 4",
+  refraction5 as "Up to 5",
+  refraction6 as "Up to 6",
+  refractionNo as "Do not"
+  to self;
+
+[On Dialog Answer refraction1]
+let $given = (min(1, self.reactions));
+require (self.status.Overcharge) >= 1 and ($given) >= 1 then PU($given) and lose ($given) Reaction on self and lose 1 Overcharge on self;
+
+[On Dialog Answer refraction2]
+let $given = (min(2, self.reactions));
+require (self.status.Overcharge) >= 1 and ($given) >= 1 then PU($given) and lose ($given) Reaction on self and lose 1 Overcharge on self;
+
+[On Dialog Answer refraction3]
+let $given = (min(3, self.reactions));
+require (self.status.Overcharge) >= 1 and ($given) >= 1 then PU($given) and lose ($given) Reaction on self and lose 1 Overcharge on self;
+
+[On Dialog Answer refraction4]
+let $given = (min(4, self.reactions));
+require (self.status.Overcharge) >= 1 and ($given) >= 1 then PU($given) and lose ($given) Reaction on self and lose 1 Overcharge on self;
+
+[On Dialog Answer refraction5]
+let $given = (min(5, self.reactions));
+require (self.status.Overcharge) >= 1 and ($given) >= 1 then PU($given) and lose ($given) Reaction on self and lose 1 Overcharge on self;
+
+[On Dialog Answer refraction6]
+let $given = (min(6, self.reactions));
+require (self.status.Overcharge) >= 1 and ($given) >= 1 then PU($given) and lose ($given) Reaction on self and lose 1 Overcharge on self;
+
+=== skill/Give [Type] Protection
+#? {n:2} | On Dialog Answer tskillgivetypeprotectionSlash | {} | {} | s.binds.Give.Slash_Protection, 4, s.binds.Give.nextRound, 1
+@types [Clash RESULT] => proc Give on self with (2*N) as {T}_Protection, (1) as nextRound;
+
+=== skill/Bodyguard
+#? {n:2} | Clash Win | {} | {} | s.binds.Ward.Protection, 4, s.binds.Ward.Stagger_Protection, 2
+[Clash RESULT]
+proc Ward on self with (2*N) as Protection, (N) as Stagger_Protection;
+
+=== skill/Overcharge - Replicating Shell
+#? {n:2} | On Dialog Answer oskilloverchargereplicatingshellYes | {statuses:{Overcharge:3}} | {} | s.statuses.Overcharge, 1, s.binds.Area.Charge_Barrier, 5, s.binds.Area.pick, 2, s.binds.Area.range, 3
+#? {n:2} | On Dialog Answer oskilloverchargereplicatingshellYes | {statuses:{Overcharge:1}} | {} | s.statuses.Overcharge, 1, s.binds?.Area, undefined
+@offer [On Use] (self.status.Overcharge) >= N => "Consume N Overcharge?": spend N Overcharge to proc Area on self with (3) as range, (1) as friends, (N) as pick, (5) as Charge_Barrier, (1) as nextRound;
+
+=== skill/Branding Strike
+#? {} | Clash Win | {} | {} | t.binds.Brand.own, 1
+[Clash RESULT]
+proc Brand on target with (1) as own;
+
+=== skill/Target Shift
+#? {} | Clash Win | {} | {} | s.procs.join(), "Shift Mark"
+[Clash RESULT]
+proc "Shift Mark" on self;
+
+=== skill/Overcharge - Loaded Branding
+#? {} | On Dialog Answer oskilloverchargeloadedbrandingYes | {statuses:{Overcharge:2}} | {} | s.statuses.Overcharge, 0, t.binds.Brand.own, 0
+#? {} | On Dialog Answer oskilloverchargeloadedbrandingYes | {statuses:{Overcharge:1}} | {} | s.statuses.Overcharge, 1, t.binds?.Brand, undefined
+@offer [Clash RESULT] (self.status.Overcharge) >= 2 => "Consume 2 Overcharge to Mark the target?": spend 2 Overcharge to proc Brand on target with (0) as own;
+
+=== skill/Stance Swap
+#? {} | Clash Win Before Results | {core:{stances:1}, statuses:{"Slayer Stance":1}} | {} | s.statuses["Slasher Stance"], 1, s.statuses["Slayer Stance"], 0
+#? {} | Clash Win Before Results | {core:{stances:2}, statuses:{"Slasher Stance":1}} | {} | s.statuses["Slayer Stance"], 1, s.statuses["Slasher Stance"], 0
+#? {} | Clash Win Before Results | {core:{stances:0}} | {} | s.statuses["Slayer Stance"], undefined, s.statuses["Slasher Stance"], undefined
+#? {} | On Dialog Answer stanceSlayer | {core:{stances:3}, statuses:{"Slasher Stance":1}} | {} | s.statuses["Slayer Stance"], 1, s.statuses["Slasher Stance"], 0
+[Clash RESULT Before Results]
+require (self.core.stances) == 1 then lose all "Slayer Stance" on self and lose all "Striker Stance" on self and set "Slasher Stance" to 1 on self;
+require (self.core.stances) == 2 then lose all "Slasher Stance" on self and lose all "Striker Stance" on self and set "Slayer Stance" to 1 on self;
+require (self.core.stances) == 3 then create dialog "Stance Swap":
+  stanceSlasher as "Slasher Stance",
+  stanceSlayer as "Slayer Stance",
+  stanceNo as "Do not"
+  to self;
+
+[On Dialog Answer stanceSlasher]
+lose all "Slayer Stance" on self;
+lose all "Striker Stance" on self;
+set "Slasher Stance" to 1 on self;
+
+[On Dialog Answer stanceSlayer]
+lose all "Slasher Stance" on self;
+lose all "Striker Stance" on self;
+set "Slayer Stance" to 1 on self;
+
+=== augment/Absorb
+#? {} | On Dealing HP Damage | {hp:20} | {} | v(s,'hp'), 27 | {damage:{pool:"hp",beforeValue:7,afterValue:0,appliedAmount:7}}
+#? {} | On Dealing HP Damage | {hp:20} | {} | v(s,'hp'), 20 | {damage:{pool:"hp",beforeValue:7,afterValue:1,appliedAmount:6}}
+[On Dealing HP Damage]
+require (damage.beforeValue) > 0 and (damage.afterValue) <= 0 then heal (damage.beforeValue) hp damage on self;
+
+=== augment/Terrorize
+#? {} | On Dealing HP Damage | {} | {} | t.binds.Area.hurt_sp, 5, t.binds.Area.range, 1, t.binds.Area.foes, 1 | {damage:{pool:"hp",beforeValue:7,afterValue:0,appliedAmount:7}}
+#? {} | On Dealing HP Damage | {} | {} | t.binds?.Area, undefined | {damage:{pool:"hp",beforeValue:7,afterValue:1,appliedAmount:6}}
+[On Dealing HP Damage]
+require (damage.beforeValue) > 0 and (damage.afterValue) <= 0 then proc Area on target with (1) as range, (1) as foes, (5) as hurt_sp;
+
+=== augment/Momentum
+#? {n:2} | Clash Win with Attack | {core:{charge:5}} | {} | v(t,'hp'), 46
+#? {n:2} | Clash Win with Attack | {core:{charge:3}} | {} | v(t,'hp'), 50
+[Clash Win with Attack]
+require (self.core.charge) >= 4 then deal (N * (self.core.charge - 3)) hp damage to target;
+
+=== augment/Turbulence
+#? {} | On Taking ST Damage | {core:{turbulence:4}} | {} | after(c.damage), -4 | {damage:{amount:10,pool:"st"}}
+#? {} | On Taking ST Damage | {} | {} | after(c.damage), 0 | {damage:{amount:10,pool:"st"}}
+[On Taking ST Damage]
+require (self.core.turbulence) >= 1 then reduce damage by (self.core.turbulence) after resistances;
+
+=== augment/Cavalry Charge
+#? {} | On Clash Start with Attack | {core:{charge:3}} | {} | c.clash.bonuses.defender.disadvantage, 1
+#? {} | On Clash Start with Attack | {core:{charge:2}} | {} | c.clash.bonuses.defender.disadvantage, undefined
+[On Clash Start with Attack]
+require (self.core.charge) >= 3 then disadvantage on target;
+
+=== skill/Trading Wounds
+#? {n:2} | After Clash Win | {} | {} | t.binds["Trade Wounds"].amount, 2
+[After Clash RESULT]
+proc "Trade Wounds" on target with (N) as amount;
+
+=== augment/Lone Fighter
+#? {n:2} | On Clash Start | {core:{lone:1}} | {} | POWER(c.bag), "2,2,2"
+#? {n:2} | On Clash Start | {core:{lone:0}} | {} | POWER(c.bag), "0,0,0"
+[On Clash Start with CHOICE]
+require (self.core.lone) == 1 then PU(N);
+
+=== augment/Remembrance [Strength]
+#? {} | End of Round | {core:{fallen:1}} | {} | s.next.Strength, 2
+#? {mode:"negative"} | End of Round | {core:{fallen:2}} | {} | s.next.Feeble, 2
+#? {} | End of Round | {core:{fallen:0}} | {} | s.next.Strength, undefined
+[End of Round]
+positive:
+require (self.core.fallen) >= 1 then gain 2 Strength next round on self;
+negative:
+require (self.core.fallen) >= 1 then gain 2 Feeble next round on self;
+
+=== augment/Remembrance [Endurance]
+#? {} | End of Round | {core:{fallen:1}} | {} | s.next.Endurance, 2
+#? {mode:"negative"} | End of Round | {core:{fallen:2}} | {} | s.next.Disarm, 2
+#? {} | End of Round | {core:{fallen:0}} | {} | s.next.Endurance, undefined
+[End of Round]
+positive:
+require (self.core.fallen) >= 1 then gain 2 Endurance next round on self;
+negative:
+require (self.core.fallen) >= 1 then gain 2 Disarm next round on self;
+
+=== augment/Status Barrier
+#? {} | Start of Round | {statuses:{"Charge Barrier":3}} | {} | s.binds["Reduce Statuses"].amount, 6
+#? {} | Start of Round | {} | {} | s.binds?.["Reduce Statuses"], undefined
+[Start of Round]
+require (self.status."Charge Barrier") >= 1 then proc "Reduce Statuses" on self with (2 * self.status."Charge Barrier") as amount;
+
+=== skill/Evaporate
+#? {} | Clash Win | {} | {} | s.binds["Reduce Statuses"].smoke, 1
+[Clash RESULT]
+proc "Reduce Statuses" on self with (1) as smoke;
+
+=== skill/Critical Conversion
+#? {} | Before Clash Results | {core:{poise:10, poiseGain:0}, statuses:{Poise:11, Critical:2}} | {} | s.statuses.Poise, 1, s.statuses.Critical, 3
+#? {} | Before Clash Results, gano 3 Poise, After Clash Win | {core:{poise:10, poiseGain:3}, statuses:{Poise:7, Critical:2}} | {} | s.statuses.Poise, 1, s.statuses.Critical, 3
+#? {} | Before Clash Results | {core:{poise:9, poiseGain:0}, statuses:{Poise:9, Critical:2}} | {} | s.statuses.Poise, 9, s.statuses.Critical, 2
+#? {} | After Clash Lose | {statuses:{Poise:10, Critical:1}} | {} | s.statuses.Poise, 1, s.statuses.Critical, 2
+[Before Clash Results]
+set flag "converted" on item to 0;
+require (self.core.poise) >= 10 then set flag "converted" on item to (self.core.poiseGain) and set Poise to 1 on self and gain 1 Critical on self;
+
+[After Clash Win]
+require (item.flag.converted) >= 1 and (self.status.Poise) >= 2 then lose (min(item.flag.converted, self.status.Poise - 1)) Poise on self;
+
+[After Clash Lose]
+require (self.status.Poise) >= 10 then set Poise to 1 on self and gain 1 Critical on self;
+
+=== skill/Devastation Conversion
+#? {} | Clash Win Before Results | {core:{ruin:12, ruinGain:0}} | {statuses:{Ruin:12, Devastation:1}} | t.statuses.Ruin, 1, t.statuses.Devastation, 2
+#? {} | Clash Win Before Results, gana 4 Ruin, After Clash Win | {core:{ruin:10, ruinGain:4}} | {statuses:{Ruin:6, Devastation:1}} | t.statuses.Ruin, 1, t.statuses.Devastation, 2
+#? {} | Clash Win Before Results | {core:{ruin:9, ruinGain:0}} | {statuses:{Ruin:9, Devastation:1}} | t.statuses.Ruin, 9, t.statuses.Devastation, 1
+[Clash RESULT Before Results]
+set flag "converted" on item to 0;
+require (self.core.ruin) >= 10 then set flag "converted" on item to (self.core.ruinGain) and set Ruin to 1 on target and inflict 1 Devastation on target;
+
+[After Clash RESULT]
+require (item.flag.converted) >= 1 and (target.status.Ruin) >= 2 then lose (min(item.flag.converted, target.status.Ruin - 1)) Ruin on target;
+
+=== skill/Overcharge - Reenergize
+#? {} | On Use | {statuses:{Overcharge:2}} | {} | s.procs.join(), "Reenergize"
+#? {} | On Use | {} | {} | s.procs, undefined
+[On Use]
+require (self.status.Overcharge) >= 1 then proc Reenergize on self;
+
+=== skill/Charge - Repellent Barrier
+#? {n:3} | On Clash Start, pierde 5 Charge Barrier, Clash Win | {statuses:{"Charge Barrier":5}} | {} | t.binds.Force.squares, 3
+#? {n:3} | On Clash Start, Clash Win | {statuses:{"Charge Barrier":2}} | {} | t.binds.Force.squares, 2
+#? {n:3} | On Clash Start, Clash Win | {} | {} | t.binds?.Force, undefined
+[On Clash Start]
+set flag "barrier" on item to (self.status."Charge Barrier");
+
+[Clash RESULT]
+require (item.flag.barrier) >= 1 then proc Force on target with (min(N, item.flag.barrier)) as squares;
+
+=== skill/Circle Throw
+#? {n:3} | Clash Win | {statuses:{Haste:3}} | {} | t.binds["Circle Throw"].squares, 3
+#? {n:3} | Clash Win | {statuses:{Haste:2}} | {} | t.binds?.["Circle Throw"], undefined
+[Clash RESULT]
+require (self.status.Haste) >= N then proc "Circle Throw" on target with (N) as squares;
+
+=== skill/Devastating Force
+#? {n:2} | On DevastatingHit | {} | {statuses:{Devastation:3}} | t.binds.Force.squares, 2 | {proc:{name:"DevastatingHit", binds:{}}}
+#? {n:4} | On DevastatingHit | {} | {statuses:{Devastation:3}} | t.binds.Force.squares, 3 | {proc:{name:"DevastatingHit", binds:{}}}
+#? {n:4} | On DevastatingHit | {} | {} | t.binds?.Force, undefined | {proc:{name:"DevastatingHit", binds:{}}}
+[On DevastatingHit]
+require (self.uuid) != (target.uuid) and (target.status.Devastation) >= 1 then proc Force on target with (min(N, target.status.Devastation)) as squares;
+
+=== skill/Follow Through
+#? {n:2} | Clash Win | {core:{toward:4}, statuses:{Haste:4}} | {} | t.binds["Force Damage"].amount, 2
+#? {n:2} | Clash Win | {core:{toward:3}, statuses:{Haste:4}} | {} | t.binds?.["Force Damage"], undefined
+#? {n:2} | Clash Win | {core:{toward:4}, statuses:{Haste:3}} | {} | t.binds?.["Force Damage"], undefined
+[Clash RESULT]
+require (self.status.Haste) >= (2*N) and (self.core.toward) >= (2*N) then proc "Force Damage" on target with (N) as amount;
+
+=== skill/Tremor Slam
+#? {n:3} | On Tremor Burst | {} | {} | t.binds.Force.squares, 2 | {burst:{amount:5}}
+#? {n:3} | On Tremor Burst | {} | {} | t.binds.Force.squares, 3 | {burst:{amount:20}}
+#? {n:3} | On Tremor Burst | {} | {} | t.binds?.Force, undefined | {burst:{amount:1}}
+[On Tremor Burst]
+require (self.uuid) != (target.uuid) and (burst.amount) >= 2 then proc Force on target with (min(N, burst.amount //f 2)) as squares;
+
+=== skill/Overcharge - Charge Release
+#? {n:2} | On Dialog Answer releasePush | {statuses:{Overcharge:2}} | {} | s.statuses.Overcharge, 0, t.binds["Force Damage"].amount, 2, t.binds.Force.squares, 4, t.binds.Force.hurt, 0
+#? {n:2} | On Dialog Answer releaseHit | {statuses:{Overcharge:3}} | {} | s.statuses.Overcharge, 1, t.binds["Force Damage"].amount, 2, t.binds.Force, undefined
+#? {n:2} | On Dialog Answer releaseHit | {statuses:{Overcharge:1}} | {} | s.statuses.Overcharge, 1, t.binds?.["Force Damage"], undefined
+[Clash Win]
+require (self.status.Overcharge) >= 2 then create dialog "Charge Release: consume 2 Overcharge?":
+  releasePush as "Force dice (d8): N. Push twice that many SQRs",
+  releaseHit as "Force dice (d8): N. No push",
+  releaseNo as "Do not"
+  to self;
+
+[On Dialog Answer releasePush]
+spend 2 Overcharge to proc "Force Damage" on target with (N) as amount and proc Force on target with (2*N) as squares, (0) as hurt;
+
+[On Dialog Answer releaseHit]
+spend 2 Overcharge to proc "Force Damage" on target with (N) as amount;
+
+=== weapon/[M] Magnetic Drive
+#? {} | On Dialog Answer driveCharge | {statuses:{Charge:7}} | {} | s.statuses.Charge, 1, t.binds.Force.squares, 1
+#? {} | On Dialog Answer driveOver | {statuses:{Overcharge:1}} | {} | s.statuses.Overcharge, 0, t.binds.Force.squares, 2
+#? {} | On Dialog Answer driveCharge | {statuses:{Charge:5}} | {} | s.statuses.Charge, 5, t.binds?.Force, undefined
+[Clash Win]
+require (max(self.status.Charge //f 6, self.status.Overcharge)) >= 1 then create dialog "Magnetic Drive":
+  driveCharge as "Consume 6 Charge: push 1 SQR",
+  driveOver as "Consume 1 Overcharge: push 2 SQRs",
+  driveNo as "Do not"
+  to self;
+
+[On Dialog Answer driveCharge]
+spend 6 Charge to proc Force on target with (1) as squares;
+
+[On Dialog Answer driveOver]
+spend 1 Overcharge to proc Force on target with (2) as squares;
+
+=== weapon/[R] Loaded Magnet
+#? {n:2} | On Dialog Answer magnetCharge | {statuses:{Charge:7}} | {} | s.statuses.Charge, 1, t.binds.Pull.squares, 2
+#? {n:2} | On Dialog Answer magnetOver | {statuses:{Overcharge:2}} | {} | s.statuses.Overcharge, 0, t.binds.Pull.squares, 6
+#? {n:2} | On Dialog Answer magnetCharge | {statuses:{Charge:5}} | {} | s.statuses.Charge, 5, t.binds?.Pull, undefined
+[Clash Win with Attack]
+require (max(self.status.Charge //f (3*N), self.status.Overcharge //f N)) >= 1 then create dialog "Loaded Magnet":
+  magnetCharge as "Consume Charge (3 per SQR): pull up to N SQRs",
+  magnetOver as "Consume N Overcharge: pull up to three times as far",
+  magnetNo as "Do not"
+  to self;
+
+[On Dialog Answer magnetCharge]
+spend (3*N) Charge to proc Pull on target with (N) as squares;
+
+[On Dialog Answer magnetOver]
+spend N Overcharge to proc Pull on target with (3*N) as squares;

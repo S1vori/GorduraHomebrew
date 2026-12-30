@@ -1,0 +1,5 @@
+// Lo que le falta a un script de src/base/ee/effects.ee. "tipo/Nombre = texto".
+skill/Circle Throw = Necesita un mapa con casillas.
+skill/Follow Through = Necesita un mapa con casillas. Cuenta el último tramo recto recorrido en el turno.
+augment/Cavalry Charge = Necesita un mapa con casillas. Cuenta el último tramo recto recorrido en el turno.
+augment/Momentum = Necesita un mapa con casillas. Cuenta el último tramo recto recorrido en el turno.

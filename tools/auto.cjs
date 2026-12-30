@@ -667,6 +667,10 @@ const PROCS = {
   Fall: "tira el daño de caída.", Remix: "pregunta qué estado convertir en otro.", DriveIn: "activa las Lodge Tools que tiene clavadas.",
   Hazard: "coloca Hazards o terreno en el mapa.",
   Relodge: "pasa una Lodge Tool clavada a otro personaje.", Pool: "junta lo de todos los aliados en uno solo.",
+  Ward: "da lo que sigue al objetivo marcado que se está protegiendo.", Brand: "pregunta qué Mark poner y marca al objetivo.", "Shift Mark": "pasa una Mark puesta a otro personaje.",
+  "Force Damage": "tira esa cantidad de d8 de daño de Force.", "Circle Throw": "pregunta la dirección y empuja al objetivo en el mapa.",
+  "Trade Wounds": "suma el HP recuperado en el clash y, si llega al doble de amount, aplica ese Bleed.",
+  "Reduce Statuses": "pregunta qué estados bajar, como un Reduce Status.", Reenergize: "pregunta cuánto Overcharge consumir y da 8 Charge por cada uno.",
   SpreadTruth: "baja el Frenzy propio como un Reduce Status y se lo pasa a un enemigo.", "Electric Justice": "da Charge según el estado más alto del objetivo.",
 };
 /** Los datos que el JavaScript les pasa a los scripts como (self.claw.dato). */
@@ -691,13 +695,25 @@ const FACTS = {
   taunts: "1 si el rival tiene Taunted de este personaje, 2 si es de otro", took: "daño de ese estado recibido en este clash", tool: "1 si usa una herramienta en este clash",
   venom: "daño de más por cada 10 de Poison", staggered: "1 si está Staggered",
 };
+/** Lo mismo para los efectos del sistema base: (self.core.dato). */
+const CORE = {
+  charge: "casillas recorridas en línea recta justo antes del ataque cuerpo a cuerpo", toward: "de esas casillas, las que lo acercaron al objetivo",
+  lone: "1 si se cumple la condición de Lone Fighter", fallen: "aliados con 0 HP", stances: "1 si tiene Slasher Stance, 2 Slayer Stance, 3 las dos",
+  poise: "Poise propio más el que va a ganar en este clash", poiseGain: "Poise que va a ganar en este clash",
+  ruin: "Ruin del objetivo más el que va a aplicar en este clash", ruinGain: "Ruin que va a aplicar en este clash",
+  turbulence: "daño de ST que se eligió recibir en SP", halved: "la mitad de lo que puede bajar con Reduce Status",
+};
 /** Explica lo que un script usa del JavaScript del modulo. */
 function legend(script) {
-  const used = [...new Set([...script.matchAll(/\bproc "?(\w+(?: Justice)?)"?/g)].map((m) => m[1]))].filter((name) => PROCS[name]);
+  const used = [...new Set([...script.matchAll(/\bproc (?:"([^"]+)"|(\w+))/g)].map((m) => m[1] ?? m[2]))].filter((name) => PROCS[name]);
   const lines = used.map((name) => comment(`proc ${name} (código del módulo): ${PROCS[name]}`));
   for (const name of new Set([...script.matchAll(/\bclaw\.(\w+)/g)].map((m) => m[1]))) {
     if (!FACTS[name]) throw new Error(`Falta explicar claw.${name}`);
     lines.push(comment(`claw.${name} (lo calcula scripts/overclaw.js): ${FACTS[name]}.`));
+  }
+  for (const name of new Set([...script.matchAll(/\bcore\.(\w+)/g)].map((m) => m[1]))) {
+    if (!CORE[name]) throw new Error(`Falta explicar core.${name}`);
+    lines.push(comment(`core.${name} (lo calcula scripts/base.js): ${CORE[name]}.`));
   }
   if (/\bmystery\.speed/.test(script)) lines.push("# mystery.speed (lo calcula scripts/maxo.js): Speed + Haste - Bind.");
   if (/\bmystery\.half/.test(script)) lines.push("# mystery.halfHp, halfSt y halfSp (los calcula scripts/maxo.js): la mitad del máximo, redondeada para abajo.");
@@ -716,4 +732,18 @@ function cellFor(homebrew, effect) {
 }
 const isAutomated = (homebrew, effect) => !!scriptFor(homebrew, effect) || !!noteOf(homebrew, `${effect.appliesTo}/${effect.name}`);
 
-module.exports = { autoScript, cellFor, handCases, isAutomated, legend, loadManual, loadNotes, noteFor, sharedCases, loadHandwritten, plain, scriptFor };
+/** scripts/base-scripts.js: lo que scripts/base.js les suma en memoria a los efectos del sistema. */
+function baseScripts() {
+  const dir = path.resolve(__dirname, "..", "src", "base");
+  const effects = {};
+  for (const effect of JSON.parse(fs.readFileSync(path.join(dir, "effects.json"), "utf8"))) {
+    const key = `${effect.appliesTo}/${effect.name}`;
+    const script = loadHandwritten("base").get(key) ?? "";
+    effects[key] = { note: [noteFor("base", key, !!script), legend(script)].filter(Boolean).join("\n"), script };
+  }
+  const halved = fs.readFileSync(path.join(dir, "ee", "status", "mark-fanaticism.ee"), "utf8").trim();
+  const statuses = { "Mark [Fanaticism]": `# Reduce Status baja la mitad.\n${legend(halved)}\n${halved}` };
+  return `// Lo genera el build a partir de src/base.\nexport const BASE_EFFECTS = ${JSON.stringify(effects, null, 1)};\nexport const BASE_STATUSES = ${JSON.stringify(statuses, null, 1)};\n`;
+}
+
+module.exports = { autoScript, baseScripts, cellFor, handCases, isAutomated, legend, loadManual, loadNotes, noteFor, sharedCases, loadHandwritten, plain, scriptFor };

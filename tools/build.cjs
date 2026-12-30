@@ -11,7 +11,7 @@ const crypto = require("crypto");
 const { pathToFileURL } = require("url");
 
 const [appDir, systemDir, output, installed] = process.argv.slice(2);
-const { cellFor, isAutomated, loadHandwritten, loadManual, loadNotes, legend, noteFor } = require("./auto.cjs");
+const { baseScripts, cellFor, isAutomated, loadHandwritten, loadManual, loadNotes, legend, noteFor } = require("./auto.cjs");
 const { buildActors } = require("./actors.cjs");
 const { loadImages, capture, kindOf } = require("./images.cjs");
 /** El sistema 0.2.0 usa "foundry" al cargarse; aca solo hacen falta sus funciones de texto. */
@@ -359,7 +359,7 @@ async function writeSrdIndex() {
 function writeAutomatedDoc() {
   const kinds = [["weapon", "Armas"], ["outfit", "Outfits"], ["augment", "Augments"], ["skill", "Skills"]];
   const out = ["# Efectos automatizados", "", "Lo genera el build. Al final de cada homebrew están los que se resuelven a mano; el README explica por qué."];
-  for (const { id, title } of HOMEBREWS) {
+  for (const { id, title } of [{ id: "base", title: "Efectos del sistema que completa el módulo" }, ...HOMEBREWS]) {
     const all = readJson(path.join(SRC, id, "effects.json"));
     const auto = all.filter((e) => isAutomated(id, e));
     out.push("", `## ${title}: ${auto.length} de ${all.length}`, "");
@@ -367,6 +367,7 @@ function writeAutomatedDoc() {
       const names = auto.filter((e) => e.appliesTo === kind).map((e) => e.name);
       if (names.length) out.push(`- **${label} (${names.length}):** ${names.join(", ")}.`);
     }
+    if (id === "base") continue; // el resto de los del sistema no son de este modulo
     out.push("", `### ${title}: siguen a mano`, "");
     for (const [kind, label] of kinds) {
       const names = all.filter((e) => e.appliesTo === kind && !auto.includes(e)).map((e) => e.name);
@@ -428,6 +429,7 @@ async function main() {
 
   writeAutomatedDoc();
   writeFormTexts();
+  fs.writeFileSync(path.join(ROOT, "scripts", "base-scripts.js"), baseScripts());
   fs.rmSync(DIST, { recursive: true, force: true });
   fs.mkdirSync(path.join(DIST, "packs"), { recursive: true });
   fs.copyFileSync(path.join(ROOT, "module.json"), path.join(DIST, "module.json"));

@@ -14,13 +14,17 @@ import { getRankFromLevel } from "../../../systems/projectmoonttrpg/module/actor
 import { emitProc, emitToolUsed } from "../../../systems/projectmoonttrpg/module/easy-effects/registry.js";
 import { tokenDistanceSquares } from "../../../systems/projectmoonttrpg/module/canvas/spatial.js";
 import { declareActorAction } from "../../../systems/projectmoonttrpg/module/action-economy/declare.js";
-import { reduceStatusStandardBudget } from "../../../systems/projectmoonttrpg/module/action-economy/formulas.js";
+import { reduceStatusPauseBudget, reduceStatusStandardBudget } from "../../../systems/projectmoonttrpg/module/action-economy/formulas.js";
 import { createMaxo } from "./maxo.js";
 import { payRegen } from "./regen.js";
 import { createBoi, createVengeance, effectN } from "./boi.js";
 import { createOverclaw } from "./overclaw.js";
+import { createBase } from "./base.js";
+import { resolveResistance } from "../../../systems/projectmoonttrpg/module/damage-application.js";
+import { describeReduceStatusOptions } from "../../../systems/projectmoonttrpg/module/action-economy/reduce-status-data.js";
+import { isFreeMovementAction } from "../../../systems/projectmoonttrpg/module/movement/movement-cost.js";
 import { CompendiumManager } from "../../../systems/projectmoonttrpg/module/homebrew/compendium/compendium-manager.js";
-import { applySyncedRegion, buildEasyEffectsFromEffects, splitManagedRegion, wrapSyncedRegion } from "../../../systems/projectmoonttrpg/module/easy-effects/sync-from-effects.js";
+import { applySyncedRegion, buildEasyEffectsFromEffects, splitManagedRegion, stampEffectEasyEffects, wrapSyncedRegion } from "../../../systems/projectmoonttrpg/module/easy-effects/sync-from-effects.js";
 import { createCatalog, createImporter } from "./importer.js";
 import { SheetError } from "./sheet-reader.js";
 import { createHazards } from "./hazards.js";
@@ -124,9 +128,9 @@ function hasActed(actor) {
 
 /**
  * Empuja (o atrae) un token en linea recta desde otro personaje. Se frena contra otro token o una pared; cada casilla
- * que falte recorrer es 1d8 de dano Force. Devuelve las casillas recorridas, las que faltaron y el dano tirado.
+ * que falte recorrer es 1d8 de dano Force. way { x, y } fija la direccion en lugar de alejarlo. Devuelve las casillas recorridas, las que faltaron y el dano tirado.
  */
-async function push({ mover, from, squares, pull = false, damage = true, stay = false }) {
+async function push({ mover, from, squares, pull = false, damage = true, stay = false, way: fixed = null }) {
   const [token, source] = [tokenOf(mover), tokenOf(from)];
   let moved = 0;
   let unspent = squares;
@@ -139,7 +143,7 @@ async function push({ mover, from, squares, pull = false, damage = true, stay = 
   if (!stay) {
     const cell = (t) => ({ x: Math.round(t.x / grid.sizeX), y: Math.round(t.y / grid.sizeY), w: Math.max(1, t.width), h: Math.max(1, t.height) });
     const [start, other] = [cell(token), cell(source)];
-    const way = { x: start.x + start.w / 2 - other.x - other.w / 2, y: start.y + start.h / 2 - other.y - other.h / 2 };
+    const way = fixed ?? { x: start.x + start.w / 2 - other.x - other.w / 2, y: start.y + start.h / 2 - other.y - other.h / 2 };
     const longest = Math.max(Math.abs(way.x), Math.abs(way.y)) || 1;
     const touches = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
     const others = token.parent.tokens.filter((t) => t !== token && t.actor && !t.hidden && (Number(t.elevation) || 0) === (Number(token.elevation) || 0)).map(cell);
@@ -213,11 +217,11 @@ const tools = {
 
 const fail = (what) => (error) => console.error(`${MODULE_ID} | ${what}`, error);
 /** Los avisos del sistema no esperan respuesta: cada homebrew atiende los suyos de a uno y en orden. */
-function listen(homebrew, handlers) {
+function listen(homebrew, handlers, active = () => isOn(homebrew)) {
   let queue = Promise.resolve();
   for (const [name, handler] of Object.entries(handlers)) {
     Hooks.on(`pmttrpg.${name}`, (payload) => {
-      if (!isOn(homebrew)) return;
+      if (!active()) return;
       // El dado se tira apenas vuelve este aviso: lo que lo cambia no puede esperar la cola.
       if (name === "clashStarted" || name === "actorAction" || payload.procName === "Discard") { Promise.resolve(handler(payload)).catch(fail(homebrew)); return; }
       queue = queue.then(() => handler(payload)).catch(fail(homebrew));
@@ -226,6 +230,175 @@ function listen(homebrew, handlers) {
 }
 
 Hooks.on("pmttrpg.procTriggered", (payload) => { if (payload.procName === "Give") give(payload).catch(fail("Give")); });
+
+// ── Efectos del sistema base que vienen sin script ───────────────────────────
+
+const BASE = "base";
+const baseOn = () => game.settings.get(MODULE_ID, "baseEffects") !== false;
+/** Puntos en casillas: con el centro, para comparar tokens de distinto tamano. */
+const inSquares = (point, token, grid) => ({ x: point.x / grid.sizeX + token.width / 2, y: point.y / grid.sizeY + token.height / 2 });
+const base = createBase(MODULE_ID, {
+  ...tools, enabled: baseOn, stamp: stampEffectEasyEffects,
+  resist: (actor, pool, type) => resolveResistance(actor, pool, type) ?? { key: "normal", multiplier: 1 },
+  /** Los estados que se pueden bajar. El limite de cada accion lo pone quien la hace. */
+  reducible(target) {
+    const { standard, pause } = describeReduceStatusOptions(target, { budgetActor: { system: { abilities: { jus: { value: 99 } }, attributes: { rank: { value: 0 } } } } });
+    return { standard: standard.map((s) => s.name), pause: pause.map((s) => s.name) };
+  },
+  targeted: () => [...(game.user.targets ?? [])].map((t) => t.actor).filter(Boolean),
+  pauseBudget: (actor) => reduceStatusPauseBudget(actor.system.abilities?.jus?.value),
+  trail(actor) {
+    const token = tokenOf(actor);
+    const grid = token?.parent?.grid;
+    if (!grid?.isSquare) return [];
+    return (token.movementHistory ?? []).map((w) => ({ ...inSquares(w, token, grid), intermediate: w.intermediate === true, forced: w.forced === true || w.teleport === true || isFreeMovementAction(w.action) }));
+  },
+  cell(actor) {
+    const token = tokenOf(actor);
+    return token?.parent?.grid?.isSquare ? inSquares(token, token, token.parent.grid) : null;
+  },
+  async whisper(actor, text) {
+    const users = game.users.filter((user) => user.isGM || actor.testUserPermission(user, "OWNER")).map((user) => user.id);
+    await ChatMessage.create({ content: `<p>${foundry.utils.escapeHTML(text)}</p>`, whisper: users });
+  },
+});
+tools.baseOn = baseOn;
+tools.marked = (actor, other) => baseOn() && base.marked(actor, other);
+listen(BASE, base.hooks, baseOn);
+Hooks.once("init", () => game.settings.register(MODULE_ID, "baseEffects", {
+  name: "Automatizar efectos del sistema base", scope: "world", config: true, type: Boolean, default: true, requiresReload: true,
+  hint: "Suma el script que les falta a 56 efectos del sistema (Give, Target for, Stance, Regeneration Storage y otros). No modifica las fichas.",
+}));
+// Force, Pull y Area las usan tambien estos efectos: si no hay un homebrew activo que las atienda, van por aca.
+listen(BASE, {
+  procTriggered(payload) {
+    const { procName, focus, proccer, target, proc } = payload;
+    if (isOn("overclaw")) return null;
+    if (procName === "Area") return overclaw.area(payload);
+    if (isOn("boi") || (procName !== "Force" && procName !== "Pull")) return null;
+    const from = proccer && proccer.uuid !== focus.uuid ? proccer : target;
+    return from ? push({ mover: focus, from, squares: Math.max(0, Number(proc.binds.squares) || 0), pull: procName === "Pull", damage: Number(proc.binds.hurt ?? 1) !== 0 }) : null;
+  },
+}, baseOn);
+
+Hooks.once("i18nInit", () => {
+  const { prototype: item } = CONFIG.Item.documentClass;
+  const { prepareData } = item;
+  // Se arma cada vez a partir de lo guardado, que nunca cambia.
+  item.prepareData = function (...args) {
+    prepareData.apply(this, args);
+    try {
+      const text = base.supplement(this);
+      if (text !== null) this.system.easyEffects = text;
+    } catch (error) { fail("Efectos del sistema")(error); }
+  };
+  const { prototype: actor } = CONFIG.Actor.documentClass;
+  // Los scripts lo leen como (self.core.dato).
+  Object.defineProperty(actor, "core", { configurable: true, get() { return base.facts(this); } });
+  const { addStatusStacks, promotePendingStatuses } = actor;
+  const given = (target, name, origin) => base.given(target, name, origin).catch(fail("Target for Aid"));
+  actor.addStatusStacks = async function (statusName, amount, source, options = {}) {
+    const name = base.panicName(this, statusName);
+    const result = await addStatusStacks.call(this, name, amount, name === statusName ? source : null, options);
+    if (Number(amount) > 0) given(this, name, options?.originUuid ?? options?.origin?.uuid ?? options?.origin ?? source?.system?.origin);
+    return result;
+  };
+  actor.promotePendingStatuses = async function (options = {}) {
+    const waiting = [...this.items].filter((i) => i.type === "status" && i.system?.pending && !i.system.shelved && (i.system.arrival || "round") === (options.arrival ?? "round"))
+      .map((i) => [i.name, i.system.origin]);
+    const result = await promotePendingStatuses.call(this, options);
+    for (const [name, origin] of waiting) given(this, name, origin);
+    return result;
+  };
+});
+/** Lo que guarda la ficha va sin el texto que se suma en memoria. */
+Hooks.on("preCreateItem", (item) => {
+  const text = item._source?.system?.easyEffects;
+  if (typeof text === "string" && base.strip(text) !== text.replace(/\s+$/, "")) item.updateSource({ "system.easyEffects": base.strip(text) });
+});
+Hooks.on("preUpdateItem", (item, changed) => {
+  const text = foundry.utils.getProperty(changed, "system.easyEffects");
+  if (typeof text !== "string") return;
+  const clean = base.strip(text);
+  if (clean === text.replace(/\r\n?/g, "\n").replace(/\s+$/, "")) return;
+  if (clean === base.strip(item._source.system?.easyEffects)) { delete changed["system.easyEffects"]; delete changed.system?.easyEffects; }
+  else if (changed.system) changed.system.easyEffects = clean;
+  else changed["system.easyEffects"] = clean;
+});
+
+Hooks.on("updateActor", (actor, changed) => {
+  if (foundry.utils.hasProperty(changed, "system.attributes.hp.value") && baseOn()) base.healthChanged(actor)?.catch(fail("Trading Wounds"));
+});
+let baseQueue = Promise.resolve();
+function baseAsGM(step) {
+  if (game.user === game.users.activeGM && baseOn()) baseQueue = baseQueue.then(step).catch(fail("Efectos del sistema"));
+}
+Hooks.on("createItem", (item) => {
+  if (item.type !== "status" || !item.actor || !/^Panic\b/.test(item.name)) return;
+  // Shin y otros efectos tambien reaccionan al Panic: que terminen primero.
+  baseAsGM(async () => {
+    await new Promise((resolve) => { setTimeout(resolve, 300); });
+    await base.gm.statusCreated(item.actor, item.name, combatOf(item.actor));
+  });
+});
+Hooks.on("deleteCombat", (combat) => baseAsGM(() => base.gm.finish(combat)));
+Hooks.once("ready", () => {
+  const macros = game.projectmoonttrpg?.statusMacros;
+  if (!macros?.emitEndOfRound) return;
+  const { emitEndOfRound } = macros;
+  // Antes de que lleguen los estados de la ronda siguiente.
+  macros.emitEndOfRound = async function (payload) {
+    try { await base.endOfRound(payload); } catch (error) { fail("Target for Encirclement")(error); }
+    return emitEndOfRound.call(this, payload);
+  };
+});
+// Target for Fanaticism: la ventana de Reduce Status no ofrece los estados que no puede bajar.
+Hooks.on("renderReduceStatusDialog", (app) => {
+  const actor = app.watchedDocuments?.filter(Boolean).at(-1);
+  if (!base.fanatic(actor) || Object.hasOwn(app, "_prepareView")) return;
+  const prepare = app._prepareView;
+  app._prepareView = function (selection) { return base.restrict(prepare.call(this, selection)); };
+  app.render();
+});
+
+// Marcas, posturas, Tending y lo guardado con Regeneration Storage, en el menu de acciones.
+const BASE_ACTION = `${MODULE_ID}.base`;
+Hooks.once("ready", () => {
+  const { registerActionProvider, registerCustomActionExecutor } = game.projectmoonttrpg?.actions ?? {};
+  if (!registerActionProvider || !registerCustomActionExecutor) return;
+  const find = (actor, { executor: { data } }, consume) => base.actionsOf(actor, { consume: consume !== false }).find((one) => one.id === data.action);
+  registerCustomActionExecutor(BASE_ACTION, {
+    availability(descriptor, { actor, consume }) { const one = find(actor, descriptor, consume); return { available: !!one && !one.why, reason: one?.why }; },
+    async execute(descriptor, { actor, consume }) {
+      const done = await find(actor, descriptor, consume)?.run();
+      return done ? { ok: true } : { ok: false, reason: "cancelled" };
+    },
+  });
+  registerActionProvider({
+    id: BASE_ACTION,
+    getActions: ({ actor }) => base.actionsOf(actor).map(({ id, family, label, item, action = 0, reaction = 0, ownTurn, detail }) => ({
+      id: `${id}${reaction ? "-reaction" : ""}`, sourceUuid: (item ?? actor).uuid, source: item ?? actor, label: family ?? label, img: item?.img ?? actor.img, category: "equipment", order: 92, detail,
+      economy: { type: "action", cost: action }, timing: ownTurn ? "ownTurn" : "anytime",
+      ...(family ? { family: { key: `${BASE_ACTION}.${family.replace(/\W/g, "")}`, label: family, img: item.img }, variant: { key: `${id}${reaction ? "-reaction" : ""}`, label, img: item.img } } : {}),
+      executor: { type: BASE_ACTION, data: { action: id } },
+    })),
+  });
+});
+
+// El menu solo sabe de costos en acciones: a las que cuestan una Reaction las muestra como "Free".
+const BASE_REACTIONS = /-reaction$|\.(?:Stance|RegenerationStorage)$/;
+Hooks.on("renderDialogV2", (app, element) => {
+  for (const input of element.querySelectorAll('input[name="actionId"], input[name="customVariant"]')) {
+    if (!input.value.includes(BASE_ACTION) || !BASE_REACTIONS.test(input.value)) continue;
+    const label = input.closest("label")?.querySelector(".action-menu-option__cost");
+    if (label) label.textContent = "1 Reaction";
+  }
+});
+Hooks.on("preCreateChatMessage", (message) => {
+  const { free, customActionLabel = "" } = message.flags?.[SYSTEM_ID]?.actionFeedback ?? {};
+  if (!free || !/^(?:Stance · S|Regeneration Storage · |Tending: Reduce Status)/.test(customActionLabel)) return;
+  message.updateSource({ content: message.content.replace(/(action-feedback__economy">)[^<]*/, (_, start) => `${start}1 Reaction`) });
+});
 
 // ── Hazards ──────────────────────────────────────────────────────────────────
 
@@ -343,6 +516,17 @@ Hooks.once("i18nInit", () => {
     try { await boi.damageTaken(this, applied, options ?? {}); } catch (error) { fail("Engraved Hatred")(error); }
     if (isOn("overclaw")) try { await overclaw.damageTaken(this, applied, options ?? {}, requested); } catch (error) { fail("overCLAW")(error); }
     return applied;
+  };
+  // Regeneration Storage y Turbulence preguntan antes que todo lo demas.
+  const complete = prototype.applyDamage;
+  prototype.applyDamage = async function (amount, options = {}) {
+    const apply = () => complete.call(this, amount, options);
+    if (!baseOn()) return apply();
+    if (options?.op === "heal") {
+      try { if (await base.store(this, Number(amount) || 0, options)) return null; } catch (error) { fail("Regeneration Storage")(error); }
+      return apply();
+    }
+    return base.turbulent(this, options ?? {}) ? base.turn(this, Number(amount) || 0, options, apply) : apply();
   };
 });
 

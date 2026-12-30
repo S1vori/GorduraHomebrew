@@ -8,6 +8,7 @@
  * Este archivo no importa nada del sistema: main.js le pasa lo que necesita y test.cjs lo prueba igual.
  */
 import { effectN } from "./boi.js";
+import { CHARGE_AMMO } from "./base.js";
 
 /** Augments, outfit y skills de NPC cuentan siempre que esten en uso; un arma, solo si esta equipada. */
 const active = (item) => (item.type === "augment" ? item.system?.active === true : item.system?.equipped === true);
@@ -20,7 +21,7 @@ const WATCHED = ["Shock", "Bleed", "Terror", "Poison", "Burn", "Frostbite", "Fre
 /** Armas que pagan con otro recurso: [estado, cuanto vale cada Ammo]. */
 const CURRENCIES = {
   "[R] Energy Cells": ["Charge", 2], "[R] Smoke Cartridges [Variant]": ["Smoke", 2],
-  "[R] Focus Fire [Variant]": ["Poise", 2], "[R] Coagulated Bullets [Variant]": ["Bloodfeast", 3],
+  [CHARGE_AMMO]: ["Charge", 2], "[R] Focus Fire [Variant]": ["Poise", 2], "[R] Coagulated Bullets [Variant]": ["Bloodfeast", 3],
 };
 /** Armas a distancia oficiales que no disparan balas. */
 const NO_BULLETS = ["Smoke Cartridges", "Focus Fire", "Coagulated Bullets", "Adrenaline Ejector", "Stim Shot"].map((name) => `[R] ${name}`);
@@ -238,12 +239,14 @@ export function createOverclaw(moduleId, sys) {
   const tauntOn = (actor) => [...(actor?.items ?? [])].find((i) => i.type === "status" && i.name === "Taunted" && Number(i.system?.stacks) > 0 && !i.system?.pending);
   /** 1 si el otro tiene una Mark puesta por este personaje (o por nadie en particular). */
   function marks(actor, other) {
-    return other && [...other.items].some((i) => i.type === "status" && /^Mark(ed)?\b/.test(i.name) && Number(i.system?.stacks ?? 1) > 0
+    return other && sys.marked?.(actor, other) || other && [...other.items].some((i) => i.type === "status" && /^Mark(ed)?\b/.test(i.name) && Number(i.system?.stacks ?? 1) > 0
       && !i.system?.pending && (!i.system?.origin || i.system.origin === actor.uuid)) ? 1 : 0;
   }
 
   // ── Ammo ───────────────────────────────────────────────────────────────────
 
+  /** Charge Ammo es del sistema: cuenta si esta prendida la opcion que automatiza sus efectos. */
+  const currencies = () => Object.entries(CURRENCIES).filter(([name]) => name !== CHARGE_AMMO || sys.baseOn?.());
   /**
    * Cuanto Ammo gasta un lado en este clash. La primera bala la paga la municion elegida en el dialogo; sin municion, el
    * estado Ammo (o el recurso que use el arma) paga en su lugar y el disparo deja de ser en seco.
@@ -261,7 +264,7 @@ export function createOverclaw(moduleId, sys) {
     if (weapon.system?.weaponType === "ranged" && !ranged && !loaded) return { actor, status: "Ammo", amount: 0, spent: 0, dry: true, extra: {}, recycled: 0, resupply: 0 };
     const spends = ranged || n("[M] Ballistic (Variant)") || s("[M] Spend Ammo", "negative");
     if (!spends && !n("[M] Recoil") && !n("[M] Kickback") && !n("[M] Recoil", "negative") && !n("[M] Kickback", "negative")) return null;
-    const [status, rate] = Object.entries(CURRENCIES).find(([name]) => n(name))?.[1] ?? ["Ammo", 1];
+    const [status, rate] = currencies().find(([name]) => n(name))?.[1] ?? ["Ammo", 1];
     let left = Math.floor((status === "Bloodfeast" ? blood(actor) : actor.getStatusStacks(status)) / rate);
     let pay = 0;
     const take = (wanted) => { const got = Math.min(wanted, left); left -= got; pay += got; return got; };
@@ -293,7 +296,7 @@ export function createOverclaw(moduleId, sys) {
     return { actor, status, amount: pay * rate, spent, dry, extra, recycled: s("[Ammo] Efficient Recycling") ? spent : 0, resupply: s("Resupply") ? spent : 0 };
   }
 
-  const usesAmmo = (weapon) => ![...NO_BULLETS, ...Object.keys(CURRENCIES)].some((name) => effectN(weapon, name));
+  const usesAmmo = (weapon) => ![...NO_BULLETS, ...currencies().map(([name]) => name)].some((name) => effectN(weapon, name));
   /** El cargador mas grande del arma: { size, cost, single }, o null si no tiene. */
   function magazine(weapon) {
     const all = Object.entries(MAGAZINES).map(([name, { size, perN, cost, single = false }]) => {
@@ -1086,7 +1089,7 @@ export function createOverclaw(moduleId, sys) {
       clashResolved, procTriggered, statusGained, statusLost, startOfTurn,
       tokenMoved: ({ actor, moved }) => (actor && moved?.squares > 0 ? tally(actor, "moved", Math.round(moved.squares), sys.round(actor)) : null),
     },
-    attackRolled,
+    attackRolled, area,
     gm: { newRound, statusCreated, statusRemoved },
   };
 }
