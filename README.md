@@ -1,7 +1,7 @@
 # Gordura Unida Homebrew
 
 Módulo de Foundry VTT con compendios de homebrew para [Project Moon TTRPG](https://github.com/Leetram519/Project-Moon-TTRPG).
-Requiere Foundry 14 y el sistema 0.1.5 o posterior. No oficial y sin fines comerciales.
+Requiere Foundry 14 y el sistema 0.1.5 o posterior; probado con el 0.2.0. No oficial y sin fines comerciales.
 
 ## Instalar
 
@@ -25,6 +25,9 @@ Los efectos oficiales que el sistema ya trae no se duplican. El detalle está en
 
 La lista de efectos automatizados y de los que siguen a mano está en
 [docs/efectos-automatizados.md](docs/efectos-automatizados.md).
+
+El módulo también completa 56 efectos del **sistema base** que vienen sin script; ver
+[Efectos del sistema base](#efectos-del-sistema-base).
 
 Cada homebrew se activa solo la primera vez que se abre un mundo con el módulo. Después se prende, se apaga
 y se le cambia la prioridad en *Configuración > Project Moon TTRPG > Homebrew Menu*.
@@ -94,6 +97,35 @@ revisa con el parser del sistema y `tools/test.cjs` los ejecuta con su intérpre
 
 La referencia del lenguaje es la [documentación de EasyEffects](https://leetram519.github.io/Project-Moon-TTRPG/). Va por
 delante del sistema 0.1.5, que todavía **no** acepta `{ }`, `for each`, `count of`, `within`, `adjacent to` ni `except`.
+
+**Efectos del sistema:** van en `src/base/ee`, con el mismo formato. No forman un compendio: el build genera
+`scripts/base-scripts.js` y `scripts/base.js` los suma en memoria. Sus datos se leen como `(self.core.dato)` y se explican en la
+tabla `CORE` de `tools/auto.cjs`.
+
+### Efectos del sistema base
+
+Funcionan con los efectos del sistema, también en fichas que ya existen: no hay que volver a agregarlos. El script aparece en la
+celda de EasyEffects del objeto, pero no se guarda en la ficha. Se apaga en *Configuración > PMTTRPG Private Homebrew > Automatizar
+efectos del sistema base*. Si una versión nueva del sistema automatiza alguno, el módulo deja de sumar el suyo.
+
+- **Los que dicen Clash Win o Lose** necesitan que se elija uno en el objeto. Mientras falte, la celda lo avisa.
+- **Target for...:** en el menú de acciones, *Mark Target* (1 Action). Si hay un solo personaje señalado con Foundry, marca a ese. Cada
+  augment tiene un objetivo: marcar a otro mueve la marca, que dura hasta el final del combate. El beneficio es solo de quien marcó.
+- **Slasher y Slayer Stance:** en el menú de acciones, *Stance* (1 Reaction). Se quita la anterior.
+- **Regeneration Storage:** pregunta antes de cada curación en combate. Lo guardado se usa desde el menú de acciones (1 Reaction), uno
+  mismo o un aliado adyacente. Al terminar el combate ofrece gastar lo que quede.
+- **Turbulence:** pregunta antes de cada daño de ST cuánto pasar a SP. No se puede en Panic.
+- **Cavalry Charge, Momentum y Follow Through:** cuentan el último tramo en línea recta del turno. Un mismo tramo no sirve para dos
+  ataques.
+- **Lone Fighter:** cuenta los ataques de los aliados contra el objetivo en esta ronda y la anterior; otras acciones, no.
+- **Circle Throw:** la dirección se elige con flechas, en un diálogo.
+- **Critical y Devastation Conversion:** se aplican antes de la tirada de crítico y cuentan lo que va a sumar ese mismo clash, leyendo el
+  texto de los efectos. Un efecto escrito de otra forma no se cuenta.
+- **Target for Aid:** el sistema no dice cuántas Reactions costó proteger; cada protección cura 5 HP.
+- **Target for Fanaticism:** limita la acción Reduce Status del marcado, no la de quien lo ayuda.
+- **[R] Charge Ammo:** sin 2 Charge avisa y dispara con desventaja.
+- **Script propio:** si alguien ya había escrito uno para estos efectos, se aplicaría dos veces. Hay que borrarlo o apagar la opción.
+- **Sistema 0.1.5:** Trading Wounds y las dos Conversion necesitan un aviso que quizá esa versión no tenga; con el 0.2.0 funcionan.
 
 ### Estados con límites conocidos
 
