@@ -292,8 +292,8 @@ const EFFECT_CASES = [
   hand("boi", "augment", "Vengeance Tattoo", { n: 2 }, ["On Clash Start"], {}, { statuses: { "Vengeance's Mark": 1 } }, (s, t, c) => [POWER(c.bag), "0,0,0"], { clashStance: "block" }),
   hand("boi", "augment", "One Family", { n: 3 }, ["On Clash Start"], {}, { statuses: { "Vengeance's Mark": 1 } }, (s, t, c) => [POWER(c.bag), "0,3,3"], { clashStance: "evade" }),
   hand("boi", "augment", "One Family", { n: 3 }, ["On Clash Start"], {}, {}, (s, t, c) => [POWER(c.bag), "0,0,0"], { clashStance: "evade" }),
-  hand("boi", "augment", "Old Bones", {}, ["On Critical"], {}, { statuses: { "Vengeance's Mark": 1 } }, (s, t) => [v(t, "hp"), 36], { die: 7, proc: { name: "Critical", binds: { IgnoreDamage: 0 } } }),
-  hand("boi", "augment", "Old Bones", {}, ["On Critical"], { statuses: { "Slasher Stance": 1 } }, { statuses: { "Mark [Analysis]": 1 } }, (s, t) => [v(t, "hp"), 42], { die: 4, proc: { name: "Critical", binds: { IgnoreDamage: 0 } } }),
+  hand("boi", "augment", "Old Bones", {}, ["On Critical"], {}, { statuses: { "Vengeance's Mark": 1 } }, (s, t) => [v(t, "hp"), 36], { die: 7, rolled: true, proc: { name: "Critical", binds: { IgnoreDamage: 0 } } }),
+  hand("boi", "augment", "Old Bones", {}, ["On Critical"], { statuses: { "Slasher Stance": 1 } }, { statuses: { "Mark [Analysis]": 1 } }, (s, t) => [v(t, "hp"), 42], { die: 4, rolled: true, proc: { name: "Critical", binds: { IgnoreDamage: 0 } } }),
   hand("boi", "augment", "Old Bones", {}, ["On Critical"], {}, {}, (s, t) => [v(t, "hp"), 50], { die: 7, proc: { name: "Critical", binds: { IgnoreDamage: 0 } } }),
   hand("boi", "augment", "Old Bones", {}, ["On Critical"], {}, { statuses: { "Vengeance's Mark": 1 } }, (s, t) => [v(t, "hp"), 50], { die: 7, proc: { name: "Critical", binds: { IgnoreDamage: 1 } } }),
   hand("boi", "augment", "Engraving Tattoo", {}, ["On Dialog Answer analysis"], {}, {}, (s, t) => [t.statuses["Mark [Analysis]"], 1]),
@@ -451,7 +451,7 @@ async function testEffects({ load, parse, execute, executeAlwaysActive }, failur
     const target = new FakeActor(targetSheet);
     target.uuid = "Actor.objetivo";
     const bag = {};
-    const { damage, die, own, friend, reaction = false, itemFlags, ...rest } = extra;
+    const { damage, die, rolled, own, friend, reaction = false, itemFlags, ...rest } = extra;
     const context = {
       self, target, attacker: self, defender: target, item: makeItem(name, kind, self), bag, clashStance: "attack",
       clash: { bonuses: { attacker: bag, defender: {} }, attackerReaction: reaction }, ...rest,
@@ -464,9 +464,12 @@ async function testEffects({ load, parse, execute, executeAlwaysActive }, failur
     if (friend) {
       context.friend = new FakeActor({ sp: 10 });
       context.friend.uuid = "Actor.aliado";
-      game.combat = { combatants: [{ actor: self }, { actor: context.friend }] };
+      // Desde el sistema 0.2.0 los aliados salen de la disposicion del token.
+      const token = { disposition: 1, getFlag() {} };
+      game.combat = { combatants: [{ actor: self, token }, { actor: context.friend, token }] };
     }
-    globalThis.Roll = class { async evaluate() { this.total = die; return this; } };
+    // "1d10 per 2": el sistema 0.1.5 tira 1d10 y multiplica; el 0.2.0 tira 2d10.
+    globalThis.Roll = class { constructor(formula) { this.formula = formula; } async evaluate() { this.total = die * (rolled ? Number(/^(\d+)d\d+/.exec(this.formula)?.[1] ?? 1) : 1); return this; } };
     // El augment del mismo nombre deja su marca al equiparse.
     if (variant.with) await execute(stamp(templates.get([homebrew, "augment", variant.with].join("/")).script), "On Equip", context);
     const before = errors.length;

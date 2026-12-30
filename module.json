@@ -9,7 +9,7 @@
   "compatibility": { "minimum": "14", "verified": "14.371" },
   "relationships": {
     "systems": [
-      { "id": "projectmoonttrpg", "type": "system", "compatibility": { "minimum": "0.1.5", "verified": "0.1.5" } }
+      { "id": "projectmoonttrpg", "type": "system", "compatibility": { "minimum": "0.1.5", "verified": "0.2.0" } }
     ]
   },
   "documentTypes": { "RegionBehavior": { "hazard": {} } },

@@ -14,6 +14,11 @@ const [appDir, systemDir, output, installed] = process.argv.slice(2);
 const { cellFor, isAutomated, loadHandwritten, loadManual, loadNotes, legend, noteFor } = require("./auto.cjs");
 const { buildActors } = require("./actors.cjs");
 const { loadImages, capture, kindOf } = require("./images.cjs");
+/** El sistema 0.2.0 usa "foundry" al cargarse; aca solo hacen falta sus funciones de texto. */
+const anything = () => new Proxy(function () {}, {
+  get: (_, key) => (key === Symbol.toPrimitive ? () => "" : key === "prototype" ? {} : anything()), apply: () => anything(), construct: () => ({}),
+});
+for (const name of ["foundry", "CONFIG", "CONST", "Hooks"]) globalThis[name] ??= anything();
 const { ClassicLevel } = require(path.join(appDir, "node_modules", "classic-level"));
 
 const ROOT = path.resolve(__dirname, "..");
