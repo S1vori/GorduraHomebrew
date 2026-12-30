@@ -23,6 +23,9 @@ import { CompendiumManager } from "../../../systems/projectmoonttrpg/module/home
 import { applySyncedRegion, buildEasyEffectsFromEffects, splitManagedRegion, wrapSyncedRegion } from "../../../systems/projectmoonttrpg/module/easy-effects/sync-from-effects.js";
 import { createCatalog, createImporter } from "./importer.js";
 import { SheetError } from "./sheet-reader.js";
+import { createHazards } from "./hazards.js";
+import { createHazardMap } from "./hazard-map.js";
+import { resolveActingUser } from "../../../systems/projectmoonttrpg/module/acting-user.js";
 
 const MODULE_ID = "pmttrpg-private-homebrew";
 const SYSTEM_ID = "projectmoonttrpg";
@@ -223,6 +226,81 @@ function listen(homebrew, handlers) {
 }
 
 Hooks.on("pmttrpg.procTriggered", (payload) => { if (payload.procName === "Give") give(payload).catch(fail("Give")); });
+
+// ── Hazards ──────────────────────────────────────────────────────────────────
+
+const hazardMap = createHazardMap(MODULE_ID, { tokenOf, actingUser: resolveActingUser, fail, rules: () => hazards });
+const hazards = createHazards(MODULE_ID, {
+  ...tools, zones: hazardMap.zones, standing: hazardMap.standing, pick: hazardMap.pick, create: hazardMap.create, renew: hazardMap.renew,
+  dice: (formula) => new Roll(formula).evaluate(),
+  /** Todo lo que paso en un movimiento, en un solo mensaje. */
+  async report(actor, lines, rolls) {
+    const { escapeHTML } = foundry.utils;
+    await ChatMessage.create({
+      content: `<p><strong>${escapeHTML(actor.name)}</strong></p>${lines.map((line) => `<p>${escapeHTML(line)}</p>`).join("")}`, rolls,
+      whisper: tokenOf(actor)?.hidden ? ChatMessage.getWhisperRecipients("GM") : [],
+    });
+  },
+});
+tools.hazards = hazards;
+Hooks.once("init", () => hazardMap.register());
+hazardMap.listen();
+let hazardQueue = Promise.resolve();
+function hazardAsGM(step) {
+  if (game.user === game.users.activeGM) hazardQueue = hazardQueue.then(step).catch(fail("Hazards"));
+}
+Hooks.on("moveToken", (token, movement) => {
+  const actor = token.actor;
+  if (!actor || game.user !== game.users.activeGM || movement.method === "undo" || !movement.passed?.waypoints?.length) return;
+  if (!hazardMap.zones(token).length && !tools.flag(actor, "growth")) return;
+  const path = hazardMap.pathOf(token, movement);
+  // Un movimiento que se frena y sigue (por un ataque de oportunidad) es el mismo.
+  hazardAsGM(() => hazards.moved({ actor, token, path, move: movement.chain?.[0] ?? movement.id }));
+});
+// El sistema avisa en un solo cliente: el que paso el turno.
+Hooks.on("pmttrpg.endOfTurn", ({ actor }) => { if (actor) hazards.turnEnded(actor).catch(fail("Hazards")); });
+Hooks.on("pmttrpg.turnStart", ({ actor }) => { if (actor) hazards.turnStarted(actor).catch(fail("Hazards")); });
+Hooks.on("updateCombat", (combat, changed, options) => {
+  if (changed.round !== undefined && !(Number(options.direction) < 0)) hazardAsGM(() => hazardMap.clear(combat));
+});
+Hooks.on("deleteCombat", (combat) => hazardAsGM(() => hazardMap.clear(combat, true)));
+Hooks.on("pmttrpg.clashStarted", (payload) => hazards.clashStarted(payload));
+Hooks.on("pmttrpg.clashResolved", (payload) => { hazards.clashResolved(payload); });
+Hooks.on("pmttrpg.toolUsed", (payload) => { hazards.toolUsed(payload); });
+Hooks.on("pmttrpg.actionDeclared", ({ kind, actor }) => { if (kind === "dash" && actor) hazards.dashed(actor).catch(fail("Rampant Growth")); });
+Hooks.on("pmttrpg.procTriggered", (payload) => {
+  if (payload.procName === "Hazard") try { hazards.fromProc(payload); } catch (error) { fail("Hazard")(error); }
+});
+// Cleansing Gas: quedar Staggered adentro dura una ronda mas. El script del estado anota las rondas recien al aplicarse.
+Hooks.on("createItem", (item) => {
+  if (item.type !== "status" || item.name !== "Staggered" || !item.actor) return;
+  hazardAsGM(async () => {
+    if (!combatOf(item.actor) || !hazards.longStagger(item.actor)) return;
+    for (let tries = 0; tries < 30 && !(Number(tools.flag(item, "staggerRemain")) > 0); tries++) await new Promise((resolve) => { setTimeout(resolve, 100); });
+    const left = Number(tools.flag(item, "staggerRemain")) || 0;
+    if (!left || !item.actor.items.has(item.id)) return;
+    await tools.mark(item, { set: { staggerRemain: left + 1 } });
+    await say(item.actor, "queda Staggered una ronda más por el Cleansing Gas.");
+  });
+});
+// Status Quo y Center of Attention, en el menu de acciones.
+Hooks.once("ready", () => {
+  const { registerActionProvider, registerCustomActionExecutor } = game.projectmoonttrpg?.actions ?? {};
+  if (!registerActionProvider || !registerCustomActionExecutor) return;
+  const type = `${MODULE_ID}.hazard`;
+  const find = (actor, { executor: { data } }) => hazards.actionsOf(actor).find((one) => one.id === data.action);
+  registerCustomActionExecutor(type, {
+    availability(descriptor, { actor }) { const one = find(actor, descriptor); return { available: !!one && !one.why, reason: one?.why }; },
+    execute: async (descriptor, { actor }) => find(actor, descriptor)?.execute() ?? { ok: false, reason: "gone" },
+  });
+  registerActionProvider({
+    id: type,
+    getActions: ({ actor }) => hazards.actionsOf(actor).map(({ id, source, label, cost, detail }) => ({
+      id, sourceUuid: source.uuid, source, label, img: source.img, category: "equipment", order: 91, detail,
+      economy: { type: "action", cost }, timing: cost ? "ownTurn" : "anytime", executor: { type, data: { action: id } },
+    })),
+  });
+});
 
 // ── Arreglo del sistema: Regen HP y Regen ST dentro de un clash ──────────────
 

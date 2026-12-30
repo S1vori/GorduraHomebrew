@@ -33,3 +33,10 @@
 #pmhb-blood-pool img { width: 2.75rem; height: 2.75rem; object-fit: cover; border: 0; }
 #pmhb-blood-pool strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 #pmhb-blood-pool span { font-size: 0.75rem; opacity: 0.75; }
+
+/* Hazards: aviso mientras se marcan casillas */
+.pmhb-hazard-bar {
+  position: fixed; top: 4.5rem; left: 50%; transform: translateX(-50%); z-index: 200; display: flex; align-items: center; gap: 0.6rem; max-width: 80vw;
+  padding: 0.5rem 0.8rem; border: 1px solid rgba(243, 194, 103, 0.5); border-radius: 6px; background: rgba(20, 15, 12, 0.92); color: #f4ead2;
+}
+.pmhb-hazard-bar button { width: auto; height: 1.9rem; padding: 0 0.8rem; white-space: nowrap; }

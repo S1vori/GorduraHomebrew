@@ -1091,6 +1091,189 @@ async function testOverclaw(failures, { load }) {
   return `overclaw.js: ${cases} casos correctos`;
 }
 
+/** Reglas de los Hazards sobre un mapa simulado: cada zona es una lista de casillas "i,j". */
+async function testHazards(failures, { load }) {
+  const { HAZARDS, THROWN, createHazards, gap, shapeCells } = await load("hazards.js");
+  let cases = 0;
+  const check = (label, ...pairs) => { cases++; compare(failures, `hazards.js, ${label}`, pairs); };
+  const cells = (text) => text.split(" ").filter(Boolean).map((one) => { const [i, j] = one.split(",").map(Number); return { i, j }; });
+  const names = (list) => list.map(({ i, j }) => `${i},${j}`).sort().join(" ");
+  const zone = (type, where, extra = {}) => ({ id: `${type}-${where}`, type, die: "", value: 0, cap: 0, mends: "", by: "", combat: "c", until: 0, immune: [], top: 1, cells: cells(where), ...extra,
+    has(cell, at) { return at.elevation >= 0 && at.elevation < this.top && this.cells.some((c) => c.i === cell.i && c.j === cell.j); } });
+  /** Personaje con un token en "at", y las zonas del mapa. picks: lo que marca cada vez que se le pide. */
+  const set = (kit, zones, { at = "0,0", dice = [], picks = [], on = ["overclaw"], others = [], sheet = {}, combat = { id: "c", round: 1, turn: 0 }, ...options } = {}) => {
+    const a = new Holder("bueno", sheet, kit);
+    for (const item of a.kit) item.system.equipped = true;
+    const token = { uuid: "T", at: { cells: cells(at), elevation: 0, level: null } };
+    const base = fakeTools({ all: [a, ...others], combat, ...options });
+    const log = { ...base.log, reports: [], made: [], picked: [], formulas: [], renewed: [] };
+    let move = 0;
+    const hz = createHazards("m", { ...base, tokenOf: (one) => (one === a ? token : null), isOn: (id) => on.includes(id), zones: () => zones, standing: (t) => t.at,
+      dice: async (formula) => { log.formulas.push(formula); return { total: dice.shift() ?? 1 }; }, report: async (actor, lines) => { log.reports.push(lines); },
+      pick: async (order) => { log.picked.push(order); return picks.length ? cells(picks.shift() ?? "") : null; },
+      create: async (order) => { log.made.push({ ...order, where: names(order.cells) }); return true; }, renew: async (order) => { log.renewed.push(order); return true; } });
+    const walk = (...steps) => hz.moved({ actor: a, token, move: ++move, path: steps.map((s) => (typeof s === "string" ? { cells: cells(s), elevation: 0, level: null } : s)) });
+    return { a, hz, log, walk, combat, token, base };
+  };
+  const line = "0,1 0,2 0,3";
+
+  // Movimiento
+  let t = set([], [zone("Exposed Fire", line)], { dice: [11, 2] });
+  await t.walk("0,0", "0,1", "0,2", "0,3", "0,4");
+  check("una vez por casilla", t.log.formulas.join(), "1d6 + 1d6 + 1d6", t.a.statuses.Burn, 11, t.log.reports.join(), "Exposed Fire: 3 casillas, 11 Burn.");
+  await t.walk("0,4", "0,3", "0,2"); check("las ya pisadas no repiten en el turno", t.a.statuses.Burn, 11, t.log.reports.length, 1);
+  t.combat.turn = 1; await t.walk("0,2", "0,3"); check("en otro turno si", t.a.statuses.Burn, 13);
+  t = set([], [zone("Exposed Fire", line)], { combat: null, dice: [1, 1] });
+  await t.walk("0,0", "0,1"); await t.walk("0,1", "0,0", "0,1"); check("fuera de combate, por arrastre", t.a.statuses.Burn, 2);
+  t = set([], [zone("Exposed Fire", line)]); await t.walk("0,0", "0,4"); check("teletransporte: solo la llegada", t.log.reports.length, 0);
+  t = set([], [zone("Exposed Fire", line)]); await t.walk({ cells: cells("0,0"), elevation: 5 }, { cells: cells("0,1"), elevation: 5 }); check("volando no toca", t.log.reports.length, 0);
+  await t.walk({ cells: cells("0,1"), elevation: 5 }, { cells: cells("0,1"), elevation: 0 }); check("al bajar si", t.a.statuses.Burn, 1);
+  t = set([], [zone("Exposed Fire", "0,2 1,2 0,3 1,3")]); await t.walk("0,0 0,1 1,0 1,1", "0,1 0,2 1,1 1,2", "0,2 0,3 1,2 1,3"); check("token de 2x2: una por paso", t.log.formulas.join(), "1d6 + 1d6");
+  t = set([], [zone("Exposed Fire", line), zone("Exposed Fire", line, { die: "1d4" }), zone("Broken Glass", "0,1")], { dice: [2, 5] });
+  await t.walk("0,0", "0,1"); check("mismo tipo encimado cuenta una vez, distintos los dos", t.a.statuses.Burn, 2, t.a.statuses.Bleed, 5, t.log.reports.length, 1);
+  t = set([], [zone("Exposed Fire", line, { immune: ["Actor.bueno"] })]); await t.walk("0,0", "0,1"); await t.hz.turnEnded(t.a); check("inmune", t.log.reports.length, 0);
+  t = set([], [zone("Net Trap", "0,1")], { dice: [4] }); await t.walk("0,0", "0,1"); check("Net Trap llega despues", t.a.next.Bind, 4, t.a.statuses.Bind, undefined);
+  t = set([], [zone("Toxic Fumes", "0,1")], { on: [] }); await t.walk("0,0", "0,1"); check("los de overCLAW necesitan ese homebrew", t.log.reports.length, 0, t.hz.available().includes("Toxic Fumes"), false, t.hz.available().includes("Exposed Fire"), true);
+  t = set([], [zone("Difficult Terrain", "0,1"), zone("Thick Fog", "0,1 0,2")]); await t.walk("0,0", "0,1", "0,2"); check("terreno no avisa, la niebla una vez", t.log.reports.length, 1, t.log.reports[0].length, 1);
+
+  // Fin de turno
+  t = set([], [zone("Exposed Fire", "0,0 0,1"), zone("Exposed Fire", "0,0")], { at: "0,0 0,1", dice: [3] }); await t.hz.turnEnded(t.a);
+  check("terminar adentro: una vez por tipo", t.a.statuses.Burn, 3, t.log.formulas.join(), "1d6");
+  t = set([], [zone("The Spotlight", line, { cap: 8 })], { at: "0,3" }); await t.walk("0,0", "0,1", "0,2", "0,3"); await t.hz.turnEnded(t.a);
+  check("The Spotlight: tope por ronda", t.a.statuses.Style, 8, /sin efecto/.test(t.log.reports[1]), true);
+  t.combat.round = 2; await t.hz.turnEnded(t.a); check("The Spotlight: otra ronda", t.a.statuses.Style, 12);
+  t = set([], [zone("Concert", line)]); await t.walk("0,0", "0,1", "0,2"); check("Concert: 1st Movement", t.a.statuses.Rhythm, 1);
+  const friend = new Holder("amigo");
+  t = set([], [zone("Wild Thicket", "0,1 1,1 0,3", { mends: "1d6", by: "Actor.amigo" })], { others: [friend], dice: [7], sheet: { hp: 20 } }); await t.hz.turnEnded(t.a);
+  check("Natural Symphony cura por casilla pegada", t.log.formulas.join(), "1d6 + 1d6", t.a.system.attributes.hp.value, 27);
+
+  // Efectos que los cambian
+  t = set([["augment", { "Careful Footwork [Meager]": 1 }]], [zone("Exposed Fire", "0,0 0,1")]); await t.walk("0,2", "0,1"); await t.hz.turnEnded(t.a);
+  check("Careful Footwork", t.log.formulas.join(), "1d4,1d6", t.hz.ignoresTerrain(t.a, []), true);
+  const boots = async (name, rank) => { const c = set([["tool", {}, { rank }]], [zone("Broken Glass", line)]); c.a.kit[0].name = name; await c.walk("0,0", "0,1", "0,2"); return c.a.statuses.Bleed ?? 0; };
+  check("Heavy Duty Boots", await boots("Heavy Duty Boots T1/T2", 1), 2, await boots("Heavy Duty Boots T1/T2", 2), 0, await boots("Botas", 1), 1);
+
+  // Tear Gas y Cleansing Gas
+  t = set([], [zone("Tear Gas", "0,0", { value: 2 })]); let clash = { bonuses: { attacker: {}, defender: { blockPower: 1 } } };
+  t.hz.clashStarted({ side: "defender", clash, defender: t.a }); t.hz.clashStarted({ side: "attacker", clash, attacker: t.a, defender: t.a });
+  check("Tear Gas resta a las reacciones", clash.bonuses.defender.blockPower, -1, clash.bonuses.defender.evadePower, -2, clash.bonuses.defender.attackPower, -2, Object.keys(clash.bonuses.attacker).length, 0);
+  t = set([], [zone("Cleansing Gas", "0,1 0,2", { value: 2 })], { dice: [6, 14], sheet: { st: 30 } }); t.a.system.abilities.for = { value: 1 };
+  await t.walk("0,0", "0,1", "0,2"); check("Cleansing Gas al entrar", t.log.formulas.join(), "2d6 - 1,4d6", t.a.system.attributes.st.value, 16);
+  await t.walk("0,2", "0,3", "0,2"); check("Cleansing Gas una vez por turno", t.log.formulas.length, 2);
+  t = set([], [zone("Cleansing Gas", "0,0")], { dice: [8, 5] }); await t.hz.turnStarted(t.a); check("Cleansing Gas al empezar el turno", t.log.formulas[1], "2d6", t.hz.longStagger(t.a), true, t.hz.inside(t.a, "Cleansing Gas"), 1);
+  t = set([], [zone("Cleansing Gas", "0,0")], { dice: [10] }); await t.hz.turnStarted(t.a); check("Cleansing Gas con Success", t.log.formulas.length, 1);
+
+  // Vencimiento
+  const timed = [zone("Exposed Fire", "0,0", { until: 2 }), zone("Broken Glass", "0,0"), zone("Wild Thicket", "0,0", { until: 1, combat: "otro" })];
+  const due = (round, over) => t.hz.expired(timed, { id: "c", round }, over).map((z) => z.type).join();
+  check("vencen al pasar su ultima ronda", due(2), "", due(3), "Exposed Fire", due(1, true), "Exposed Fire");
+
+  // Formas
+  const one = cells("5,5");
+  check("formas", shapeCells("radius", 3, { from: one }).length, 49, shapeCells("cross", 3, { from: one }).length, 12, names(shapeCells("square", 2, { at: one[0] })), "5,5 5,6 6,5 6,6", names(shapeCells("square", 3, { at: one[0] })), names(shapeCells("radius", 1, { at: one[0] })),
+    names(shapeCells("line", 3, { from: one, at: { i: 5, j: 9 } })), "5,6 5,7 5,8", names(shapeCells("line", 2, { from: one, at: { i: 3, j: 7 } })), "3,7 4,6", gap({ i: 7, j: 6 }, one), 2);
+
+  // proc Hazard
+  const run = async (c, binds, focus = c.a) => { c.hz.fromProc({ proccer: c.a, focus, proc: { binds }, sourceItem: { name: "Skill" } }); await c.hz.soon(() => null); };
+  t = set([], [], { picks: ["0,1 0,2"] }); await run(t, { squares: 4, range: 2, rounds: 2, Exposed_Fire: 1 });
+  check("proc Hazard con casillas a eleccion", t.log.picked[0].count, 4, t.log.picked[0].range, 2, t.log.made[0].type, "Exposed Fire", t.log.made[0].until, 2, t.log.made[0].combat, "c", t.log.made[0].where, "0,1 0,2", t.log.said[0], "Skill: 2 casillas de Exposed Fire hasta el fin de la ronda 2.");
+  t = set([], []); await run(t, { radius: 1, rounds: 2, Difficult_Terrain: 1, immune: 1 }); check("proc Hazard con radio", t.log.picked.length, 0, t.log.made[0].cells.length, 9, t.log.made[0].immune.join(), "Actor.bueno");
+  t = set([], [], { answers: ["type1", null], picks: ["0,1"] }); await run(t, { squares: 2, range: 1, Exposed_Fire: 1, Broken_Glass: 1 }); check("proc Hazard con tipo a eleccion", t.log.made.map((m) => m.type).join(), "Broken Glass", t.log.asked.length, 2);
+  t = set([], [], { on: [] }); await run(t, { squares: 2, Toxic_Fumes: 1 }); check("proc Hazard sin overCLAW", t.log.made.length, 0);
+  t = set([], []); let wrong = ""; try { t.hz.fromProc({ proccer: t.a, focus: t.a, proc: { binds: { squares: 1, Fuego: 1 } } }); } catch (error) { wrong = error.message; } check("proc Hazard con un tipo que no existe", /Fuego/.test(wrong), true);
+  t = set([], [zone("Exposed Fire", "0,0", { until: 1 })], { combat: { id: "c", round: 3, turn: 0 } }); await run(t, { renew: 2, Exposed_Fire: 1 }); check("estirar los que ya estan", t.log.renewed[0].until, 5);
+  t = set([], []); await run(t, { renew: 2, Exposed_Fire: 1 }); check("nada que estirar", t.log.renewed.length, 0);
+
+  // Objetos y municion
+  const items = JSON.parse(fs.readFileSync(path.join(SRC, "overclaw", "items.json"), "utf8"));
+  check("objetos del compendio", Object.keys(THROWN).filter((name) => !items.some((i) => i.name === name)).join(), "", Object.values(THROWN).every((x) => HAZARDS[x.type]), true);
+  for (const { name, description } of items.filter((i) => /Grenade - Rank|Molotov/.test(i.name) && THROWN[i.name])) {
+    const text = description.replace(/<[^>]+>/g, " ");
+    const x = THROWN[name];
+    check(name, `${x.size}x${x.size}`, /The (\dx\d) area/i.exec(text)[1], x.rounds, Number(/lingers for (\d) Rounds/.exec(text)[1]), new RegExp(x.type).test(text), true, x.die ?? "1d6", /inflicts (1d\d)/.exec(text)?.[1] ?? "1d6", x.value ?? 0, Number(/a -(\d) to all/.exec(text)?.[1] ?? 0));
+  }
+  t = set([], [], { picks: ["0,1"] }); t.a.system.abilities.jus = { value: 2 }; await t.hz.toolUsed({ actor: t.a, item: { name: "Frost Grenade - Rank 1" } });
+  check("usar una granada", t.log.picked[0].range, 5, t.log.picked[0].size, 3, t.log.picked[0].shape, "square", t.log.made[0].die, "1d4", t.log.made[0].until, 3);
+  t = set([], [], { on: [], picks: ["0,1"] }); await t.hz.toolUsed({ actor: t.a, item: { name: "Molotov Cocktail (rank 0)" } }); check("granada sin overCLAW", t.log.made.length, 0);
+  const shoot = async (kit, ammoName, options = {}) => {
+    const c = set(kit, [], options); const ammo = ammoName ? Object.assign(makeItem(ammoName, "ammunition", c.a), { uuid: "Item.bala" }) : null;
+    const payload = { attacker: c.a, defender: new Holder("malo"), attackerItem: c.a.kit[0], attackerSkill: c.a.skill(), clash: { attackerRoll: 10, bonuses: {} } };
+    c.hz.clashStarted({ ...payload, side: "attacker", attackerAmmo: ammo }); c.hz.clashResolved({ ...payload, winner: c.a }); await c.hz.soon(() => null); return c;
+  };
+  t = await shoot([["weapon", { "[R] Trailblazer": 1 }]], "Quake Ammo", { picks: ["0,1 0,2 0,3"] }); check("Trailblazer", t.log.picked[0].size, 3, t.log.picked[0].shape, "line", t.log.made[0].type, "Unstable Ground");
+  t = await shoot([["weapon", {}, { range: 6 }]], "Hazard Ammo", { answers: ["type2"], picks: ["0,1"] }); check("Hazard Ammo", t.log.picked[0].size, 2, t.log.picked[0].range, 6, t.log.made[0].type, "Broken Glass");
+  const over = { sheet: { statuses: { Overcharge: 5 } }, answers: ["yes", "type0"], picks: ["0,1 1,1 1,0 0,2"] };
+  t = await shoot([["weapon", {}], ["skill", { "Overcharge - Charge Byproducts": 2 }]], null, over); check("Charge Byproducts", t.log.picked[0].count, 4, t.a.statuses.Overcharge, 3, t.log.made[0].immune.length, 1);
+
+  // Acciones
+  t = set([["augment", { "Status Quo Rank 2": 1 }]], [], { sheet: { statuses: { Burn: 7, Smoke: 2 } }, answers: ["Burn"], picks: ["0,1 0,2"] });
+  let [act] = t.hz.actionsOf(t.a); await act.execute(); check("Status Quo", act.cost, 1, t.a.statuses.Burn, 1, t.log.picked[0].count, 2, t.log.picked[0].range, 3, t.log.made[0].immune.length, 1, /Hacen falta 3/.test(t.hz.actionsOf(t.a)[0].why), true);
+  t = set([["augment", { "Center of Attention": 1 }]], [], { picks: ["0,1"] });
+  [act] = t.hz.actionsOf(t.a); await act.execute(); check("Center of Attention", t.log.made[0].cap, 8, t.log.made[0].until, 0, /Ya se us/.test(t.hz.actionsOf(t.a)[0].why), true);
+  t = set([["augment", { "Rampant Growth [Minor]": 1 }]], [], { answers: ["yes"] }); t.a.system.abilities.jus = { value: -1 };
+  await t.hz.dashed(t.a); await t.walk("0,0", "0,1", "0,2", "0,3"); await t.walk("0,3", "0,4"); check("Rampant Growth", t.log.made.map((m) => m.where).join("/"), "0,0 0,1");
+
+  return `Hazards: ${cases} casos correctos`;
+}
+
+/** hazard-map.js: casillas de un token, pedidos de jugadores, vencimiento y costo de terreno. */
+async function testHazardMap(failures, { load }) {
+  const { createHazardMap } = await load("hazard-map.js");
+  const old = { CONFIG: globalThis.CONFIG, CONST: globalThis.CONST, foundry: globalThis.foundry, game: globalThis.game, fromUuid: globalThis.fromUuid, canvas: globalThis.canvas };
+  try {
+    const TYPE = "m.hazard";
+    const terrain = (effects) => effects.reduce((n, e) => n * e.difficulty, 1);
+    globalThis.CONST = { REGION_VISIBILITY: { ALWAYS: 2 }, REGION_EVENTS: {} };
+    globalThis.canvas = { ready: false };
+    globalThis.CONFIG = { RegionBehavior: { dataModels: {}, typeLabels: {}, typeIcons: {} }, Token: { movement: { TerrainData: class { static resolveTerrainEffects(effects) { return terrain(effects); } } } }, queries: {} };
+    class Field { constructor(...args) { this.args = args; } }
+    globalThis.foundry = { data: { fields: { StringField: Field, NumberField: Field, SetField: Field }, regionBehaviors: { RegionBehaviorType: class {} } } };
+    const grid = { isSquare: true, sizeX: 100, sizeY: 100, distance: 1, getOffset: ({ x, y }) => ({ i: Math.floor(y / 100), j: Math.floor(x / 100) }), getCenterPoint: ({ i, j }) => ({ x: j * 100 + 50, y: i * 100 + 50 }) };
+    const scene = { id: "s", grid, tokens: new Map(), regions: new Set() };
+    const makeRegion = (data) => {
+      const region = { ...data, levels: new Set(data.levels), deleted: false, async delete() { scene.regions.delete(region); },
+        testPoint: ({ x, y, elevation }) => elevation >= data.elevation.bottom && elevation < data.elevation.top && data.shapes[0].offsets.some((o) => o.j === Math.floor(x / 100) && o.i === Math.floor(y / 100)) };
+      region.behaviors = new Map(data.behaviors.map((b, i) => { const one = { id: `b${i}`, ...b, system: { ...b.system, immune: new Set(b.system.immune) }, async update(change) { one.system.until = change["system.until"]; } }; return [one.id, one]; }));
+      region.behaviors[Symbol.iterator] = region.behaviors.values;
+      scene.regions.add(region);
+      return region;
+    };
+    scene.createEmbeddedDocuments = async (kind, list) => list.map(makeRegion);
+    const token = { id: "t", parent: scene, x: 200, y: 100, width: 1, height: 1, elevation: 0, level: null, getCompleteMovementPath: (points) => points };
+    scene.tokens.set("t", token);
+    const owner = { id: "ana" };
+    const actor = { uuid: "Actor.ana", testUserPermission: (user) => user === owner };
+    const gm = { id: "gm", isGM: true };
+    globalThis.game = { user: gm, users: { activeGM: gm }, scenes: Object.assign(new Map([["s", scene]]), { [Symbol.iterator]: () => [scene].values() }) };
+    globalThis.fromUuid = async (uuid) => (uuid === actor.uuid ? actor : null);
+    const rules = { available: () => ["Exposed Fire", "Difficult Terrain"], ignoresTerrain: (who, immune) => immune.includes(who?.uuid), expired: (zones, combat, over) => zones.filter((z) => z.until > 0 && z.combat === combat.id && (over || combat.round > z.until)) };
+    const map = createHazardMap("m", { tokenOf: () => token, actingUser: () => gm, fail: () => () => {}, rules: () => rules });
+    map.register();
+    const names = (cells) => cells.map(({ i, j }) => `${i},${j}`).join(" ");
+    const pairs = [names(map.standing(token).cells), "1,2", names(map.standing({ ...token, width: 2, height: 2 }).cells), "1,2 1,3 2,2 2,3", names(map.standing({ ...token, x: 225, y: 125, width: 0.5, height: 0.5 }).cells), "1,2"];
+    const path = map.pathOf(token, { origin: { x: 0, y: 100 }, passed: { waypoints: [{ x: 100, y: 100 }, { x: 200, y: 100, elevation: 3 }] } });
+    pairs.push(path.map((step) => `${names(step.cells)}@${step.elevation}`).join(" "), "1,0@0 1,1@0 1,2@3");
+    const ask = globalThis.CONFIG.queries["m.createHazard"];
+    const order = { actor: actor.uuid, scene: "s", token: "t", type: "Exposed Fire", cells: [{ i: 1, j: 2 }], until: 2, combat: "c", immune: true };
+    const denied = async (change, user = owner) => { try { await ask({ ...order, ...change }, { user }); return "si"; } catch { return "no"; } };
+    pairs.push(await denied({}, { id: "otro" }), "no", await denied({ type: "Toxic Fumes" }), "no", await denied({ cells: [] }), "no", await denied({ cells: [{ i: "x", j: 1 }] }), "no", await denied({ cells: Array(500).fill({ i: 0, j: 0 }) }), "no",
+      await denied({ die: "1d6; alert" }), "no", await denied({ until: -1 }), "no", await denied({ actor: "Actor.x" }), "no", scene.regions.size, 0);
+    pairs.push(await denied({}), "si", scene.regions.size, 1);
+    const [zone] = map.zones(token);
+    pairs.push(zone.type, "Exposed Fire", zone.immune.join(), "Actor.ana", zone.by, "Actor.ana", names(zone.cells), "1,2", zone.has({ i: 1, j: 2 }, { elevation: 0 }), true, zone.has({ i: 1, j: 2 }, { elevation: 1 }), false, zone.has({ i: 0, j: 2 }, { elevation: 0 }), false);
+    await ask({ ...order, renew: true, until: 5 }, { user: owner }); pairs.push(map.zones(token)[0].until, 5);
+    await map.clear({ id: "c", round: 5 }); pairs.push(scene.regions.size, 1);
+    await map.clear({ id: "otro", round: 1 }, true); pairs.push(scene.regions.size, 1);
+    await map.clear({ id: "c", round: 6 }); pairs.push(scene.regions.size, 0);
+    const Model = globalThis.CONFIG.RegionBehavior.dataModels[TYPE];
+    const cost = (hazard, immune = []) => Object.assign(new Model(), { hazard, immune: new Set(immune) })._getTerrainEffects({ actor });
+    const { TerrainData } = globalThis.CONFIG.Token.movement;
+    pairs.push(cost("Exposed Fire").length, 0, cost("Difficult Terrain")[0].difficulty, 2, cost("Sticky Floor", ["Actor.ana"]).length, 0,
+      TerrainData.resolveTerrainEffects([...cost("Difficult Terrain"), ...cost("Sticky Floor")]), 2, TerrainData.resolveTerrainEffects([...cost("Difficult Terrain"), { difficulty: 3 }]), 6);
+    compare(failures, "hazard-map.js", pairs);
+  } catch (error) { failures.push(`hazard-map.js: ${error.stack}`); } finally { Object.assign(globalThis, old); }
+}
+
 async function testMaxo(failures, { load }) {
   const { createMaxo } = await load("maxo.js");
   let cases = 0;
@@ -1315,7 +1498,7 @@ async function testMain(failures, { load }) {
   const listen = (name, fn) => { (hooks.get(name) ?? hooks.set(name, []).get(name)).push(fn); };
   globalThis.Hooks = { on: listen, once: listen, call() {}, callAll: recordHook };
   try { await load("main.js"); } catch (error) { failures.push(`main.js: ${error.stack}`); } finally { globalThis.Hooks = old; }
-  for (const name of ["init", "ready", "i18nInit", "updateCombat", "preCreateItem", "preUpdateItem", "renderStatusTray", "renderPMTTRPGCharacterSheet", "getHeaderControlsPMTTRPGCharacterSheet", "renderActorDirectory", "pmttrpg.clashStarted", "pmttrpg.procTriggered", "pmttrpg.burstTriggered"]) {
+  for (const name of ["init", "ready", "i18nInit", "updateCombat", "preCreateItem", "preUpdateItem", "renderStatusTray", "renderPMTTRPGCharacterSheet", "getHeaderControlsPMTTRPGCharacterSheet", "renderActorDirectory", "moveToken", "pmttrpg.endOfTurn", "pmttrpg.turnStart", "pmttrpg.toolUsed", "pmttrpg.actionDeclared", "getSceneControlButtons", "drawRegion", "pmttrpg.clashStarted", "pmttrpg.procTriggered", "pmttrpg.burstTriggered"]) {
     if (!hooks.has(name)) failures.push(`main.js: no atiende ${name}`);
   }
   return { hooks };
@@ -1359,7 +1542,7 @@ async function testReloadMenu(failures, hooks, systemUrl) {
     globalThis.ui = { notifications: { warn() {} } };
     const actions = await import(`${systemUrl}/module/action-economy/custom-actions.js`);
     globalThis.game.projectmoonttrpg = { actions };
-    hooks.get("ready").find((fn) => /registerActionProvider/.test(fn)).call(null);
+    for (const fn of hooks.get("ready").filter((fn) => /registerActionProvider/.test(fn))) fn.call(null);
     const actor = { uuid: "Actor.z", name: "z", system: { attributes: {} }, getStatusStacks: () => 2 };
     const weapon = (id, ...effects) => ({ id, uuid: `Actor.z.Item.${id}`, name: id, img: "x.webp", type: "weapon", documentName: "Item", flags: {}, getFlag: () => undefined, system: { equipped: true, weaponType: "ranged", effects: effects.map((name) => ({ name, stack: 1, mode: "positive" })) } });
     actor.items = [weapon("Revolver", "[Ammo] Cylinder"), weapon("Rifle", "[R] Big Bore")];
@@ -1764,8 +1947,9 @@ async function main() {
   const formsSummary = await testForms(failures);
   const vengeanceSummary = await testVengeance(failures);
   const scripts = await loadScripts();
-  const boiSummary = `${await testBoi(failures, scripts)}\n${await testOverclaw(failures, scripts)}\n${await testMaxo(failures, scripts)}\n${await testPartials(failures, scripts)}\n${await testSections(failures, scripts)}\n${await testImporter(failures, scripts, { parse })}`;
+  const boiSummary = `${await testBoi(failures, scripts)}\n${await testOverclaw(failures, scripts)}\n${await testHazards(failures, scripts)}\n${await testMaxo(failures, scripts)}\n${await testPartials(failures, scripts)}\n${await testSections(failures, scripts)}\n${await testImporter(failures, scripts, { parse })}`;
   await testRegen(failures, scripts, { parse, execute });
+  await testHazardMap(failures, scripts);
   const { hooks } = await testMain(failures, scripts);
   await testMysteryCost(failures, hooks);
   await testLiveText(failures, hooks);
