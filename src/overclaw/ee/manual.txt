@@ -284,11 +284,8 @@ augment/Struggle Meal
 ## Depende de una marca o de lo que haga un aliado, y eso se lleva a mano.
 augment/Mark of Vengeance
 augment/Relentless Hunt
-augment/Target Spotter
 augment/Target Definition
 augment/Target Painter
-augment/Medic’s Mark
-augment/Crippling Mark
 augment/Retaliation
 augment/Retaliation (Supportive)
 skill/Alternating Swing

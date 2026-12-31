@@ -388,8 +388,10 @@ const base = createBase(MODULE_ID, {
 tools.baseOn = baseOn;
 tools.marked = (actor, other) => base.marked(actor, other);
 listen(BASE, base.hooks, baseOn);
-// Target for Dueling es de overCLAW: no depende de la opción de los efectos del sistema.
-listen("overclaw", { clashStarted: base.duel });
+// Las Marks de overCLAW no dependen de la opción de los efectos del sistema.
+listen("overclaw", { clashStarted: base.aim });
+// Sin la cola: compara los estados apenas termina el clash.
+Hooks.on("pmttrpg.clashEnded", (payload) => { if (isOn("overclaw")) base.cripple(payload).catch(fail("Crippling Mark")); });
 Hooks.once("init", () => game.settings.register(MODULE_ID, "baseEffects", {
   name: "Automatizar efectos del sistema base", scope: "world", config: true, type: Boolean, default: true, requiresReload: true,
   hint: "Suma el script que les falta a 56 efectos del sistema (Give, Target for, Stance, Regeneration Storage y otros). No modifica las fichas.",
@@ -538,7 +540,7 @@ Hooks.on("renderDialogV2", (app, element) => {
 });
 Hooks.on("preCreateChatMessage", (message) => {
   const { free, customActionLabel = "" } = message.flags?.[SYSTEM_ID]?.actionFeedback ?? {};
-  if (!free || !/^(?:Stance · S|Regeneration Storage · |Tending: Reduce Status)/.test(customActionLabel)) return;
+  if (!free || !/^(?:Stance · S|Regeneration Storage · |(?:Tending|Medic's Mark): Reduce Status)/.test(customActionLabel)) return;
   message.updateSource({ content: message.content.replace(/(action-feedback__economy">)[^<]*/, (_, start) => `${start}1 Reaction`) });
 });
 

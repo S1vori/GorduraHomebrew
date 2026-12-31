@@ -173,5 +173,26 @@
   "icon": "Mark",
   "description": "<p>If this character or whoever Marked them attacks anyone else, decrease the Dice Power of that attack by the number of stacks.</p>",
   "stackMax": 0
+ },
+ {
+  "uid": "markspotter",
+  "name": "Mark [Spotter]",
+  "icon": "Mark",
+  "description": "<p>Allies of whoever Marked this character gain +1 Dice Power when attacking it with a Ranged weapon.</p>",
+  "stackMax": 0
+ },
+ {
+  "uid": "markmedic",
+  "name": "Mark [Medic]",
+  "icon": "Mark",
+  "description": "<p>During their turn, whoever Marked this character can spend 1 Reaction to use Reduce Status on it regardless of distance.</p>",
+  "stackMax": 0
+ },
+ {
+  "uid": "markcrippling",
+  "name": "Mark [Crippling]",
+  "icon": "Mark",
+  "description": "<p>When whoever Marked this character inflicts [[/status Burn]], [[/status Bleed]], [[/status Frostbite]] or [[/status Smoke]] on it in a Clash, inflict 1 extra of each.</p>",
+  "stackMax": 0
  }
 ]

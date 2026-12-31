@@ -1754,7 +1754,7 @@ async function testBase(failures, { load }, { load: system, parse }) {
     check(`${label}, menú`, [f.base.actionsOf(f.me).map((a) => a.id).join(), off ? "mark-Dueling" : "mark-Aid,mark-Dueling".split(",").join()]);
     f.sys.choose = async () => "pick0";
     await mark(f, f.me, "Dueling");
-    const less = (attacker, defender, extra = {}, side = "attacker") => { const clash = { bonuses: {}, ...extra }; f.base.duel({ side, attacker, defender, clash }); return clash.bonuses.attacker?.attackPower ?? 0; };
+    const less = (attacker, defender, extra = {}, side = "attacker") => { const clash = { bonuses: {}, ...extra }; f.base.aim({ side, attacker, defender, clash }); return clash.bonuses.attacker?.attackPower ?? 0; };
     check(`${label}, marca`, [f.foe.statuses["Mark [Dueling]"], 2, f.base.marked(f.me, f.foe), true]);
     check(`${label}, entre ellos y los demás`, [less(f.me, f.foe), 0, less(f.foe, f.me), 0, less(f.ally, f.foe2), 0, less(f.foe2, f.ally), 0]);
     check(`${label}, contra otro`, [less(f.me, f.foe2), -2, less(f.foe, f.ally), -2, less(f.foe, f.ally, { bonuses: { attacker: { attackPower: 3 } } }), 1]);
@@ -1772,6 +1772,41 @@ async function testBase(failures, { load }, { load: system, parse }) {
     check(`${label}, fin del combate`, [f.foe2.statuses["Mark [Dueling]"], 0, less(f.me, f.foe), 0]);
     f.sys.isOn = () => false;
     check(`${label}, sin overCLAW`, [f.base.actionsOf(f.me).some((a) => a.id === "mark-Dueling"), false]);
+  }
+
+  // Target Spotter, Medic's Mark y Crippling Mark (overCLAW)
+  for (const off of [false, true]) {
+    const tag = off ? ", efectos del sistema apagados" : "";
+    const f = fight({ off, overclaw: true, me: { statuses: {} }, ally: { statuses: { Burn: 5 } }, foe: { statuses: { Bleed: 4 } }, kit: aug("Target Spotter", "Medic’s Mark", "Crippling Mark") });
+    check(`tres marcas, menú${tag}`, [f.base.actionsOf(f.me).map((a) => a.id).join(), "mark-Spotter,mark-Medic,mark-Crippling"]);
+    f.sys.choose = async () => "pick0";
+    for (const kind of ["Spotter", "Medic", "Crippling"]) await mark(f, f.me, kind);
+    check(`tres marcas, a quién${tag}`, [f.foe.statuses["Mark [Spotter]"], 1, f.foe.statuses["Mark [Crippling]"], 1, f.ally.statuses["Mark [Medic]"], 1, f.foe.statuses["Mark [Medic]"], undefined]);
+
+    const power = (attacker, defender, weaponType = "ranged") => { const clash = { bonuses: {} }; f.base.aim({ side: "attacker", attacker, defender, clash, attackerItem: { system: { weaponType } } }); return clash.bonuses.attacker?.attackPower ?? 0; };
+    check(`Target Spotter${tag}`, [power(f.ally, f.foe), 1, power(f.ally, f.foe, "melee"), 0, power(f.ally, f.foe2), 0, power(f.me, f.foe), 0, power(f.foe2, f.foe), 0]);
+
+    const medic = () => f.base.actionsOf(f.me).find((a) => a.id === "medic");
+    const answers = ["status0", "n2", "done"];
+    f.sys.choose = async () => answers.shift() ?? null;
+    f.me.system.attributes.reactions.value = 1;
+    await medic().run();
+    check(`Medic's Mark${tag}`, [f.ally.statuses.Burn, 3, v(f.me, "reactions"), 0, medic().why, "No le quedan Reactions", medic().ownTurn, true]);
+
+    const clash = async (attacker, defender, during, extra = {}) => {
+      const one = { bonuses: {}, ...extra };
+      f.base.aim({ side: "attacker", attacker, defender, clash: one }); await during();
+      f.base.aim({ side: "defender", attacker, defender, clash: one });
+      await f.base.cripple({ clash: one, attacker, defender }); await f.base.cripple({ clash: one, attacker, defender });
+    };
+    await clash(f.me, f.foe, () => f.foe.addStatusStacks("Burn", 2));
+    check(`Crippling Mark, solo lo que subió${tag}`, [f.foe.statuses.Burn, 3, f.foe.statuses.Bleed, 4, f.foe.statuses.Smoke, undefined]);
+    await clash(f.foe, f.me, () => f.foe.addStatusStacks("Bleed", 1));
+    check(`Crippling Mark, al defenderse${tag}`, [f.foe.statuses.Bleed, 6, f.foe.statuses.Burn, 3]);
+    await clash(f.ally, f.foe, () => f.foe.addStatusStacks("Burn", 1));
+    await clash(f.me, f.foe, () => f.foe.addStatusStacks("Burn", 1), { pmhbExtra: true });
+    await clash(f.me, f.foe2, () => f.foe2.addStatusStacks("Burn", 1));
+    check(`Crippling Mark, otros casos${tag}`, [f.foe.statuses.Burn, 5, f.foe2.statuses.Burn, 1]);
   }
 
   // Charge Ammo

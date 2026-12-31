@@ -15,7 +15,7 @@ https://github.com/S1vori/GorduraHomebrew/releases/latest/download/module.json
 
 | Homebrew | Compendios | Estado |
 | --- | --- | --- |
-| overCLAW 1.1 | Estados, Efectos, Objetos, Reglas | Contenido completo; automatizados 944 de 1266 efectos |
+| overCLAW 1.1 | Estados, Efectos, Objetos, Reglas | Contenido completo; automatizados 947 de 1266 efectos |
 | Boi's Homebrew Effects List | Estados, Efectos, Reglas | Completo salvo Ammo; automatizados 157 de 169 efectos |
 | Maxo's Abnormal Mystery Research | Efectos, Plantillas de Mystery, Enemigos, Reglas | Contenido completo; automatizados 27 de 41 efectos |
 
@@ -208,6 +208,10 @@ Un Hazard es una Region de Foundry con el comportamiento *Hazard*. Se ve con el 
 - **Target for Dueling:** en el menú de acciones, *Mark Target* (1 Action). Pone el estado *Mark [Dueling]*. Quien marcó y el marcado
   pierden N de Dice Power al atacar a cualquier otro. Cuenta a quién iba el ataque, aunque lo intercepten con Protect. En los
   ataques múltiples decide el objetivo principal. No resta si el rival de duelo está en 0 HP.
+- **Target Spotter:** suma 1 por cada aliado que marcó al objetivo, sin importar N. Quien marcó no recibe el bono de su propia marca.
+- **Medic's Mark:** se pone sobre aliados, y funciona como *Target for Tending*.
+- **Crippling Mark:** como los *[Status+]* del sistema, cuenta los estados que subieron en el clash; lo que se aplica con On Hit o para la
+  ronda siguiente no suma. En los ataques secundarios tampoco. Si el marcado se da Smoke solo, también cuenta.
 - **Uncontrollable Monster:** vale con cualquier Panic, porque el sistema no guarda qué lo causó.
 - **Persistence (augment):** para reiniciar la cuenta de tiradas hay que apagarlo y prenderlo.
 - **Transferencias (Compulsion, RupturiaManiac, etc.):** preguntan la dirección en cada golpe, aunque el texto la fije al

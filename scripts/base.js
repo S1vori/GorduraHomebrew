@@ -18,9 +18,12 @@ const BLOCK = new RegExp(`\\s*${OPEN.replace(/[()]/g, "\\$&")}[\\s\\S]*?${CLOSE.
 const HOSTS = ["weapon", "outfit", "augment", "skill", "tool"];
 
 export const MARKS = ["Aid", "Analysis", "Assassination", "Encirclement", "Exploitation", "Fanaticism", "Subjugation", "Tending"];
-/** La Mark de overCLAW: funciona con ese homebrew activo, aunque los efectos del sistema esten apagados. */
-const DUEL = "Dueling";
-const FRIENDLY = ["Aid", "Tending"];
+/** Las Marks de overCLAW y su augment: funcionan con ese homebrew activo, aunque los efectos del sistema esten apagados. */
+const CLAW_MARKS = { Dueling: "Target for Dueling", Spotter: "Target Spotter", Medic: "Medic’s Mark", Crippling: "Crippling Mark" };
+const FRIENDLY = ["Aid", "Tending", "Medic"];
+/** Las que dejan usar Reduce Status en el marcado: [marca, nombre en el menu]. */
+const NURSES = [["Medic", "Medic's Mark"], ["Tending", "Tending"]];
+const CRIPPLED = ["Burn", "Bleed", "Frostbite", "Smoke"];
 const STANCES = ["Slasher Stance", "Slayer Stance"];
 /** La del ataque extra (attack-flow.js). Stance Swap no la elige. */
 const STRIKER = "Striker Stance";
@@ -224,9 +227,12 @@ export function createBase(moduleId, sys) {
   const ledger = (actor) => read(actor, "marks", []);
   const nameOf = (kind) => `Mark [${kind}]`;
   const standing = (target, mark) => mark.to === target?.uuid && target.getStatusStacks(nameOf(mark.kind)) > 0;
-  const works = (kind) => (kind === DUEL ? sys.isOn("overclaw") : sys.enabled());
-  const kinds = () => [...MARKS, DUEL].filter(works);
-  const grants = (item, kind) => (item.type !== "augment" || !inUse(item) ? 0 : kind === DUEL ? effectN(item, `Target for ${kind}`) : nOf(item, `Target for ${kind}`));
+  const works = (kind) => (CLAW_MARKS[kind] ? sys.isOn("overclaw") : sys.enabled());
+  const kinds = () => [...MARKS, ...Object.keys(CLAW_MARKS)].filter(works);
+  const effectOf = (kind) => CLAW_MARKS[kind] ?? `Target for ${kind}`;
+  /** Estados de cada lado al empezar el clash, para Crippling Mark. */
+  const before = new WeakMap();
+  const grants = (item, kind) => (item.type !== "augment" || !inUse(item) ? 0 : (CLAW_MARKS[kind] ? effectN : nOf)(item, effectOf(kind)));
   const sources = (actor, kind) => [...(actor?.items ?? [])].reduce((sum, item) => sum + grants(item, kind), 0);
   const marksOn = (actor, target, kind) => (works(kind) && actor && target ? ledger(actor).find((m) => m.kind === kind && standing(target, m)) ?? null : null);
   const marked = (actor, target) => !!actor && !!target && ledger(actor).some((m) => works(m.kind) && standing(target, m));
@@ -289,24 +295,43 @@ export function createBase(moduleId, sys) {
 
   const assassinate = (actor, target) => marksOn(actor, target, "Assassination") && hurt(target, "hp", 3, actor, "Target for Assassination");
 
-  /** Target for Dueling: quien marco y su marcado pierden Dice Power al atacar a cualquier otro. Cuenta a quien iba el ataque, no quien lo intercepto. */
-  function duel({ side, attacker, defender, clash }) {
-    if (side !== "attacker" || !attacker || !defender || !clash || clash.pmhbExtra || !works(DUEL)) return null;
-    const aimed = protectedBy(clash, defender) ?? defender;
+  /** Lo que las Marks de overCLAW cambian en la tirada de quien ataca. Antes de cualquier espera: el dado se tira apenas vuelve este aviso. */
+  function aim({ side, attacker, defender, attackerItem, clash }) {
+    if (!clash || !attacker || !defender || !sys.isOn("overclaw")) return null;
+    if (!before.has(clash)) before.set(clash, new Map([attacker, defender].map((a) => [a.uuid, CRIPPLED.map((name) => a.getStatusStacks(name))])));
+    if (side !== "attacker" || clash.pmhbExtra) return null;
+    const less = duel(attacker, protectedBy(clash, defender) ?? defender);
+    const more = attackerItem?.system?.weaponType === "ranged" ? sys.alliesOf(attacker).filter((a) => !same(a, attacker) && marksOn(a, defender, "Spotter")).length : 0;
+    if (!less && !more) return null;
+    const bonuses = ((clash.bonuses ??= {}).attacker ??= {});
+    bonuses.attackPower = (Number(bonuses.attackPower) || 0) - less + more;
+    return sys.say(attacker, [less && `Target for Dueling: ${less} menos de Dice Power por no atacar a su rival de duelo.`, more && `Target Spotter: ${more} más de Dice Power contra ${defender.name}.`].filter(Boolean).join(" "));
+  }
+  /** Target for Dueling: cuanto pierden quien marco y su marcado al atacar a cualquier otro. Cuenta a quien iba el ataque, no quien lo intercepto. */
+  function duel(attacker, aimed) {
     let less = 0;
     const all = fighters(attacker);
     for (const owner of all) {
       for (const mark of ledger(owner)) {
-        const target = mark.kind === DUEL ? all.find((a) => standing(a, mark)) : null;
+        const target = mark.kind === "Dueling" ? all.find((a) => standing(a, mark)) : null;
         const other = !target ? null : same(owner, attacker) ? target : same(target, attacker) ? owner : null;
         if (other && !same(other, aimed) && value(other, "hp") > 0) less += mark.n;
       }
     }
-    if (!less) return null;
-    // Antes de cualquier espera: el dado se tira apenas vuelve este aviso.
-    const bonuses = ((clash.bonuses ??= {}).attacker ??= {});
-    bonuses.attackPower = (Number(bonuses.attackPower) || 0) - less;
-    return sys.say(attacker, `Target for Dueling: ${less} menos de Dice Power por no atacar a su rival de duelo.`);
+    return less;
+  }
+  /** Crippling Mark, como los [Status+] del sistema: 1 mas de cada estado que le subio al marcado durante el clash. */
+  async function cripple({ clash, attacker, defender }) {
+    const old = clash && before.get(clash);
+    if (!old || !attacker || !defender) return;
+    before.delete(clash);
+    const work = [];
+    for (const [owner, target] of [[attacker, defender], [defender, attacker]]) {
+      // En los ataques de mas los estados van a la mitad: 1 no suma.
+      if ((clash.pmhbExtra && same(owner, attacker)) || !marksOn(owner, target, "Crippling")) continue;
+      CRIPPLED.forEach((name, i) => { if (target.getStatusStacks(name) > (old.get(target.uuid)?.[i] ?? 0)) work.push([target, name, owner]); });
+    }
+    for (const [target, name, owner] of work) await add(target, name, 1, owner);
   }
 
   // ── Posturas ───────────────────────────────────────────────────────────────
@@ -617,20 +642,21 @@ export function createBase(moduleId, sys) {
       const now = mark && targetOf(actor, mark);
       list.push({ id: `mark-${kind}`, family: "Mark Target", label: now ? `${kind} (${now.name})` : kind, item, action: 1, ownTurn: true, detail: "Mark 1 Target",
         why: fighters(actor).length < 2 ? "No hay a quién marcar" : null,
-        run: async () => { const list = markable(actor, kind); const aimed = (sys.targeted?.() ?? []).filter((a) => list.some((b) => same(a, b))); const target = aimed.length === 1 ? aimed[0] : await pickOne(actor, list, `Target for ${kind}: ¿a quién marcar?`); if (target) await place(actor, kind, target); return !!target; } });
+        run: async () => { const list = markable(actor, kind); const aimed = (sys.targeted?.() ?? []).filter((a) => list.some((b) => same(a, b))); const target = aimed.length === 1 ? aimed[0] : await pickOne(actor, list, `${effectOf(kind)}: ¿a quién marcar?`); if (target) await place(actor, kind, target); return !!target; } });
+    }
+    for (const [kind, label] of NURSES) {
+      const mark = ledger(actor).find((m) => m.kind === kind);
+      const patient = mark && works(kind) && targetOf(actor, mark);
+      if (!patient || !standing(patient, mark)) continue;
+      const { standard, pause } = sys.reducible(patient);
+      list.push({ id: kind.toLowerCase(), label: `${label}: Reduce Status (${patient.name})`, item: [...actor.items].find((i) => grants(i, kind)) ?? null, reaction: 1, ownTurn: true, detail: "Spend 1 Reaction",
+        why: standard.length + pause.length ? short : "No tiene estados para bajar", run: async () => { if (!(await pay(actor, consume))) return false; await reduce(actor, patient); return true; } });
     }
     if (!sys.enabled()) return list;
     for (const name of [...STANCES, STRIKER]) {
       const item = source(name);
       if (item) list.push({ id: name, family: "Stance", label: name, item, reaction: 1, detail: "Spend 1 Reaction", why: actor.getStatusStacks(name) ? "Ya está activa" : short,
         run: async () => { if (!(await pay(actor, consume))) return false; await takeStance(actor, name); return true; } });
-    }
-    const tending = ledger(actor).find((m) => m.kind === "Tending");
-    const patient = tending && targetOf(actor, tending);
-    if (patient && standing(patient, tending)) {
-      const { standard, pause } = sys.reducible(patient);
-      list.push({ id: "tending", label: `Tending: Reduce Status (${patient.name})`, item: source("Target for Tending") ?? null, reaction: 1, ownTurn: true, detail: "Spend 1 Reaction",
-        why: standard.length + pause.length ? short : "No tiene estados para bajar", run: async () => { if (!(await pay(actor, consume))) return false; await reduce(actor, patient); return true; } });
     }
     for (const owner of [actor, ...sys.alliesOf(actor).filter((a) => within(actor, a, 1))]) {
       for (const pool of POOLS) {
@@ -644,7 +670,7 @@ export function createBase(moduleId, sys) {
   }
 
   return {
-    supplement, strip, covered, facts, marked, actionsOf, duel, panicName, given, store, turbulent, turn, fanatic, restrict, healthChanged, endOfRound, lastRun,
+    supplement, strip, covered, facts, marked, actionsOf, aim, cripple, panicName, given, store, turbulent, turn, fanatic, restrict, healthChanged, endOfRound, lastRun,
     hooks: { actorAction: (payload) => begin(payload), clashStarted, clashResolved, attackConnected, burstTriggered, procTriggered },
     gm: { statusCreated, finish },
   };
