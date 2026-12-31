@@ -37,6 +37,11 @@ SRD_ALIASES = {
 SKIP_ROWS = {("augment", "Functional part")}
 
 STATUS_MAX = {"Aggro": 5, "Taunted": 3, "Unlock": 3, "Karmic Consequence": 10, "Rhythm": 5, "Prescript": 3}
+# Estados que no estan en la hoja: los usa el codigo del modulo.
+OWN_STATUSES = [
+    {"uid": "markdueling", "name": "Mark [Dueling]", "icon": "Mark",
+     "description": "<p>If this character or whoever Marked them attacks anyone else, decrease the Dice Power of that attack by the number of stacks.</p>", "stackMax": 0},
+]
 STATUS_ICON = {"Healing Efficiency": "Heal Efficiency", "Healing Inefficiency": "Heal Inefficiency"}
 STATUS_NO_ICON = {"Ammo", "Lodge"}
 # Palabras que en las reglas casi siempre son verbos: no se convierten en enlace.
@@ -310,7 +315,7 @@ def import_statuses(book, link):
             "description": description,
             "stackMax": STATUS_MAX.get(name, 0),
         })
-    return statuses
+    return statuses + OWN_STATUSES
 
 
 def parse_price(raw):

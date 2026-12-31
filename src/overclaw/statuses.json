@@ -166,5 +166,12 @@
   "icon": "Karmic Consequence",
   "description": "<p>For each Karmic Consequences on self, gain 1 [[/status Fragile]] each round.<br>For every 2 Karmic Consequences on self, decrease the Power of Defensive Dice by 1.<br>For every 5 Karmic Consequences on self, decrease the Power of Offensive Dice by 1.<br>Max stack of 10.<br>Do not gain this effect at 3 [[/status Unlock]].</p>",
   "stackMax": 10
+ },
+ {
+  "uid": "markdueling",
+  "name": "Mark [Dueling]",
+  "icon": "Mark",
+  "description": "<p>If this character or whoever Marked them attacks anyone else, decrease the Dice Power of that attack by the number of stacks.</p>",
+  "stackMax": 0
  }
 ]

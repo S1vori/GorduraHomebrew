@@ -1746,6 +1746,34 @@ async function testBase(failures, { load }, { load: system, parse }) {
     check("Evaporate con un estado que pausa", [h.me.statuses["Burn - Renewed Blaze"], 2, h.me.statuses.Smoke, 1]);
   }
 
+  // Target for Dueling (overCLAW)
+  for (const off of [false, true]) {
+    const duelist = (n) => [["augment", { "Target for Dueling": n }], ["augment", { "Target for Aid": 1 }]];
+    const f = fight({ off, overclaw: true, kit: duelist(2) });
+    const label = `Target for Dueling${off ? ", efectos del sistema apagados" : ""}`;
+    check(`${label}, menú`, [f.base.actionsOf(f.me).map((a) => a.id).join(), off ? "mark-Dueling" : "mark-Aid,mark-Dueling".split(",").join()]);
+    f.sys.choose = async () => "pick0";
+    await mark(f, f.me, "Dueling");
+    const less = (attacker, defender, extra = {}, side = "attacker") => { const clash = { bonuses: {}, ...extra }; f.base.duel({ side, attacker, defender, clash }); return clash.bonuses.attacker?.attackPower ?? 0; };
+    check(`${label}, marca`, [f.foe.statuses["Mark [Dueling]"], 2, f.base.marked(f.me, f.foe), true]);
+    check(`${label}, entre ellos y los demás`, [less(f.me, f.foe), 0, less(f.foe, f.me), 0, less(f.ally, f.foe2), 0, less(f.foe2, f.ally), 0]);
+    check(`${label}, contra otro`, [less(f.me, f.foe2), -2, less(f.foe, f.ally), -2, less(f.foe, f.ally, { bonuses: { attacker: { attackPower: 3 } } }), 1]);
+    check(`${label}, lado defensor y ataques de más`, [less(f.me, f.foe2, {}, "defender"), 0, less(f.me, f.foe2, { pmhbExtra: true }), 0]);
+    const aimedAt = (a) => ({ interception: { originalTargetActorId: a.id } });
+    f.me.id = "me"; f.ally.id = "ally";
+    check(`${label}, Protect`, [less(f.foe, f.ally, aimedAt(f.me)), 0, less(f.foe, f.me, aimedAt(f.ally)), -2]);
+    f.foe.system.attributes.hp.value = 0;
+    check(`${label}, rival caído`, [less(f.me, f.foe2), 0]);
+    f.foe.system.attributes.hp.value = 10;
+    f.sys.choose = async () => "pick1";
+    await mark(f, f.me, "Dueling");
+    check(`${label}, marcar a otro`, [f.foe.statuses["Mark [Dueling]"], 0, f.foe2.statuses["Mark [Dueling]"], 2, less(f.me, f.foe), -2, less(f.foe, f.ally), 0]);
+    await f.base.gm.finish({ id: "x", combatants: [f.me, f.foe, f.foe2].map((actor) => ({ actor })) });
+    check(`${label}, fin del combate`, [f.foe2.statuses["Mark [Dueling]"], 0, less(f.me, f.foe), 0]);
+    f.sys.isOn = () => false;
+    check(`${label}, sin overCLAW`, [f.base.actionsOf(f.me).some((a) => a.id === "mark-Dueling"), false]);
+  }
+
   // Charge Ammo
   for (const [label, sheet, options, left, advantage] of [["con Charge", { Charge: 5 }, {}, 3, 1], ["sin Charge", { Charge: 1 }, {}, 1, undefined], ["con overCLAW", { Charge: 5 }, { overclaw: true }, 5, undefined]]) {
     const f = fight({ me: { statuses: sheet }, kit: [["weapon", { "[R] Charge Ammo": 1 }, { equipped: true, weaponType: "ranged" }]], ...options });

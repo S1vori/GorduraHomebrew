@@ -282,7 +282,6 @@ augment/Integrated Jukebox
 augment/Struggle Meal
 
 ## Depende de una marca o de lo que haga un aliado, y eso se lleva a mano.
-augment/Target for Dueling
 augment/Mark of Vengeance
 augment/Relentless Hunt
 augment/Target Spotter

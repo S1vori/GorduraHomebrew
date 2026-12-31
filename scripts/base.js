@@ -9,6 +9,7 @@
  * Este archivo no importa nada del sistema: main.js le pasa lo que necesita y test.cjs lo prueba igual.
  */
 import { BASE_EFFECTS, BASE_STATUSES } from "./base-scripts.js";
+import { effectN } from "./boi.js";
 
 const OPEN = "# >>> efectos del sistema (Gordura)";
 const CLOSE = "# <<< efectos del sistema (Gordura)";
@@ -17,6 +18,8 @@ const BLOCK = new RegExp(`\\s*${OPEN.replace(/[()]/g, "\\$&")}[\\s\\S]*?${CLOSE.
 const HOSTS = ["weapon", "outfit", "augment", "skill", "tool"];
 
 export const MARKS = ["Aid", "Analysis", "Assassination", "Encirclement", "Exploitation", "Fanaticism", "Subjugation", "Tending"];
+/** La Mark de overCLAW: funciona con ese homebrew activo, aunque los efectos del sistema esten apagados. */
+const DUEL = "Dueling";
 const FRIENDLY = ["Aid", "Tending"];
 const STANCES = ["Slasher Stance", "Slayer Stance"];
 /** La del ataque extra (attack-flow.js). Stance Swap no la elige. */
@@ -221,8 +224,12 @@ export function createBase(moduleId, sys) {
   const ledger = (actor) => read(actor, "marks", []);
   const nameOf = (kind) => `Mark [${kind}]`;
   const standing = (target, mark) => mark.to === target?.uuid && target.getStatusStacks(nameOf(mark.kind)) > 0;
-  const marksOn = (actor, target, kind) => (sys.enabled() && actor && target ? ledger(actor).find((m) => m.kind === kind && standing(target, m)) ?? null : null);
-  const marked = (actor, target) => !!actor && !!target && ledger(actor).some((m) => standing(target, m));
+  const works = (kind) => (kind === DUEL ? sys.isOn("overclaw") : sys.enabled());
+  const kinds = () => [...MARKS, DUEL].filter(works);
+  const grants = (item, kind) => (item.type !== "augment" || !inUse(item) ? 0 : kind === DUEL ? effectN(item, `Target for ${kind}`) : nOf(item, `Target for ${kind}`));
+  const sources = (actor, kind) => [...(actor?.items ?? [])].reduce((sum, item) => sum + grants(item, kind), 0);
+  const marksOn = (actor, target, kind) => (works(kind) && actor && target ? ledger(actor).find((m) => m.kind === kind && standing(target, m)) ?? null : null);
+  const marked = (actor, target) => !!actor && !!target && ledger(actor).some((m) => works(m.kind) && standing(target, m));
   const targetOf = (actor, mark) => fighters(actor).find((a) => a.uuid === mark.to) ?? null;
 
   async function unmark(actor, mark) {
@@ -233,7 +240,7 @@ export function createBase(moduleId, sys) {
     const all = ledger(actor);
     const old = all.filter((m) => m.brand === brand && (brand || m.kind === kind));
     for (const mark of old) await unmark(actor, mark);
-    const mark = { kind, brand, to: target.uuid, n: brand ? 1 : Math.max(1, augmentN(actor, `Target for ${kind}`)) };
+    const mark = { kind, brand, to: target.uuid, n: brand ? 1 : Math.max(1, sources(actor, kind)) };
     if (kind === "Analysis") mark.type = await analyse(actor, target);
     await write(actor, "marks", [...all.filter((m) => !old.includes(m)), mark]);
     await add(target, nameOf(kind), mark.n, actor);
@@ -264,9 +271,9 @@ export function createBase(moduleId, sys) {
   }
 
   async function brand(actor, target, own) {
-    const kinds = own ? MARKS.filter((kind) => augmentN(actor, `Target for ${kind}`)) : MARKS;
-    if (!kinds.length) { await sys.say(actor, "no tiene ninguna Mark disponible."); return; }
-    const kind = await pickName(actor, `¿Qué Mark ponerle a ${target.name}?`, kinds);
+    const options = own ? kinds().filter((kind) => sources(actor, kind)) : kinds();
+    if (!options.length) { await sys.say(actor, "no tiene ninguna Mark disponible."); return; }
+    const kind = await pickName(actor, `¿Qué Mark ponerle a ${target.name}?`, options);
     if (kind) await place(actor, kind, target, !own);
   }
   async function shift(actor) {
@@ -281,6 +288,26 @@ export function createBase(moduleId, sys) {
   }
 
   const assassinate = (actor, target) => marksOn(actor, target, "Assassination") && hurt(target, "hp", 3, actor, "Target for Assassination");
+
+  /** Target for Dueling: quien marco y su marcado pierden Dice Power al atacar a cualquier otro. Cuenta a quien iba el ataque, no quien lo intercepto. */
+  function duel({ side, attacker, defender, clash }) {
+    if (side !== "attacker" || !attacker || !defender || !clash || clash.pmhbExtra || !works(DUEL)) return null;
+    const aimed = protectedBy(clash, defender) ?? defender;
+    let less = 0;
+    const all = fighters(attacker);
+    for (const owner of all) {
+      for (const mark of ledger(owner)) {
+        const target = mark.kind === DUEL ? all.find((a) => standing(a, mark)) : null;
+        const other = !target ? null : same(owner, attacker) ? target : same(target, attacker) ? owner : null;
+        if (other && !same(other, aimed) && value(other, "hp") > 0) less += mark.n;
+      }
+    }
+    if (!less) return null;
+    // Antes de cualquier espera: el dado se tira apenas vuelve este aviso.
+    const bonuses = ((clash.bonuses ??= {}).attacker ??= {});
+    bonuses.attackPower = (Number(bonuses.attackPower) || 0) - less;
+    return sys.say(attacker, `Target for Dueling: ${less} menos de Dice Power por no atacar a su rival de duelo.`);
+  }
 
   // ── Posturas ───────────────────────────────────────────────────────────────
 
@@ -553,6 +580,7 @@ export function createBase(moduleId, sys) {
       const unset = ["marks", "engaged", "ranAt", "unstoppable"].filter((key) => sys.flag(actor, key) !== undefined);
       if (unset.length) await sys.mark(actor, { unset });
     }
+    if (!sys.enabled()) return;
     for (const actor of all) {
       for (const pool of POOLS) {
         const amount = stored(actor, pool);
@@ -578,12 +606,12 @@ export function createBase(moduleId, sys) {
 
   /** { id, family, label, item, action, reaction, ownTurn, detail, why, run }. action y reaction: cuantas cuesta. */
   function actionsOf(actor, { consume = true } = {}) {
-    if (!actor || !sys.enabled()) return [];
+    if (!actor) return [];
     const list = [];
     const source = (name) => [...actor.items].find((i) => i.type === "augment" && inUse(i) && nOf(i, name));
     const short = consume && sys.combatOf(actor) && value(actor, "reactions") < 1 ? "No le quedan Reactions" : null;
-    for (const kind of MARKS) {
-      const item = source(`Target for ${kind}`);
+    for (const kind of kinds()) {
+      const item = [...actor.items].find((i) => grants(i, kind));
       if (!item) continue;
       const mark = ledger(actor).find((m) => m.kind === kind && !m.brand);
       const now = mark && targetOf(actor, mark);
@@ -591,6 +619,7 @@ export function createBase(moduleId, sys) {
         why: fighters(actor).length < 2 ? "No hay a quién marcar" : null,
         run: async () => { const list = markable(actor, kind); const aimed = (sys.targeted?.() ?? []).filter((a) => list.some((b) => same(a, b))); const target = aimed.length === 1 ? aimed[0] : await pickOne(actor, list, `Target for ${kind}: ¿a quién marcar?`); if (target) await place(actor, kind, target); return !!target; } });
     }
+    if (!sys.enabled()) return list;
     for (const name of [...STANCES, STRIKER]) {
       const item = source(name);
       if (item) list.push({ id: name, family: "Stance", label: name, item, reaction: 1, detail: "Spend 1 Reaction", why: actor.getStatusStacks(name) ? "Ya está activa" : short,
@@ -615,7 +644,7 @@ export function createBase(moduleId, sys) {
   }
 
   return {
-    supplement, strip, covered, facts, marked, actionsOf, panicName, given, store, turbulent, turn, fanatic, restrict, healthChanged, endOfRound, lastRun,
+    supplement, strip, covered, facts, marked, actionsOf, duel, panicName, given, store, turbulent, turn, fanatic, restrict, healthChanged, endOfRound, lastRun,
     hooks: { actorAction: (payload) => begin(payload), clashStarted, clashResolved, attackConnected, burstTriggered, procTriggered },
     gm: { statusCreated, finish },
   };

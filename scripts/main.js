@@ -386,8 +386,10 @@ const base = createBase(MODULE_ID, {
   },
 });
 tools.baseOn = baseOn;
-tools.marked = (actor, other) => baseOn() && base.marked(actor, other);
+tools.marked = (actor, other) => base.marked(actor, other);
 listen(BASE, base.hooks, baseOn);
+// Target for Dueling es de overCLAW: no depende de la opción de los efectos del sistema.
+listen("overclaw", { clashStarted: base.duel });
 Hooks.once("init", () => game.settings.register(MODULE_ID, "baseEffects", {
   name: "Automatizar efectos del sistema base", scope: "world", config: true, type: Boolean, default: true, requiresReload: true,
   hint: "Suma el script que les falta a 56 efectos del sistema (Give, Target for, Stance, Regeneration Storage y otros). No modifica las fichas.",
@@ -470,8 +472,8 @@ Hooks.on("updateActor", (actor, changed) => {
   if (foundry.utils.hasProperty(changed, "system.attributes.hp.value") && baseOn()) base.healthChanged(actor)?.catch(fail("Trading Wounds"));
 });
 let baseQueue = Promise.resolve();
-function baseAsGM(step) {
-  if (game.user === game.users.activeGM && baseOn()) baseQueue = baseQueue.then(step).catch(fail("Efectos del sistema"));
+function baseAsGM(step, on = baseOn()) {
+  if (game.user === game.users.activeGM && on) baseQueue = baseQueue.then(step).catch(fail("Efectos del sistema"));
 }
 Hooks.on("createItem", (item) => {
   if (item.type !== "status" || !item.actor || !/^Panic\b/.test(item.name)) return;
@@ -481,7 +483,7 @@ Hooks.on("createItem", (item) => {
     await base.gm.statusCreated(item.actor, item.name, combatOf(item.actor));
   });
 });
-Hooks.on("deleteCombat", (combat) => baseAsGM(() => base.gm.finish(combat)));
+Hooks.on("deleteCombat", (combat) => baseAsGM(() => base.gm.finish(combat), baseOn() || isOn("overclaw")));
 Hooks.once("ready", () => {
   const macros = game.projectmoonttrpg?.statusMacros;
   if (!macros?.emitEndOfRound) return;
